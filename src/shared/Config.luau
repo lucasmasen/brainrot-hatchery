@@ -45,6 +45,9 @@ local Config = {
 	BANANA_PLACE_RANGE = 18, -- how far from your door you can drop one
 	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
 	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
+	STREAK_WINDOW = 60, -- steals within this many seconds of each other build a streak
+	REVENGE_SECONDS = 30, -- how long you have to steal back from whoever robbed you (pays x2)
+	AUTO_LOCK_SECONDS = 10, -- a base locks itself this long right after it's stolen from
 
 	-- Bot rivals (fill empty bases so there's always something to steal)
 	BOT_BASES = 3, -- how many bot bases to keep when there's room

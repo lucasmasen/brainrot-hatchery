@@ -172,6 +172,18 @@ function Plots.lock(plot: PlotState): boolean
 	return true
 end
 
+-- Locks a base right away for a few seconds (after it's been stolen from), ignoring the cooldown.
+-- Never shortens a longer lock that's already on.
+function Plots.autoLock(plot: PlotState, seconds: number)
+	local untilTime = os.clock() + seconds
+	if untilTime > plot.lockedUntil then
+		plot.lockedUntil = untilTime
+	end
+	plot.lockReadyAt = math.max(plot.lockReadyAt, plot.lockedUntil)
+	applyLockVisuals(plot)
+	updateLabels(plot)
+end
+
 -- Clears every brainrot and resets the lock, leaving an empty unowned base.
 local function reset(plot: PlotState)
 	for _, placed in plot.slots do

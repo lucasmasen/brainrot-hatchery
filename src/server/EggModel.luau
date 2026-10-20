@@ -123,16 +123,29 @@ function EggModel.build(egg: Eggs.EggDef): (BrainrotModel.Built, TextLabel)
 	gui.MaxDistance = 70
 	gui.LightInfluence = 0
 	gui.Adornee = root
+	-- The tag is sized in studs (shrinks with distance), but capped on screen so close-up tags
+	-- never cover the HUD.
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.AnchorPoint = Vector2.new(0.5, 1)
+	content.Position = UDim2.fromScale(0.5, 1)
+	content.Size = UDim2.fromScale(1, 1)
+	content.BackgroundTransparency = 1
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize = Vector2.new(230, 104)
+	cap.Parent = content
+	content.Parent = gui
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Parent = gui
-	infoLabel(gui, 1, 0.3, WHITE, "🥚 " .. egg.name)
-	infoLabel(gui, 2, 0.2, Color3.fromRGB(220, 230, 255), Eggs.oddsText(egg))
-	local priceLabel = infoLabel(gui, 3, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(egg.price))
+	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	layout.Parent = content
+	infoLabel(content, 1, 0.3, WHITE, "🥚 " .. egg.name)
+	infoLabel(content, 2, 0.2, Color3.fromRGB(220, 230, 255), Eggs.oddsText(egg))
+	local priceLabel = infoLabel(content, 3, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(egg.price))
 	priceLabel.Visible = false
 	local timerLabel =
-		infoLabel(gui, 4, 0.26, Color3.fromRGB(90, 230, 255), "🐣 Hatching " .. Format.duration(egg.incubate))
+		infoLabel(content, 4, 0.26, Color3.fromRGB(90, 230, 255), "🐣 Hatching " .. Format.duration(egg.incubate))
 	timerLabel.Visible = false
 	gui.Parent = root
 

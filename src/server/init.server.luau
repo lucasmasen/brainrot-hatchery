@@ -17,6 +17,7 @@ local Remotes = require(script.Remotes)
 local Settings = require(script.Settings)
 local Speed = require(script.Speed)
 local Steal = require(script.Steal)
+local Streaks = require(script.Streaks)
 local Tutorial = require(script.Tutorial)
 
 -- Everyone moves faster than Roblox's default (Steal resets carriers back to this speed too).
@@ -78,6 +79,7 @@ local function saveAndRelease(player: Player)
 	Plots.release(player)
 	Data.forget(player)
 	Settings.forget(player)
+	Streaks.forget(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)

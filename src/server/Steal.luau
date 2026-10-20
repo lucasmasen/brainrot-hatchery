@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Plots = require(script.Parent.Plots)
 local Remotes = require(script.Parent.Remotes)
 local Speed = require(script.Parent.Speed)
+local Streaks = require(script.Parent.Streaks)
 local Signals = require(script.Parent.Signals)
 
 type Carry = {
@@ -100,6 +101,7 @@ local function watchCarry(thief: Player, carry: Carry)
 				if victim then
 					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.name}!`, "bad")
 				end
+				Streaks.onSteal(thief, victim, placed.plot, placed.name, placed.sellValue)
 			else
 				Plots.returnToPad(placed)
 				Remotes.notify(thief, "Your base is full! It ran back home.", "bad")
