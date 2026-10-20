@@ -31,7 +31,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Eggs earn nothing; brainrots earn as before. Selling an egg returns half its price.
   - Save eggs with their time left. Add a `kind` field to save entries, defaulting to brainrot.
   - **Done when** a solo playtest buys a Dirt Egg, it hatches, and the brainrot earns.
-- [ ] **2. Fast start.**
+- [x] **2. Fast start.** (33e3045)
   - On a first join, give a free Starter Egg already on a pad, hatching in 5s.
   - Show a big bouncing arrow and three short tips: buy an egg → collect cash → steal from a bot base. The tips disappear once done (saved).
   - Make the arena smaller: bases close to the belt and to each other, so a steal sprint takes about 5–8 seconds at base speed. Check with real distances in a playtest.

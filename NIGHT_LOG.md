@@ -11,3 +11,11 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - Buying puts the egg on a pad with a live "🐣 Hatching 0:11" countdown, then it hatches into a brainrot rolled from its odds, on the same pad. Eggs sell for half price and save with their time left. Stolen eggs keep their timer, which pauses while carried.
 - **Tested in Studio:** bought 2 Dirt Eggs (both hatched Bananino Bombastico, Common) and a Spotted Egg (watched it count down from 0:11, then hatch an Uncommon Frigolino Frigorifero). Income went $0 → $6 → $14/s. No script errors.
 - Note: in Studio the player joins a couple of seconds after the server starts, so bots grab bases first and you might not get Plot1. That's expected.
+
+## 00:40 — 2. Fast start (33e3045)
+- **Starter Egg:** brand-new players get a free egg on a pad that hatches in 5s (80% Uncommon, 20% Rare), so they're earning within seconds of joining. It's given once, ever (saved).
+- **Tutorial:** a pulsing pink tip banner plus a big spinning, bouncing 3D neon arrow walk players through 3 steps: buy an egg → collect cash → steal from a bot base. Progress is saved, and it ends with "🎉 You're a pro hatcher now!".
+- **Compact arena:** bases are smaller and closer, and the belt is shorter and faster (22s ride). The nearest bot base is 56 studs door-to-door: a 3.5s run, or a **5.6s carry** home.
+- Added `Signals.luau` (bought / collected / stole / hatched) so later features (quests, streaks, feed) can react without circular requires.
+- **Tested in Studio:** the starter egg hatched an Uncommon Cactuso on its own; all three tutorial steps advanced (bought a Dirt Egg, collected, stole a Bananino from Bot base Plot2 and carried it home); the tip and arrow disappeared at the end. Filtered error check: clean on server and client.
+- Fixed during testing: the first arrow (a BillboardGui inside a ScreenGui) never rendered, so it's now a 3D part arrow.
