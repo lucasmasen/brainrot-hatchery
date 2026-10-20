@@ -19,6 +19,8 @@ export type EggDef = {
 	glow: boolean,
 	announce: boolean, -- tell the whole server when one appears on the belt
 	odds: { Odds },
+	guarantee: string?, -- Special Edition Eggs always hatch this brainrot id
+	special: boolean?,
 }
 
 local EGGS: { EggDef } = {
@@ -134,12 +136,48 @@ local EGGS: { EggDef } = {
 		spotColor = Color3.fromRGB(255, 110, 255),
 		glow = true,
 		announce = true,
-		odds = { { rarity = "Legendary", chance = 75 }, { rarity = "Mythic", chance = 25 } },
+		odds = {
+			{ rarity = "Legendary", chance = 74.5 },
+			{ rarity = "Mythic", chance = 25 },
+			{ rarity = "Exotic", chance = 0.5 },
+		},
 	},
 }
 
 local SHORT: { [string]: string } =
-	{ Common = "C", Uncommon = "U", Rare = "R", Epic = "E", Legendary = "L", Mythic = "M" }
+	{ Common = "C", Uncommon = "U", Rare = "R", Epic = "E", Legendary = "L", Mythic = "M", Exotic = "X" }
+
+-- Special Edition Eggs: one per Exotic brainrot, guaranteed. Very rare on the belt (about 1 in 400
+-- spawns all together) for a huge cash price; the Robux shop sells them too (they're guaranteed, so
+-- they're not a loot box).
+local SPECIAL_PRICES: { [string]: number } = {
+	prismatico = 8000000,
+	nebulino = 11000000,
+	cristallo = 14000000,
+	fenice = 18000000,
+	polpetto = 22000000,
+	arcobaleno = 30000000,
+}
+for _, def in Catalog.ALL do
+	if def.rarity == "Exotic" then
+		local firstWord = string.match(def.name, "^(%S+)") or def.name
+		table.insert(EGGS, {
+			id = "special_" .. def.id,
+			name = firstWord .. " Special Egg",
+			price = SPECIAL_PRICES[def.id] or 10000000,
+			incubate = 180,
+			weight = 0.04,
+			scale = 1.6,
+			shellColor = def.bodyColor,
+			spotColor = def.accentColor,
+			glow = true,
+			announce = true,
+			odds = { { rarity = "Exotic", chance = 100 } },
+			guarantee = def.id,
+			special = true,
+		})
+	end
+end
 
 local Eggs = {}
 
@@ -175,6 +213,10 @@ end
 
 -- Rolls what an egg hatches into. If a rarity has no brainrots yet, falls back to the nearest lower one.
 function Eggs.rollHatch(egg: EggDef, rng: Random): Catalog.BrainrotDef
+	local guaranteed = if egg.guarantee then Catalog.get(egg.guarantee) else nil
+	if guaranteed then
+		return guaranteed
+	end
 	local total = 0
 	for _, entry in egg.odds do
 		total += entry.chance

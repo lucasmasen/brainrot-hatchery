@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BrainrotModel = require(script.Parent.BrainrotModel)
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
 
@@ -110,6 +111,24 @@ function EggModel.build(egg: Eggs.EggDef): (BrainrotModel.Built, TextLabel)
 		light.Brightness = 2
 		light.Parent = body
 	end
+	if egg.special then
+		-- A spinning-looking halo of beads and sparkles: these are the fancy ones.
+		for i = 0, 11 do
+			local angle = i / 12 * math.pi * 2
+			local bead = newPart(
+				model,
+				"Halo",
+				Vector3.one * 0.45 * s,
+				CFrame.new(math.cos(angle) * width * 0.75, centerY + height * 0.15, math.sin(angle) * width * 0.75),
+				egg.spotColor
+			)
+			bead.Shape = Enum.PartType.Ball
+			bead.Material = Enum.Material.Neon
+		end
+		local sparkles = Instance.new("Sparkles")
+		sparkles.SparkleColor = egg.spotColor
+		sparkles.Parent = body
+	end
 	if egg.id == "galaxy" then
 		local sparkles = Instance.new("Sparkles")
 		sparkles.SparkleColor = egg.spotColor
@@ -141,7 +160,15 @@ function EggModel.build(egg: Eggs.EggDef): (BrainrotModel.Built, TextLabel)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	layout.Parent = content
 	infoLabel(content, 1, 0.3, WHITE, "🥚 " .. egg.name)
-	infoLabel(content, 2, 0.2, Color3.fromRGB(220, 230, 255), Eggs.oddsText(egg))
+	infoLabel(
+		content,
+		2,
+		0.2,
+		Color3.fromRGB(220, 230, 255),
+		if egg.guarantee
+			then `✨ GUARANTEED {(Catalog.get(egg.guarantee) or { name = "?" }).name}`
+			else Eggs.oddsText(egg)
+	)
 	local priceLabel = infoLabel(content, 3, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(egg.price))
 	priceLabel.Visible = false
 	local timerLabel =

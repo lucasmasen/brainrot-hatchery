@@ -2,6 +2,7 @@
 -- Spawns random eggs that ride the belt. Walk up and hold E to buy one; it goes to your base to incubate.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local BrainrotModel = require(script.Parent.BrainrotModel)
@@ -21,6 +22,11 @@ local rng = Random.new()
 
 local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 	local def = Eggs.roll(rng)
+	-- Studio-only test hook: set workspace attribute ForceSpecialEgg to spawn a Special Edition Egg next.
+	if RunService:IsStudio() and workspace:GetAttribute("ForceSpecialEgg") then
+		workspace:SetAttribute("ForceSpecialEgg", nil)
+		def = Eggs.get("special_prismatico") or def
+	end
 	if EventState.is("lucky") then
 		-- Lucky Belt: roll twice and keep the better egg.
 		local second = Eggs.roll(rng)

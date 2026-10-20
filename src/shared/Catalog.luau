@@ -2,9 +2,9 @@
 -- Every brainrot in the game. To add a new one, copy an entry, give it a unique id, and pick a rarity.
 -- Models are built from parts in code (see server/BrainrotModel), so no meshes or assets are needed.
 
-export type RarityName = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic"
+export type RarityName = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic" | "Exotic"
 export type BodyShape = "Block" | "Ball" | "Cylinder"
-export type TopShape = "Ball" | "Hat" | "Antenna" | "None"
+export type TopShape = "Ball" | "Hat" | "Antenna" | "None" | "Halo" | "Wings" | "Crystals" | "Orbit"
 
 export type BrainrotDef = {
 	id: string,
@@ -25,6 +25,7 @@ export type RarityInfo = {
 	scale: number, -- rarer brainrots are bigger
 	glow: boolean,
 	announce: boolean, -- tell the whole server when one appears
+	rainbow: boolean?, -- the rarity label cycles through colors (Exotic)
 }
 
 local RARITY_LIST: { RarityInfo } = {
@@ -48,6 +49,16 @@ local RARITY_LIST: { RarityInfo } = {
 		announce = true,
 	},
 	{ name = "Mythic", weight = 0.5, color = Color3.fromRGB(255, 60, 120), scale = 2.1, glow = true, announce = true },
+	-- Weight 0: never rolled at random. Exotics come from Special Edition Eggs (and a tiny Galaxy Egg chance).
+	{
+		name = "Exotic",
+		weight = 0,
+		color = Color3.fromRGB(0, 255, 220),
+		scale = 2.4,
+		glow = true,
+		announce = true,
+		rainbow = true,
+	},
 }
 
 local BRAINROTS: { BrainrotDef } = {
@@ -211,6 +222,73 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(250, 220, 120),
 		accentColor = Color3.fromRGB(255, 40, 220),
 	},
+	-- Exotic (only from Special Edition Eggs, or a 0.5% Galaxy Egg jackpot)
+	{
+		id = "prismatico",
+		name = "Prismatico Dragonello",
+		rarity = "Exotic",
+		price = 5000000,
+		income = 40000,
+		body = "Block",
+		top = "Wings",
+		bodyColor = Color3.fromRGB(120, 255, 230),
+		accentColor = Color3.fromRGB(255, 80, 220),
+	},
+	{
+		id = "nebulino",
+		name = "Nebulino Stellare",
+		rarity = "Exotic",
+		price = 7000000,
+		income = 55000,
+		body = "Ball",
+		top = "Orbit",
+		bodyColor = Color3.fromRGB(60, 30, 140),
+		accentColor = Color3.fromRGB(120, 220, 255),
+	},
+	{
+		id = "cristallo",
+		name = "Cristallo Unicornio",
+		rarity = "Exotic",
+		price = 9000000,
+		income = 70000,
+		body = "Cylinder",
+		top = "Crystals",
+		bodyColor = Color3.fromRGB(240, 240, 255),
+		accentColor = Color3.fromRGB(180, 120, 255),
+	},
+	{
+		id = "fenice",
+		name = "Fenice Fiammante",
+		rarity = "Exotic",
+		price = 12000000,
+		income = 90000,
+		body = "Ball",
+		top = "Wings",
+		bodyColor = Color3.fromRGB(255, 120, 40),
+		accentColor = Color3.fromRGB(255, 230, 60),
+	},
+	{
+		id = "polpetto",
+		name = "Polpetto Galattico",
+		rarity = "Exotic",
+		price = 15000000,
+		income = 110000,
+		body = "Ball",
+		top = "Halo",
+		bodyColor = Color3.fromRGB(150, 80, 50),
+		accentColor = Color3.fromRGB(255, 215, 90),
+	},
+	{
+		id = "arcobaleno",
+		name = "Arcobaleno Draghetto",
+		rarity = "Exotic",
+		price = 20000000,
+		income = 150000,
+		body = "Block",
+		top = "Crystals",
+		bodyColor = Color3.fromRGB(255, 90, 160),
+		accentColor = Color3.fromRGB(90, 255, 200),
+	},
 }
 
 local Catalog = {}
@@ -265,7 +343,7 @@ function Catalog.roll(rng: Random): BrainrotDef
 	local pick = rng:NextNumber() * total
 	for _, info in RARITY_LIST do
 		local list = defsByRarity[info.name]
-		if list then
+		if list and info.weight > 0 then
 			pick -= info.weight
 			if pick <= 0 then
 				return list[rng:NextInteger(1, #list)]

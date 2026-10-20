@@ -3,6 +3,7 @@
 -- topper. Every part is welded to an invisible anchored Root, so moving Root moves the whole character.
 -- The model's local -Z is its face.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
@@ -189,6 +190,64 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 			ball(model, "AntennaTip", 0.6 * s, Vector3.new(0, bodyTop + 1.7 * s, 0), def.accentColor)
 		)
 		topY = bodyTop + 2 * s
+	elseif def.top == "Halo" then
+		-- A floating ring of glowing beads.
+		for i = 0, 9 do
+			local angle = i / 10 * math.pi * 2
+			local bead = ball(
+				model,
+				"Halo",
+				0.45 * s,
+				Vector3.new(math.cos(angle) * 1.2 * s, bodyTop + 1.1 * s, math.sin(angle) * 1.2 * s),
+				def.accentColor
+			)
+			table.insert(accentParts, bead)
+		end
+		topY = bodyTop + 1.5 * s
+	elseif def.top == "Wings" then
+		for _, side in { -1, 1 } do
+			local wing = newPart(
+				model,
+				"Wing",
+				Vector3.new(0.2, 1.9, 2.6) * s,
+				CFrame.new((shape.width / 2 + 0.5) * s * side, bodyY + 0.5 * s, 0.7 * s)
+					* CFrame.Angles(0, math.rad(25) * side, math.rad(-20) * side),
+				def.accentColor
+			)
+			table.insert(accentParts, wing)
+		end
+	elseif def.top == "Crystals" then
+		local spikes = { { 0, 0, 0 }, { -0.6, -15, 25 }, { 0.6, 15, -25 } }
+		for _, spike in spikes do
+			local crystal = newPart(
+				model,
+				"Crystal",
+				Vector3.new(0.55, 1.7, 0.55) * s,
+				CFrame.new(spike[1] * s, bodyTop + 0.7 * s, 0)
+					* CFrame.Angles(math.rad(spike[2]), math.rad(45), math.rad(spike[3])),
+				def.accentColor
+			)
+			table.insert(accentParts, crystal)
+		end
+		topY = bodyTop + 1.6 * s
+	elseif def.top == "Orbit" then
+		-- Little moons circling the body.
+		for i = 0, 5 do
+			local angle = i / 6 * math.pi * 2
+			local radius = (shape.width / 2 + 0.9) * s
+			local moon = ball(
+				model,
+				"Moon",
+				0.55 * s,
+				Vector3.new(
+					math.cos(angle) * radius,
+					bodyY + (if i % 2 == 0 then 0.5 else -0.4) * s,
+					math.sin(angle) * radius
+				),
+				def.accentColor
+			)
+			table.insert(accentParts, moon)
+		end
 	end
 
 	if rarity.glow then
@@ -233,7 +292,27 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	layout.Parent = content
 	infoLabel(content, 1, 0.3, WHITE, def.name)
-	infoLabel(content, 2, 0.22, rarity.color, def.rarity)
+	local rarityLabel = infoLabel(content, 2, 0.22, rarity.color, def.rarity)
+	if rarity.rainbow then
+		CollectionService:AddTag(rarityLabel, "RainbowText") -- the client cycles its color
+		local trail = Instance.new("ParticleEmitter")
+		trail.Color = ColorSequence.new(def.accentColor, rarity.color)
+		trail.LightEmission = 1
+		trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+		trail.Speed = NumberRange.new(1, 3)
+		trail.SpreadAngle = Vector2.new(180, 180)
+		trail.Lifetime = NumberRange.new(1, 1.6)
+		trail.Rate = 8
+		trail.Parent = body
+		-- A glowing outline makes exotics unmistakable from across the map.
+		local glow = Instance.new("Highlight")
+		glow.OutlineColor = def.accentColor
+		glow.FillColor = def.accentColor
+		glow.FillTransparency = 0.8
+		glow.OutlineTransparency = 0
+		glow.DepthMode = Enum.HighlightDepthMode.Occluded
+		glow.Parent = model
+	end
 	infoLabel(content, 3, 0.22, Color3.fromRGB(90, 255, 120), Format.cash(def.income) .. "/s")
 	local priceLabel = infoLabel(content, 4, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(def.price))
 	priceLabel.Visible = false

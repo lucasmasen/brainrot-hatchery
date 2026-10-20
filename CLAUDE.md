@@ -31,6 +31,13 @@ Forked from `../brainrot-heist` (tag `v1-bot-bases`). Leave that folder alone; i
 - Data never saves for a player whose load failed (`canSave`), so an outage can't wipe their progress.
 - Keep content kid-appropriate. Use original names only: no real meme characters, no Skibidi, no copied game assets.
 
+## Studio-only test hooks (they do nothing in live games)
+Set these workspace attributes from a Studio `Server` test:
+- `ForceEvent` = "lucky" | "drop" | "double" | "frenzy": starts that mini-event now.
+- `ForceSpecialEgg` = true: the next belt egg is a Special Edition Egg.
+- `DebugHatchSeconds` = n: new eggs hatch in n seconds.
+- Tag any rig `Bonkable` to test gadgets on it.
+
 ## Commands (tools from rokit.toml; `~/.rokit/bin` is on PATH via ~/.zshenv)
 ```bash
 stylua src                      # format

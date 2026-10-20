@@ -6,6 +6,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BrainrotModel = require(script.Parent.BrainrotModel)
@@ -342,6 +343,11 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 	if pad == nil then
 		return nil
 	end
+	-- Studio-only test hook: workspace attribute DebugHatchSeconds shortens new eggs' incubation.
+	local debugSeconds = workspace:GetAttribute("DebugHatchSeconds")
+	if remaining == nil and RunService:IsStudio() and typeof(debugSeconds) == "number" then
+		remaining = debugSeconds
+	end
 	local built, timerLabel = EggModel.build(egg)
 	BrainrotModel.placeOn(built, BrainrotModel.padTop(plot.geo.pads[pad]))
 	timerLabel.Visible = true
@@ -368,6 +374,11 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 end
 
 -- Replaces an egg with the brainrot it hatches into, on the same pad.
+-- "a RARE" but "an EPIC" / "an EXOTIC".
+local function article(word: string): string
+	return if string.find(word, "^[AEIOUaeiou]") then "an" else "a"
+end
+
 local hatch: (placed: Placed) -> ()
 
 -- Starts the reveal: everyone nearby sees the egg wobble and crack, then it hatches for real.
@@ -411,10 +422,12 @@ function hatch(placed: Placed)
 		if rarity.announce then
 			-- Legendary and up: the whole server hears about it.
 			local line = `{string.upper(def.rarity)} {def.name}`
-			Remotes.feed(`{Remotes.escape(owner.DisplayName)} hatched a {Remotes.colored(line, rarity.color)}!`)
+			Remotes.feed(
+				`{Remotes.escape(owner.DisplayName)} hatched {article(def.rarity)} {Remotes.colored(line, rarity.color)}!`
+			)
 			Remotes.fxAll({
 				kind = "banner",
-				text = `{owner.DisplayName} hatched a {string.upper(def.rarity)}!`,
+				text = `{owner.DisplayName} hatched {article(def.rarity)} {string.upper(def.rarity)}!`,
 				color = rarity.color,
 			})
 		end
@@ -423,7 +436,7 @@ function hatch(placed: Placed)
 		end
 		Remotes.notify(
 			owner,
-			`Your {egg.name} hatched a {string.upper(def.rarity)} {def.name}!`,
+			`Your {egg.name} hatched {article(def.rarity)} {string.upper(def.rarity)} {def.name}!`,
 			if big then "rare" else "good"
 		)
 	end

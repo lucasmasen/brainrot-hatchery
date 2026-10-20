@@ -95,8 +95,28 @@ function ArenaFx.start()
 		return math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z
 	end
 
+	-- Exotic rarity labels shimmer through the rainbow.
+	local rainbow: { [TextLabel]: number } = {}
+	local function trackRainbow(instance: Instance)
+		if instance:IsA("TextLabel") then
+			rainbow[instance] = math.random()
+		end
+	end
+	CollectionService:GetInstanceAddedSignal("RainbowText"):Connect(trackRainbow)
+	CollectionService:GetInstanceRemovedSignal("RainbowText"):Connect(function(instance)
+		if instance:IsA("TextLabel") then
+			rainbow[instance] = nil
+		end
+	end)
+	for _, instance in CollectionService:GetTagged("RainbowText") do
+		trackRainbow(instance)
+	end
+
 	RunService.RenderStepped:Connect(function()
 		local t = os.clock()
+		for label, offset in rainbow do
+			label.TextColor3 = Color3.fromHSV((t * 0.35 + offset) % 1, 0.75, 1)
+		end
 
 		local cameraPosition = workspace.CurrentCamera.CFrame.Position
 		for _, wall in walls do
