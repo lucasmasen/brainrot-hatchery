@@ -159,6 +159,18 @@ local function onStealRequested(thief: Player, placed: Plots.Placed)
 	task.spawn(watchCarry, thief, carry)
 end
 
+-- A thief got bonked: they drop what they're carrying and it flies back home.
+-- Returns the dropped item's name, or nil if they weren't carrying anything.
+function Steal.drop(thief: Player, byName: string): string?
+	local carry = carrying[thief]
+	if not carry then
+		return nil
+	end
+	local name = carry.placed.name
+	sendBack(thief, carry, `{byName} bonked you! You dropped it!`)
+	return name
+end
+
 function Steal.init()
 	Plots.setStealHandler(onStealRequested)
 end

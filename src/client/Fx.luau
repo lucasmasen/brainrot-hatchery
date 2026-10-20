@@ -313,6 +313,26 @@ local function hatchPop(model: Model, color: Color3, size: number, big: boolean)
 	end
 end
 
+-- You got bonked: a silly tumble. Your client owns your character, so the push happens here.
+local function knockback(velocity: Vector3)
+	local character = localPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or not root:IsA("BasePart") then
+		return
+	end
+	humanoid.PlatformStand = true
+	root.AssemblyLinearVelocity = velocity
+	root.AssemblyAngularVelocity = Vector3.new(math.random(-8, 8), math.random(-8, 8), math.random(-8, 8))
+	punch(6)
+	task.delay(0.7, function()
+		if humanoid.Parent then
+			humanoid.PlatformStand = false
+			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+		end
+	end)
+end
+
 -- Every second, float "+$X" over each of your own brainrots that's earning.
 local function cashPops()
 	while true do
@@ -356,6 +376,17 @@ function Fx.start()
 			coins(payload.position, payload.amount)
 		elseif kind == "banner" and typeof(payload.text) == "string" and typeof(payload.color) == "Color3" then
 			banner(payload.text, payload.color)
+		elseif kind == "knockback" and typeof(payload.velocity) == "Vector3" then
+			knockback(payload.velocity)
+		elseif
+			kind == "text"
+			and typeof(payload.position) == "Vector3"
+			and typeof(payload.text) == "string"
+			and typeof(payload.color) == "Color3"
+		then
+			local anchor = invisibleAnchor(payload.position)
+			floatText(anchor, payload.text, payload.color, 1.5)
+			Debris:AddItem(anchor, 1.2)
 		elseif kind == "hatchStart" and typeof(payload.model) == "Instance" and payload.model:IsA("Model") then
 			hatchStart(payload.model)
 		elseif

@@ -27,6 +27,12 @@ local Config = {
 	SPEED_MAX_LEVEL = 12, -- each speed upgrade adds +1 walk speed
 	SPEED_BASE_PRICE = 150,
 	SPEED_PRICE_GROWTH = 2.2, -- level N costs BASE * GROWTH^(N-1)
+
+	-- Gadgets (non-violent, DESIGN.md pillar 4)
+	BONK_RANGE = 9, -- studs
+	BONK_COOLDOWN = 1.2,
+	BONK_KNOCKBACK = 55, -- sideways push
+	BONK_LIFT = 32, -- upward pop
 	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
 	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
 
