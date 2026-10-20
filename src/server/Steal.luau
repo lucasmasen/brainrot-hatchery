@@ -95,6 +95,8 @@ local function watchCarry(thief: Player, carry: Carry)
 					)} from {Remotes.escape(victimName)}`
 				)
 				Signals.stole:Fire(thief, placed.name, if victim then victim.DisplayName else victimBot or "a bot")
+				Remotes.fx(thief, { kind = "punch", strength = 6 })
+				Remotes.fx(thief, { kind = "banner", text = "YOINK! 🏃", color = Plots.colorOf(placed) })
 				if victim then
 					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.name}!`, "bad")
 				end

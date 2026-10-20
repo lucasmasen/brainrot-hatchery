@@ -17,9 +17,16 @@ export type SaveData = {
 	brainrots: { SavedItem },
 	starterGiven: boolean,
 	tutorialStep: number, -- 1-3 = current tip, 4 = finished
+	reduceEffects: boolean, -- player setting: no screen shake or flashes, fewer particles
 }
 
-type Profile = { canSave: boolean, cash: IntValue, starterGiven: boolean, tutorialStep: number }
+type Profile = {
+	canSave: boolean,
+	cash: IntValue,
+	starterGiven: boolean,
+	tutorialStep: number,
+	reduceEffects: boolean,
+}
 
 local Data = {}
 
@@ -42,7 +49,14 @@ local function keyFor(player: Player): string
 end
 
 local function defaultData(): SaveData
-	return { cash = Config.STARTING_CASH, vault = 0, brainrots = {}, starterGiven = false, tutorialStep = 1 }
+	return {
+		cash = Config.STARTING_CASH,
+		vault = 0,
+		brainrots = {},
+		starterGiven = false,
+		tutorialStep = 1,
+		reduceEffects = false,
+	}
 end
 
 local function sanitize(raw: any): SaveData
@@ -58,6 +72,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if raw.starterGiven == true then
 		data.starterGiven = true
+	end
+	if raw.reduceEffects == true then
+		data.reduceEffects = true
 	end
 	if typeof(raw.tutorialStep) == "number" then
 		data.tutorialStep = math.clamp(math.floor(raw.tutorialStep), 1, 4)
@@ -113,8 +130,14 @@ function Data.load(player: Player): SaveData
 	cash.Parent = leaderstats
 	leaderstats.Parent = player
 
-	profiles[player] =
-		{ canSave = canSave, cash = cash, starterGiven = data.starterGiven, tutorialStep = data.tutorialStep }
+	profiles[player] = {
+		canSave = canSave,
+		cash = cash,
+		starterGiven = data.starterGiven,
+		tutorialStep = data.tutorialStep,
+		reduceEffects = data.reduceEffects,
+	}
+	player:SetAttribute("ReduceEffects", data.reduceEffects)
 	return data
 end
 
@@ -153,6 +176,7 @@ function Data.save(player: Player, snapshot: Snapshot)
 		brainrots = snapshot.brainrots,
 		starterGiven = profile.starterGiven,
 		tutorialStep = profile.tutorialStep,
+		reduceEffects = profile.reduceEffects,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
@@ -186,6 +210,14 @@ function Data.setTutorialStep(player: Player, step: number)
 	local profile = profiles[player]
 	if profile then
 		profile.tutorialStep = step
+	end
+end
+
+function Data.setReduceEffects(player: Player, on: boolean)
+	local profile = profiles[player]
+	if profile then
+		profile.reduceEffects = on
+		player:SetAttribute("ReduceEffects", on)
 	end
 end
 

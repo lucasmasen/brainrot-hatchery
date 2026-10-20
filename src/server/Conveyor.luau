@@ -66,8 +66,15 @@ local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 		sold = true
 		tween:Cancel()
 		built.model:Destroy()
-		Plots.placeEgg(plot, def)
+		local placed = Plots.placeEgg(plot, def)
 		Signals.bought:Fire(player, def.id)
+		Remotes.fx(player, { kind = "punch", strength = 3 })
+		if placed then
+			Remotes.fx(
+				player,
+				{ kind = "burst", position = placed.built.body.Position, color = def.spotColor, size = 1 }
+			)
+		end
 		Remotes.notify(player, `You got a {def.name}! It hatches in {Format.duration(def.incubate)}`, "good")
 	end)
 

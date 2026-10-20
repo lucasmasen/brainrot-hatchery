@@ -17,6 +17,15 @@ local feedEvent = Instance.new("RemoteEvent")
 feedEvent.Name = "Feed"
 feedEvent.Parent = folder
 
+local fxEvent = Instance.new("RemoteEvent")
+fxEvent.Name = "Fx"
+fxEvent.Parent = folder
+
+-- The one client -> server remote: player settings. Settings.luau validates everything that arrives.
+local setSettingEvent = Instance.new("RemoteEvent")
+setSettingEvent.Name = "SetSetting"
+setSettingEvent.Parent = folder
+
 folder.Parent = ReplicatedStorage
 
 local Remotes = {}
@@ -28,6 +37,24 @@ end
 function Remotes.notifyAll(text: string, kind: NoticeKind?)
 	notifyEvent:FireAllClients(text, kind or "info")
 end
+
+-- A visual effect for one player (client Fx.luau draws it). Kinds:
+--   punch {strength}, burst {position, color, size?}, coins {position, amount}, banner {text, color}
+export type FxPayload = {
+	kind: string,
+	position: Vector3?,
+	color: Color3?,
+	size: number?,
+	amount: number?,
+	strength: number?,
+	text: string?,
+}
+
+function Remotes.fx(player: Player, payload: FxPayload)
+	fxEvent:FireClient(player, payload)
+end
+
+Remotes.setSetting = setSettingEvent
 
 -- Escapes text for a RichText label.
 function Remotes.escape(text: string): string

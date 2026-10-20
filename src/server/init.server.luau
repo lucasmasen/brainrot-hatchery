@@ -12,6 +12,7 @@ local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Map = require(script.Map)
 local Plots = require(script.Plots)
 local Remotes = require(script.Remotes)
+local Settings = require(script.Settings)
 local Steal = require(script.Steal)
 local Tutorial = require(script.Tutorial)
 
@@ -21,6 +22,7 @@ Steal.init()
 Conveyor.start(world.beltStart, world.beltEnd)
 Bots.start()
 Tutorial.init()
+Settings.init()
 
 local function onCharacterAdded(player: Player, character: Model)
 	if character.Parent == nil then
@@ -65,6 +67,7 @@ local function saveAndRelease(player: Player)
 	end
 	Plots.release(player)
 	Data.forget(player)
+	Settings.forget(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)

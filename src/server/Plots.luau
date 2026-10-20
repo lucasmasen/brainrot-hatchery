@@ -296,6 +296,7 @@ function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number
 	end
 	local built = BrainrotModel.build(def)
 	BrainrotModel.placeOn(built, BrainrotModel.padTop(plot.geo.pads[pad]))
+	built.model:SetAttribute("Income", def.income) -- the client floats "+$" numbers from this
 	local sellValue = sellPrice(def.price)
 	local placed: Placed = {
 		kind = "brainrot",
@@ -355,12 +356,23 @@ local function hatch(placed: Placed)
 	local plot, pad = placed.plot, placed.pad
 	local def = Eggs.rollHatch(egg, rng)
 	Plots.remove(placed)
-	Plots.place(plot, def, pad)
+	local hatched = Plots.place(plot, def, pad)
 
 	local owner = plot.owner
 	Signals.hatched:Fire(owner, def.id, egg.id)
 	if owner then
-		local big = def.rarity == "Epic" or Catalog.rarity(def.rarity).announce
+		local rarity = Catalog.rarity(def.rarity)
+		local big = def.rarity == "Epic" or rarity.announce
+		if hatched then
+			Remotes.fx(
+				owner,
+				{ kind = "burst", position = hatched.built.body.Position, color = rarity.color, size = rarity.scale }
+			)
+		end
+		Remotes.fx(owner, { kind = "punch", strength = if big then 8 else 3 })
+		if big then
+			Remotes.fx(owner, { kind = "banner", text = `{string.upper(def.rarity)} HATCH!`, color = rarity.color })
+		end
 		Remotes.notify(
 			owner,
 			`Your {egg.name} hatched a {string.upper(def.rarity)} {def.name}!`,
@@ -488,6 +500,7 @@ local function connectPads(plot: PlotState)
 		plot.vault = 0
 		Data.addCash(player, amount)
 		Remotes.notify(player, "+" .. Format.cash(amount), "good")
+		Remotes.fx(player, { kind = "coins", position = geo.collectPad.Position, amount = amount })
 		updateLabels(plot)
 		Signals.collected:Fire(player, amount)
 	end)
