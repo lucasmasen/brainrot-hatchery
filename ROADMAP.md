@@ -97,7 +97,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Product IDs are `0` placeholders in `Config`, and the shop shows "Coming soon" for those.
   - Write `MONETIZATION.md` with how Lucas sets up the products after publishing.
   - Test by calling the grant path directly in Studio.
-- [ ] **15. Shiny mutations.** At hatch, a 1 in 40 chance of **Golden** (×2, gold material and sparkles) and a 1 in 400 chance of **Rainbow** (×5, color cycling on the client). Shown on the name tag, saved, and kept when stolen.
+- [x] **15. Shiny mutations.** (0968792) At hatch, a 1 in 40 chance of **Golden** (×2, gold material and sparkles) and a 1 in 400 chance of **Rainbow** (×5, color cycling on the client). Shown on the name tag, saved, and kept when stolen.
 
 ## Phase 4: progression and polish
 
