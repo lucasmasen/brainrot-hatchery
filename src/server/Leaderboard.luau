@@ -233,7 +233,9 @@ local function entries(): { Entry }
 	for _, player in Players:GetPlayers() do
 		if Plots.get(player) then
 			local rebirths = Data.rebirths(player)
-			local star = if rebirths > 0 then ` ⭐{rebirths}` else ""
+			local trophies = Data.trophies(player)
+			local star = (if rebirths > 0 then ` ⭐{rebirths}` else "")
+				.. (if trophies > 0 then ` 🏆{trophies}` else "")
 			table.insert(list, { name = player.DisplayName .. star, income = incomeOf(player), player = player })
 		end
 	end

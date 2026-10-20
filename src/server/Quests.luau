@@ -29,6 +29,7 @@ local TEMPLATES: { Template } = {
 	{ id = "steal", text = "Steal {goal} thing{s}", goal = { 1, 2 }, rewardSeconds = 80 },
 	{ id = "collect", text = "Collect cash {goal} time{s}", goal = { 2, 3 }, rewardSeconds = 35 },
 	{ id = "bonk", text = "Bonk someone {goal} time{s}", goal = { 1, 2 }, rewardSeconds = 60 },
+	{ id = "brawl", text = "Win {goal} brawl{s}", goal = { 1, 2 }, rewardSeconds = 70 },
 }
 local SLOTS = 3
 local MIN_REWARD = 100
@@ -129,6 +130,11 @@ function Quests.init()
 	end)
 	Signals.bonked.Event:Connect(function(player: Player)
 		advance(player, "bonk")
+	end)
+	Signals.brawled.Event:Connect(function(player: Player, won: boolean)
+		if won then
+			advance(player, "brawl")
+		end
 	end)
 	Signals.hatched.Event:Connect(function(owner: Player?, brainrotId: string)
 		if not owner then

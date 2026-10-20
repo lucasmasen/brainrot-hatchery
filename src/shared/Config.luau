@@ -38,6 +38,29 @@ local Config = {
 	INDEX_SET_BONUS_SECONDS = 60,
 	INDEX_SET_MIN_BONUS = 500,
 
+	-- Brainrot Brawl (holograms fight; nobody can lose a brainrot or cash)
+	BRAWL_TEAM_SIZE = 3,
+	BRAWL_WAIT_SECONDS = 8, -- how long the first player waits for a challenger before a bot team steps in
+	BRAWL_COOLDOWN = 30, -- seconds between brawls for each player
+	BRAWL_TICK = 0.45, -- seconds between attacks
+	BRAWL_MAX_SECONDS = 25, -- a fight that runs this long is decided on remaining health
+	-- Fighter stats come from "strength" = log10(income + 1). Tuned by simulation: a player beats a bot
+	-- team ~75% of the time, a team one rarity weaker still wins ~17% (upsets), two rarities weaker can't.
+	BRAWL_HP_BASE = 90,
+	BRAWL_HP_PER_STRENGTH = 18,
+	BRAWL_DAMAGE_BASE = 12,
+	BRAWL_DAMAGE_PER_STRENGTH = 3,
+	BRAWL_DAMAGE_SPREAD = 0.5, -- each hit does 50%..150% of normal damage
+	BRAWL_CRIT_CHANCE = 0.2,
+	BRAWL_CRIT_MULTIPLIER = 2.5,
+	BRAWL_WIN_SECONDS_BOT = 30, -- winning vs a bot pays this many seconds of your income
+	BRAWL_WIN_SECONDS_PVP = 60, -- winning vs a player pays more
+	BRAWL_MIN_REWARD = 250,
+	BRAWL_CONSOLATION = 0.2, -- the loser gets this share of the winner's reward
+	BRAWL_TROPHIES_BOT = 1,
+	BRAWL_TROPHIES_PVP = 3,
+	BRAWL_BOT_HANDICAP = 0.93, -- bot health and damage multiplier, so solo players usually (not always) win
+
 	-- Offline progress: away earnings are a share of income, capped, and only after a real break
 	OFFLINE_RATE = 0.5,
 	OFFLINE_MAX_SECONDS = 8 * 3600,

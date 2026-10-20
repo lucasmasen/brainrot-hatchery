@@ -111,3 +111,16 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **23. Offline progress.** On return, finished eggs hatch, and you get 50% of income for the time away (max 8h), shown in a welcome-back popup.
 - [x] **24. Performance pass.** Count parts and effects with 8 full bases, pool and reuse effects, cap particles, and check that the server stays smooth (log heartbeat time).
 - [x] **25. Bug hunt.** Edge cases: leaving mid-steal, an egg hatching while carried, a full base on hatch or delivery, prompt and gadget spam, events overlapping, bots plus eggs, Robux delivery when offline. Fix them and write notes in CLAUDE.md. Known: station billboards (speed/gadget/rebirth) can look low and clipped by the glass walls from some camera angles; check from a normal walk-up view on PC and phone. Also seen once: the event pill in the top-left showed the placeholder text "Label" for a moment (round 21); couldn't reproduce.
+
+## Round 2 (added 2026-10-20 with Lucas)
+- [x] **26. Brainrot Brawl.** Lucas's idea: an arena where players' brainrots fight. Your 3 best brainrots fight as **holograms** (your real ones never leave your base) against another player's team on the other pad, or a bot team if nobody joins in 8s. Fast flashy auto-battle (lunges, hits, damage numbers, HP bars), and the stronger team usually wins but upsets happen. **No wagering**: nobody can lose a brainrot or cash (betting items that trace back to Robux counts as gambling under Roblox rules, and it breaks the "big wins, small losses" pillar). The winner gets cash plus 🏆 trophies (saved, shown on the leaderboard); the loser gets a small consolation. Cooldown between fights.
+- [ ] **27. Daily rewards.** A free reward every day you log in, with a 7-day streak that grows (cash → egg → a big egg on day 7). A popup to claim it. Saved; missing a day resets the streak to day 1.
+- [ ] **28. Game passes.** Permanent ×2 cash, VIP (gold name tag + 1 extra pad), Bigger Base. Guaranteed purchases only, set up like the shop (ids stay 0 = "Coming soon" until Lucas creates them). Add them to MONETIZATION.md.
+- [ ] **29. Merge Machine.** Put 3 of the same brainrot in, get 1 random brainrot of the next rarity up, with a big reveal. A cash sink for spare Commons. Protected items can't be merged.
+- [ ] **30. Mega Egg.** A server-wide event: a giant egg in the middle fills up as everyone hatches eggs. When it cracks, everyone who helped gets a prize.
+- [ ] **31. Save safety.** DataStore session locking + `UpdateAsync`, so a fast server hop can never load an old save or overwrite a newer one.
+- [ ] **32. Analytics.** AnalyticsService funnel events (first egg, first hatch, first steal, first rebirth, first brawl) so Lucas can see where new players quit.
+- [ ] **33. Badges.** Badge code for milestones (first Exotic, rebirth 5, Index set complete, first brawl win). Badge ids stay 0 until Lucas creates them after publishing.
+- [ ] **34. Music.** Upbeat background music and a hype track during events, using built-in sounds only, with a mute toggle in ⚙ settings (saved).
+- [ ] **35. Base expansion.** Buy a second floor with more pads as a long-term goal alongside rebirth.
+- [ ] **36. Group bonus.** +10% cash for members of Lucas's Roblox group (group id stays 0 until he makes one).

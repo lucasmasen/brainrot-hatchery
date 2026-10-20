@@ -34,6 +34,7 @@ export type SaveData = {
 	index: { string }, -- brainrot ids this player has ever owned (the Brainrot Index)
 	indexSets: { string }, -- rarities whose Index set bonus was already paid
 	lastSeen: number, -- unix time of the last save (for offline progress); 0 = never saved
+	trophies: number, -- Brainrot Brawl wins (1 per bot win, 3 per player win)
 }
 
 type Profile = {
@@ -48,6 +49,7 @@ type Profile = {
 	deliveries: { string },
 	luckyUntil: number,
 	rebirths: IntValue,
+	trophies: IntValue,
 	index: { string },
 	indexSets: { string },
 }
@@ -89,6 +91,7 @@ local function defaultData(): SaveData
 		index = {},
 		indexSets = {},
 		lastSeen = 0,
+		trophies = 0,
 	}
 end
 
@@ -142,6 +145,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.lastSeen) == "number" and raw.lastSeen > 0 and raw.lastSeen <= os.time() then
 		data.lastSeen = math.floor(raw.lastSeen)
+	end
+	if typeof(raw.trophies) == "number" then
+		data.trophies = math.clamp(math.floor(raw.trophies), 0, 1e9)
 	end
 	if typeof(raw.rebirths) == "number" then
 		data.rebirths = math.clamp(math.floor(raw.rebirths), 0, 1000)
@@ -210,6 +216,10 @@ function Data.load(player: Player): SaveData
 	rebirths.Name = "Rebirths"
 	rebirths.Value = data.rebirths
 	rebirths.Parent = leaderstats
+	local trophies = Instance.new("IntValue")
+	trophies.Name = "Trophies"
+	trophies.Value = data.trophies
+	trophies.Parent = leaderstats
 	leaderstats.Parent = player
 
 	profiles[player] = {
@@ -224,6 +234,7 @@ function Data.load(player: Player): SaveData
 		deliveries = data.deliveries,
 		luckyUntil = data.luckyUntil,
 		rebirths = rebirths,
+		trophies = trophies,
 		index = data.index,
 		indexSets = data.indexSets,
 	}
@@ -272,6 +283,18 @@ function Data.addRebirth(player: Player)
 	if profile then
 		profile.rebirths.Value += 1
 		player:SetAttribute("Rebirths", profile.rebirths.Value)
+	end
+end
+
+function Data.trophies(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.trophies.Value else 0
+end
+
+function Data.addTrophies(player: Player, amount: number)
+	local profile = profiles[player]
+	if profile then
+		profile.trophies.Value += amount
 	end
 end
 
@@ -328,6 +351,7 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 		index = profile.index,
 		indexSets = profile.indexSets,
 		lastSeen = os.time(),
+		trophies = profile.trophies.Value,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
