@@ -72,3 +72,10 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **Tested in Studio** on a `Bonkable` test dummy (no second player): one bat owned; a swing knocked the dummy **27.4 studs**, showed "BONK!" and punched the camera; two swings back to back gave exactly 1 hit (cooldown). Filtered error check: clean on server and client. Screenshot: `screenshots/round9-bonk-bat.jpg`.
 - **Not tested:** bonking a real player carrying loot, because that needs 2 players. It goes through `Steal.drop`, which uses the same send-back path that's tested for catches and deaths.
 - **Split off:** 9b (Bubble Blaster + Banana Peel) and 9c (the camera can sit inside glass walls and tint the screen; noticed while testing).
+
+## 00:57 — 9b. Bubble Blaster + Banana Peel (dc23c6c)
+- Every base has a **🫧 Gadget Pad** (pink pedestal, owner-only): hold E to buy the next gadget. The label shows "Next: Banana Peel · $8K", then "all owned!". Owned gadgets are **saved** and come back on every respawn (exactly one of each).
+- **Bubble Blaster ($2K):** shoots a slow bubble (dodgeable) that **traps** the first character it touches for 2s: they can't move or jump, are inside a glass bubble, and can't dash. 4s cooldown. Great for stopping a thief so you can bonk them.
+- **Banana Peel ($8K):** drop up to 2 peels **in or near your own base**. Anyone else who steps on one **slips** into a tumble, and the peel is used up. 6s cooldown, 60s lifetime.
+- Feed lines "X bubbled Y 🫧" and "Y slipped on X's banana 🍌", plus "BUBBLED!" and "SLIPPED!" pop-ups. A "Bubble Blaster ready in 3.8s" readout appears above the hotbar while it's cooling down.
+- **Tested in Studio** (dummy target): bought both ($20K → $18K → $10K), and a third press was refused. The bubble trapped the dummy (speed 0, inside a bubble) and freed it after 2s (speed 22). A banana dropped inside my base; the dummy walked onto it, the peel was used in 0.3s, and the dummy tumbled. The peel was floating 1 stud up, so it now uses a floor raycast and sits exactly on the floor (re-verified). Filtered error check: clean on server and client. Screenshot: `screenshots/round9b-banana.jpg`.
