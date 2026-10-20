@@ -98,6 +98,20 @@ local function infoLabel(parent: Instance, order: number, height: number, color:
 	return label
 end
 
+-- Welds every part to Root so the whole model moves as one piece, and makes Root the PrimaryPart.
+function BrainrotModel.weldToRoot(model: Model, root: BasePart)
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and child ~= root then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = child
+			weld.Parent = child
+			child.Anchored = false
+		end
+	end
+	model.PrimaryPart = root
+end
+
 function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 	local rarity = Catalog.rarity(def.rarity)
 	local s = rarity.scale
@@ -212,17 +226,7 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 	priceLabel.Visible = false
 	gui.Parent = root
 
-	-- Weld everything to Root so the whole character moves as one piece.
-	for _, child in model:GetChildren() do
-		if child:IsA("BasePart") and child ~= root then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = root
-			weld.Part1 = child
-			weld.Parent = child
-			child.Anchored = false
-		end
-	end
-	model.PrimaryPart = root
+	BrainrotModel.weldToRoot(model, root)
 
 	return { model = model, root = root, body = body, priceLabel = priceLabel }
 end

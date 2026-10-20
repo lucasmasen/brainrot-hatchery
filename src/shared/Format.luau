@@ -22,4 +22,10 @@ function Format.cash(amount: number): string
 	return "$" .. text .. SUFFIXES[index]
 end
 
+-- Seconds as a clock: 5 -> "0:05", 150 -> "2:30".
+function Format.duration(seconds: number): string
+	local total = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", total // 60, total % 60)
+end
+
 return Format

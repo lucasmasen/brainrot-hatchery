@@ -6,6 +6,15 @@ Started as a copy of Brainrot Heist (`../brainrot-heist`), which is saved separa
 
 See `ROADMAP.md` for what's being built and `NIGHT_LOG.md` for what's done.
 
+## How to play
+
+- **Buy eggs:** mystery eggs ride the conveyor. Each shows its price and odds (C = Common … M = Mythic). Walk up and hold **E** to buy one.
+- **Hatch:** the egg goes onto a pad in your base and counts down (5 seconds for a Dirt Egg, longer for better eggs). Then it hatches into a random brainrot. Better eggs have better odds, but nothing is guaranteed.
+- **Earn:** brainrots earn cash every second, which builds up on the green **💰 pad**. Step on it to collect.
+- **Steal:** hold **E** on an egg or brainrot in someone else's base (including the 🤖 bot bases) and carry it home.
+- **Defend:** touch a thief to get your item back, or step on the red **🔒 button** for a 30-second laser door.
+- **Sell:** hold **E** on your own egg or brainrot to sell it for half price.
+
 ## First-time setup (about 5 minutes)
 
 The tools are already installed: Rokit, Rojo, Selene, StyLua and luau-lsp. The Rojo plugin is also already in Roblox Studio.

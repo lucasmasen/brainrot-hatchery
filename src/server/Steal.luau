@@ -72,7 +72,7 @@ local function watchCarry(thief: Player, carry: Carry)
 		local victimRoot = if victim then Plots.rootPart(victim) else nil
 		if victim and victimRoot and (victimRoot.Position - thiefRoot.Position).Magnitude <= Config.CATCH_DISTANCE then
 			sendBack(thief, carry, `{victim.DisplayName} caught you!`)
-			Remotes.notify(victim, `You got your {placed.def.name} back!`, "good")
+			Remotes.notify(victim, `You got your {placed.name} back!`, "good")
 			return
 		end
 
@@ -80,9 +80,9 @@ local function watchCarry(thief: Player, carry: Carry)
 		if home and Plots.isInside(home, thiefRoot.Position) then
 			finish(thief, carry)
 			if Plots.transfer(placed, home) then
-				Remotes.notify(thief, `You stole {placed.def.name}!`, "good")
+				Remotes.notify(thief, `You stole {placed.name}!`, "good")
 				if victim then
-					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.def.name}!`, "bad")
+					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.name}!`, "bad")
 				end
 			else
 				Plots.returnToPad(placed)
@@ -130,18 +130,14 @@ local function onStealRequested(thief: Player, placed: Plots.Placed)
 	root.Anchored = false
 
 	humanoid.WalkSpeed = Config.CARRY_WALKSPEED
-	thief:SetAttribute("Carrying", placed.def.name)
+	thief:SetAttribute("Carrying", placed.name)
 
 	local carry: Carry = { placed = placed, weld = weld, humanoid = humanoid, startedAt = os.clock() }
 	carrying[thief] = carry
 
 	Remotes.notify(thief, "Run back to your base!", "info")
 	if victim then
-		Remotes.notify(
-			victim,
-			`{thief.DisplayName} is stealing your {placed.def.name}! Touch them to get it back!`,
-			"bad"
-		)
+		Remotes.notify(victim, `{thief.DisplayName} is stealing your {placed.name}! Touch them to get it back!`, "bad")
 	end
 
 	task.spawn(watchCarry, thief, carry)

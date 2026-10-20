@@ -1,6 +1,7 @@
 --!strict
--- Owns every base: who owns it, which brainrot is on which pad, the cash vault, and the laser lock.
--- Placed brainrots get one ProximityPrompt. The client relabels it ("Sell" for the owner, "Steal!" for
+-- Owns every base: who owns it, which egg or brainrot is on which pad, the cash vault, and the laser lock.
+-- Eggs count down on their pad and hatch into a brainrot rolled from their odds.
+-- Every placed item gets one ProximityPrompt. The client relabels it ("Sell" for the owner, "Steal!" for
 -- everyone else, hidden while locked), and the server decides what a trigger actually does.
 
 local CollectionService = game:GetService("CollectionService")
@@ -11,12 +12,21 @@ local BrainrotModel = require(script.Parent.BrainrotModel)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
+local EggModel = require(script.Parent.EggModel)
+local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Map = require(script.Parent.Map)
 local Remotes = require(script.Parent.Remotes)
 
 export type Placed = {
-	def: Catalog.BrainrotDef,
+	kind: "brainrot" | "egg",
+	name: string,
+	income: number, -- cash per second (eggs earn nothing)
+	sellValue: number,
+	def: Catalog.BrainrotDef?, -- set for brainrots
+	egg: Eggs.EggDef?, -- set for eggs
+	remaining: number, -- seconds until an egg hatches (0 for brainrots)
+	timerLabel: TextLabel?,
 	built: BrainrotModel.Built,
 	prompt: ProximityPrompt,
 	plot: PlotState,
@@ -42,14 +52,15 @@ Plots.PROMPT_TAG = "PlacedBrainrotPrompt"
 local plots: { PlotState } = {}
 local byPlayer: { [Player]: PlotState } = {}
 local stealHandler: ((thief: Player, placed: Placed) -> ())? = nil
+local rng = Random.new()
 
 local function playerFromHit(hit: BasePart): Player?
 	local character = hit:FindFirstAncestorOfClass("Model")
 	return if character then Players:GetPlayerFromCharacter(character) else nil
 end
 
-local function sellPrice(def: Catalog.BrainrotDef): number
-	return math.floor(def.price * Config.SELL_REFUND)
+local function sellPrice(price: number): number
+	return math.floor(price * Config.SELL_REFUND)
 end
 
 function Plots.rootPart(player: Player): BasePart?
@@ -85,7 +96,7 @@ function Plots.incomeOf(plot: PlotState): number
 	local total = 0
 	for _, placed in plot.slots do
 		if placed.carrier == nil then
-			total += placed.def.income
+			total += placed.income
 		end
 	end
 	return total
@@ -209,48 +220,130 @@ local function onPromptTriggered(player: Player, placed: Placed)
 	end
 
 	if player == plot.owner then
-		local refund = sellPrice(placed.def)
 		Plots.remove(placed)
-		Data.addCash(player, refund)
-		Remotes.notify(player, `Sold {placed.def.name} for {Format.cash(refund)}`, "good")
+		Data.addCash(player, placed.sellValue)
+		Remotes.notify(player, `Sold {placed.name} for {Format.cash(placed.sellValue)}`, "good")
 	elseif stealHandler then
 		stealHandler(player, placed)
 	end
 end
 
--- Puts a new brainrot on a pad (the first free one if no pad is given). Returns nil if it doesn't fit.
-function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number?): Placed?
+local function resolvePad(plot: PlotState, padIndex: number?): number?
 	local pad = padIndex or Plots.freePad(plot)
-	if pad == nil or plot.slots[pad] ~= nil then
+	local padPart: BasePart? = if pad then plot.geo.pads[pad] else nil
+	if pad == nil or plot.slots[pad] ~= nil or padPart == nil then
 		return nil
 	end
-	local padPart: BasePart? = plot.geo.pads[pad]
-	if padPart == nil then
-		return nil
-	end
+	return pad
+end
 
-	local built = BrainrotModel.build(def)
-	BrainrotModel.placeOn(built, BrainrotModel.padTop(padPart))
-
+local function newPrompt(objectText: string, sellValue: number, parent: BasePart): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Steal!"
-	prompt.ObjectText = def.name
+	prompt.ObjectText = objectText
 	prompt.HoldDuration = Config.STEAL_HOLD_SECONDS
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
-	prompt:SetAttribute("SellText", Format.cash(sellPrice(def)))
+	prompt:SetAttribute("SellText", Format.cash(sellValue))
 	CollectionService:AddTag(prompt, Plots.PROMPT_TAG)
-	prompt.Parent = built.body
+	prompt.Parent = parent
+	return prompt
+end
 
-	local placed: Placed = { def = def, built = built, prompt = prompt, plot = plot, pad = pad, carrier = nil }
-	plot.slots[pad] = placed
+local function register(placed: Placed)
+	placed.plot.slots[placed.pad] = placed
 	syncPrompt(placed)
-	prompt.Triggered:Connect(function(player)
+	placed.prompt.Triggered:Connect(function(player)
 		onPromptTriggered(player, placed)
 	end)
+	placed.built.model.Parent = placed.plot.geo.model
+end
 
-	built.model.Parent = plot.geo.model
+local function updateTimer(placed: Placed)
+	local label = placed.timerLabel
+	if label then
+		label.Text = "🐣 Hatching " .. Format.duration(placed.remaining)
+	end
+end
+
+-- Puts a new brainrot on a pad (the first free one if no pad is given). Returns nil if it doesn't fit.
+function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number?): Placed?
+	local pad = resolvePad(plot, padIndex)
+	if pad == nil then
+		return nil
+	end
+	local built = BrainrotModel.build(def)
+	BrainrotModel.placeOn(built, BrainrotModel.padTop(plot.geo.pads[pad]))
+	local sellValue = sellPrice(def.price)
+	local placed: Placed = {
+		kind = "brainrot",
+		name = def.name,
+		income = def.income,
+		sellValue = sellValue,
+		def = def,
+		egg = nil,
+		remaining = 0,
+		timerLabel = nil,
+		built = built,
+		prompt = newPrompt(def.name, sellValue, built.body),
+		plot = plot,
+		pad = pad,
+		carrier = nil,
+	}
+	register(placed)
 	return placed
+end
+
+-- Puts an egg on a pad to incubate. `remaining` restores a saved or stolen egg's timer.
+function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, remaining: number?): Placed?
+	local pad = resolvePad(plot, padIndex)
+	if pad == nil then
+		return nil
+	end
+	local built, timerLabel = EggModel.build(egg)
+	BrainrotModel.placeOn(built, BrainrotModel.padTop(plot.geo.pads[pad]))
+	timerLabel.Visible = true
+	local sellValue = sellPrice(egg.price)
+	local placed: Placed = {
+		kind = "egg",
+		name = egg.name,
+		income = 0,
+		sellValue = sellValue,
+		def = nil,
+		egg = egg,
+		remaining = math.clamp(remaining or egg.incubate, 0, egg.incubate),
+		timerLabel = timerLabel,
+		built = built,
+		prompt = newPrompt(egg.name, sellValue, built.body),
+		plot = plot,
+		pad = pad,
+		carrier = nil,
+	}
+	updateTimer(placed)
+	register(placed)
+	return placed
+end
+
+-- Replaces an egg with the brainrot it hatches into, on the same pad.
+local function hatch(placed: Placed)
+	local egg = placed.egg
+	if egg == nil then
+		return
+	end
+	local plot, pad = placed.plot, placed.pad
+	local def = Eggs.rollHatch(egg, rng)
+	Plots.remove(placed)
+	Plots.place(plot, def, pad)
+
+	local owner = plot.owner
+	if owner then
+		local big = def.rarity == "Epic" or Catalog.rarity(def.rarity).announce
+		Remotes.notify(
+			owner,
+			`Your {egg.name} hatched a {string.upper(def.rarity)} {def.name}!`,
+			if big then "rare" else "good"
+		)
+	end
 end
 
 -- Marks a brainrot as being carried by a thief (or not). Carried brainrots earn nothing.
@@ -266,13 +359,19 @@ function Plots.returnToPad(placed: Placed)
 	syncPrompt(placed)
 end
 
--- Moves a brainrot from its current base to another one. Returns nil if the target base is full.
+-- Moves an egg or brainrot from its current base to another one. Eggs keep their timer.
+-- Returns nil if the target base is full.
 function Plots.transfer(placed: Placed, target: PlotState): Placed?
 	if Plots.freePad(target) == nil then
 		return nil
 	end
 	Plots.remove(placed)
-	return Plots.place(target, placed.def)
+	if placed.egg then
+		return Plots.placeEgg(target, placed.egg, nil, placed.remaining)
+	elseif placed.def then
+		return Plots.place(target, placed.def)
+	end
+	return nil
 end
 
 function Plots.isInside(plot: PlotState, position: Vector3): boolean
@@ -305,9 +404,16 @@ function Plots.claim(player: Player, saved: Data.SaveData): PlotState?
 			plot.geo.signLabel.Text = player.DisplayName .. "'s Base"
 
 			for _, entry in saved.brainrots do
-				local def = Catalog.get(entry.id)
-				if def then
-					Plots.place(plot, def, entry.pad)
+				if entry.kind == "egg" then
+					local egg = Eggs.get(entry.id)
+					if egg then
+						Plots.placeEgg(plot, egg, entry.pad, entry.remaining)
+					end
+				else
+					local def = Catalog.get(entry.id)
+					if def then
+						Plots.place(plot, def, entry.pad)
+					end
 				end
 			end
 			applyLockVisuals(plot)
@@ -321,10 +427,17 @@ end
 -- What gets saved for this player's base.
 function Plots.snapshot(player: Player): Data.Snapshot
 	local plot = byPlayer[player]
-	local brainrots: { Data.SavedBrainrot } = {}
+	local brainrots: { Data.SavedItem } = {}
 	if plot then
 		for pad, placed in plot.slots do
-			table.insert(brainrots, { id = placed.def.id, pad = pad })
+			if placed.egg then
+				table.insert(
+					brainrots,
+					{ id = placed.egg.id, pad = pad, kind = "egg", remaining = math.ceil(placed.remaining) }
+				)
+			elseif placed.def then
+				table.insert(brainrots, { id = placed.def.id, pad = pad, kind = "brainrot", remaining = nil })
+			end
 		end
 	end
 	return { vault = if plot then plot.vault else 0, brainrots = brainrots }
@@ -412,6 +525,21 @@ function Plots.init(geometry: { Map.PlotGeometry })
 						applyLockVisuals(plot)
 					end
 					updateLabels(plot)
+
+					-- Incubate eggs (carried eggs are paused) and hatch the finished ones.
+					local ready: { Placed } = {}
+					for _, placed in plot.slots do
+						if placed.kind == "egg" and placed.carrier == nil then
+							placed.remaining = math.max(0, placed.remaining - 1)
+							updateTimer(placed)
+							if placed.remaining <= 0 then
+								table.insert(ready, placed)
+							end
+						end
+					end
+					for _, placed in ready do
+						hatch(placed)
+					end
 				end
 			end
 		end

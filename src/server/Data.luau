@@ -7,9 +7,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
-export type SavedBrainrot = { id: string, pad: number }
-export type Snapshot = { vault: number, brainrots: { SavedBrainrot } }
-export type SaveData = { cash: number, vault: number, brainrots: { SavedBrainrot } }
+-- One thing on a pad. `kind` is "egg" or "brainrot" (old saves have no kind and mean brainrot);
+-- `remaining` is an egg's seconds left until it hatches.
+export type SavedItem = { id: string, pad: number, kind: string?, remaining: number? }
+export type Snapshot = { vault: number, brainrots: { SavedItem } }
+export type SaveData = { cash: number, vault: number, brainrots: { SavedItem } }
 
 type Profile = { canSave: boolean, cash: IntValue }
 
@@ -51,7 +53,12 @@ local function sanitize(raw: any): SaveData
 	if typeof(raw.brainrots) == "table" then
 		for _, entry in raw.brainrots do
 			if typeof(entry) == "table" and typeof(entry.id) == "string" and typeof(entry.pad) == "number" then
-				table.insert(data.brainrots, { id = entry.id, pad = entry.pad })
+				table.insert(data.brainrots, {
+					id = entry.id,
+					pad = entry.pad,
+					kind = if entry.kind == "egg" then "egg" else "brainrot",
+					remaining = if typeof(entry.remaining) == "number" then entry.remaining else nil,
+				})
 			end
 		end
 	end

@@ -240,6 +240,15 @@ function Catalog.get(id: string): BrainrotDef?
 	return defsById[id]
 end
 
+-- A random brainrot of one rarity, or nil if that rarity has none.
+function Catalog.randomOfRarity(name: RarityName, rng: Random): BrainrotDef?
+	local list = defsByRarity[name]
+	if not list or #list == 0 then
+		return nil
+	end
+	return list[rng:NextInteger(1, #list)]
+end
+
 function Catalog.rarity(name: RarityName): RarityInfo
 	return rarityByName[name]
 end
