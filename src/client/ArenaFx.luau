@@ -112,8 +112,28 @@ function ArenaFx.start()
 		trackRainbow(instance)
 	end
 
+	-- Rainbow-mutation brainrots cycle their colors too.
+	local rainbowParts: { [BasePart]: number } = {}
+	local function trackPart(instance: Instance)
+		if instance:IsA("BasePart") then
+			rainbowParts[instance] = math.random()
+		end
+	end
+	CollectionService:GetInstanceAddedSignal("RainbowPart"):Connect(trackPart)
+	CollectionService:GetInstanceRemovedSignal("RainbowPart"):Connect(function(instance)
+		if instance:IsA("BasePart") then
+			rainbowParts[instance] = nil
+		end
+	end)
+	for _, instance in CollectionService:GetTagged("RainbowPart") do
+		trackPart(instance)
+	end
+
 	RunService.RenderStepped:Connect(function()
 		local t = os.clock()
+		for part, offset in rainbowParts do
+			part.Color = Color3.fromHSV((t * 0.25 + offset) % 1, 0.7, 1)
+		end
 		for label, offset in rainbow do
 			label.TextColor3 = Color3.fromHSV((t * 0.35 + offset) % 1, 0.75, 1)
 		end

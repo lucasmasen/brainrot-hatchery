@@ -61,6 +61,11 @@ local Config = {
 	BOT_MIN_VALUE_CAP = 700, -- ...but never less than this, so new players have targets
 
 	HATCH_REVEAL_SECONDS = 1,
+	-- Shiny mutations, rolled at hatch. They multiply income and stay with the brainrot (even when stolen).
+	MUTATIONS = {
+		{ id = "rainbow", label = "🌈 RAINBOW", chance = 1 / 400, multiplier = 5 },
+		{ id = "golden", label = "✨ GOLDEN", chance = 1 / 40, multiplier = 2 },
+	} :: { { id: string, label: string, chance: number, multiplier: number } },
 
 	-- Mini-events (rotate every 2-3 minutes)
 	EVENT_FIRST_DELAY = 40, -- the first event comes quickly so new players see one

@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
 
 export type Built = {
@@ -113,7 +114,20 @@ function BrainrotModel.weldToRoot(model: Model, root: BasePart)
 	model.PrimaryPart = root
 end
 
-function BrainrotModel.build(def: Catalog.BrainrotDef): Built
+local GOLD = Color3.fromRGB(255, 200, 40)
+
+-- The multiplier and label for a mutation id ("golden" / "rainbow"), or 1 and nil for none.
+function BrainrotModel.mutationInfo(mutation: string?): (number, string?)
+	for _, info in Config.MUTATIONS do
+		if info.id == mutation then
+			return info.multiplier, info.label
+		end
+	end
+	return 1, nil
+end
+
+function BrainrotModel.build(def: Catalog.BrainrotDef, mutation: string?): Built
+	local multiplier, mutationLabel = BrainrotModel.mutationInfo(mutation)
 	local rarity = Catalog.rarity(def.rarity)
 	local s = rarity.scale
 	local shape = SHAPES[def.body]
@@ -121,6 +135,7 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 	local model = Instance.new("Model")
 	model.Name = def.name
 	model:SetAttribute("BrainrotId", def.id)
+	model:SetAttribute("Mutation", mutation)
 
 	local root = newPart(model, "Root", Vector3.one, CFrame.identity, WHITE)
 	root.Transparency = 1
@@ -291,7 +306,13 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	layout.Parent = content
-	infoLabel(content, 1, 0.3, WHITE, def.name)
+	infoLabel(
+		content,
+		1,
+		0.3,
+		if mutationLabel then GOLD else WHITE,
+		if mutationLabel then `{mutationLabel} {def.name}` else def.name
+	)
 	local rarityLabel = infoLabel(content, 2, 0.22, rarity.color, def.rarity)
 	if rarity.rainbow then
 		CollectionService:AddTag(rarityLabel, "RainbowText") -- the client cycles its color
@@ -313,10 +334,35 @@ function BrainrotModel.build(def: Catalog.BrainrotDef): Built
 		glow.DepthMode = Enum.HighlightDepthMode.Occluded
 		glow.Parent = model
 	end
-	infoLabel(content, 3, 0.22, Color3.fromRGB(90, 255, 120), Format.cash(def.income) .. "/s")
+	infoLabel(content, 3, 0.22, Color3.fromRGB(90, 255, 120), Format.cash(def.income * multiplier) .. "/s")
 	local priceLabel = infoLabel(content, 4, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(def.price))
 	priceLabel.Visible = false
 	gui.Parent = root
+
+	-- Mutations: Golden turns the whole character shiny gold; Rainbow parts cycle colors on the client.
+	if mutation then
+		for _, child in model:GetChildren() do
+			if
+				child:IsA("BasePart")
+				and child ~= root
+				and child.Name ~= "Eye"
+				and child.Name ~= "Pupil"
+				and child.Name ~= "Mouth"
+			then
+				if mutation == "golden" then
+					child.Color = GOLD
+					child.Material = Enum.Material.Foil
+					child.Reflectance = 0.15
+				elseif mutation == "rainbow" then
+					CollectionService:AddTag(child, "RainbowPart")
+					child.Material = Enum.Material.Neon
+				end
+			end
+		end
+		local sparkles = Instance.new("Sparkles")
+		sparkles.SparkleColor = if mutation == "golden" then GOLD else Color3.fromRGB(255, 120, 255)
+		sparkles.Parent = body
+	end
 
 	BrainrotModel.weldToRoot(model, root)
 

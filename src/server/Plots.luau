@@ -31,6 +31,7 @@ export type Placed = {
 	remaining: number, -- seconds until an egg hatches (0 for brainrots)
 	hatching: boolean, -- true during the short reveal, when it can't be stolen or sold
 	protected: boolean, -- bought with Robux: can never be stolen
+	mutation: string?, -- "golden" / "rainbow" (brainrots only)
 	timerLabel: TextLabel?,
 	built: BrainrotModel.Built,
 	prompt: ProximityPrompt,
@@ -125,7 +126,11 @@ end
 
 -- How an item reads in the feed, e.g. "🥚 Golden Egg" or "Gelatone Vulcanone".
 function Plots.labelOf(placed: Placed): string
-	return if placed.kind == "egg" then "🥚 " .. placed.name else placed.name
+	if placed.kind == "egg" then
+		return "🥚 " .. placed.name
+	end
+	local _, label = BrainrotModel.mutationInfo(placed.mutation)
+	return if label then `{label} {placed.name}` else placed.name
 end
 
 function Plots.setStealHandler(handler: (thief: Player, placed: Placed) -> ())
@@ -322,19 +327,26 @@ local function updateTimer(placed: Placed)
 end
 
 -- Puts a new brainrot on a pad (the first free one if no pad is given). Returns nil if it doesn't fit.
-function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number?, protected: boolean?): Placed?
+function Plots.place(
+	plot: PlotState,
+	def: Catalog.BrainrotDef,
+	padIndex: number?,
+	protected: boolean?,
+	mutation: string?
+): Placed?
 	local pad = resolvePad(plot, padIndex)
 	if pad == nil then
 		return nil
 	end
-	local built = BrainrotModel.build(def)
+	local multiplier = BrainrotModel.mutationInfo(mutation)
+	local built = BrainrotModel.build(def, mutation)
 	BrainrotModel.placeOn(built, BrainrotModel.padTop(plot.geo.pads[pad]))
-	built.model:SetAttribute("Income", def.income) -- the client floats "+$" numbers from this
-	local sellValue = sellPrice(def.price)
+	built.model:SetAttribute("Income", def.income * multiplier) -- the client floats "+$" numbers from this
+	local sellValue = sellPrice(def.price * multiplier)
 	local placed: Placed = {
 		kind = "brainrot",
 		name = def.name,
-		income = def.income,
+		income = def.income * multiplier,
 		sellValue = sellValue,
 		def = def,
 		egg = nil,
@@ -347,6 +359,7 @@ function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number
 		carrier = nil,
 		hatching = false,
 		protected = protected == true,
+		mutation = mutation,
 	}
 	register(placed)
 	return placed
@@ -389,6 +402,7 @@ function Plots.placeEgg(
 		carrier = nil,
 		hatching = false,
 		protected = protected == true,
+		mutation = nil,
 	}
 	updateTimer(placed)
 	register(placed)
@@ -441,7 +455,31 @@ function hatch(placed: Placed)
 		end
 	end
 	Plots.remove(placed)
-	local hatched = Plots.place(plot, def, pad, placed.protected)
+	-- Shiny mutation roll (or a Studio-only forced one for testing).
+	local mutation: string? = nil
+	local forced = workspace:GetAttribute("ForceMutation")
+	if RunService:IsStudio() and typeof(forced) == "string" then
+		workspace:SetAttribute("ForceMutation", nil)
+		mutation = forced
+	else
+		for _, info in Config.MUTATIONS do
+			if rng:NextNumber() < info.chance then
+				mutation = info.id
+				break
+			end
+		end
+	end
+	local hatched = Plots.place(plot, def, pad, placed.protected, mutation)
+	if hatched and mutation then
+		local _, label = BrainrotModel.mutationInfo(mutation)
+		local shiny = Color3.fromRGB(255, 200, 40)
+		if plot.owner and label then
+			Remotes.fx(plot.owner, { kind = "banner", text = `{label}!`, color = shiny })
+			Remotes.feed(
+				`{Remotes.escape(plot.owner.DisplayName)} hatched a {Remotes.colored(`{label} {def.name}`, shiny)}!`
+			)
+		end
+	end
 
 	local owner = plot.owner
 	local rarity = Catalog.rarity(def.rarity)
@@ -504,7 +542,7 @@ function Plots.transfer(placed: Placed, target: PlotState): Placed?
 	if placed.egg then
 		return Plots.placeEgg(target, placed.egg, nil, placed.remaining, placed.protected)
 	elseif placed.def then
-		return Plots.place(target, placed.def, nil, placed.protected)
+		return Plots.place(target, placed.def, nil, placed.protected, placed.mutation)
 	end
 	return nil
 end
@@ -547,7 +585,7 @@ function Plots.claim(player: Player, saved: Data.SaveData): PlotState?
 				else
 					local def = Catalog.get(entry.id)
 					if def then
-						Plots.place(plot, def, entry.pad, entry.protected)
+						Plots.place(plot, def, entry.pad, entry.protected, entry.mutation)
 					end
 				end
 			end
@@ -580,6 +618,7 @@ function Plots.snapshot(player: Player): Data.Snapshot
 					kind = "brainrot",
 					remaining = nil,
 					protected = if placed.protected then true else nil,
+					mutation = placed.mutation,
 				})
 			end
 		end

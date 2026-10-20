@@ -9,7 +9,14 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 -- One thing on a pad. `kind` is "egg" or "brainrot" (old saves have no kind and mean brainrot);
 -- `remaining` is an egg's seconds left until it hatches.
-export type SavedItem = { id: string, pad: number, kind: string?, remaining: number?, protected: boolean? }
+export type SavedItem = {
+	id: string,
+	pad: number,
+	kind: string?,
+	remaining: number?,
+	protected: boolean?,
+	mutation: string?,
+}
 export type Snapshot = { vault: number, brainrots: { SavedItem } }
 export type SaveData = {
 	cash: number,
@@ -120,12 +127,16 @@ local function sanitize(raw: any): SaveData
 	if typeof(raw.brainrots) == "table" then
 		for _, entry in raw.brainrots do
 			if typeof(entry) == "table" and typeof(entry.id) == "string" and typeof(entry.pad) == "number" then
+				local mutation: string? = if entry.mutation == "golden" or entry.mutation == "rainbow"
+					then entry.mutation
+					else nil
 				table.insert(data.brainrots, {
 					id = entry.id,
 					pad = entry.pad,
 					kind = if entry.kind == "egg" then "egg" else "brainrot",
 					remaining = if typeof(entry.remaining) == "number" then entry.remaining else nil,
 					protected = if entry.protected == true then true else nil,
+					mutation = mutation,
 				})
 			end
 		end
