@@ -8,6 +8,9 @@ local Config = {
 	PLOT_COUNT = 8, -- also set Max Players to 8 in Game Settings
 	PADS_PER_PLOT = 10,
 	BONUS_PADS = 2, -- extra pads at the front of each base, unlocked by the VIP (1) and Bigger Base (2) passes
+	FLOOR_PADS = 6, -- pads on the second floor (Base expansion)
+	FLOOR_PRICE = 2_000_000, -- cash to build the second floor (kept through rebirths)
+	FLOOR_HEIGHT = 18, -- the glass deck sits above the walls and clears the tallest brainrot (~16.7 studs)
 	LOCK_DURATION = 30, -- seconds the laser door stays on
 	LOCK_COOLDOWN = 30, -- seconds after the laser turns off before you can lock again
 

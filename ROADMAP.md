@@ -122,5 +122,5 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **32. Analytics.** AnalyticsService funnel events (first egg, first hatch, first steal, first rebirth, first brawl) so Lucas can see where new players quit.
 - [x] **33. Badges.** Badge code for milestones (first Exotic, rebirth 5, Index set complete, first brawl win). Badge ids stay 0 until Lucas creates them after publishing.
 - [x] **34. Music.** Upbeat background music and a hype track during events, using built-in sounds only, with a mute toggle in ⚙ settings (saved).
-- [ ] **35. Base expansion.** Buy a second floor with more pads as a long-term goal alongside rebirth.
+- [x] **35. Base expansion.** Buy a second floor with more pads as a long-term goal alongside rebirth.
 - [ ] **36. Group bonus.** +10% cash for members of Lucas's Roblox group (group id stays 0 until he makes one).

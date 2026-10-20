@@ -14,6 +14,9 @@ export type PlotGeometry = {
 	cframe: CFrame, -- top-center of the floor
 	pads: { BasePart }, -- PADS_PER_PLOT normal pads, then BONUS_PADS pass-only pads at the front
 	bonusLabels: { TextLabel }, -- the "🔒" labels over the bonus pads
+	floorParts: { BasePart }, -- the second floor deck, railing and ladder (hidden until built)
+	floorSign: BasePart, -- where the owner buys the second floor
+	floorSignLabel: TextLabel,
 	collectPad: BasePart,
 	collectLabel: TextLabel,
 	lockButton: BasePart,
@@ -214,6 +217,66 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		table.insert(bonusLabels, bonusLabel)
 	end
 
+	-- Second floor (Base expansion): a glass deck over the back half with FLOOR_PADS more pads, reached by a
+	-- climbable truss standing just in front of the deck's left corner (with a gap in the railing to step
+	-- through at the top). Floors.luau shows it once the owner has built it.
+	local floorParts: { BasePart } = {}
+	local floorY = Config.FLOOR_HEIGHT
+	local deck = block(
+		model,
+		"FloorDeck",
+		Vector3.new(PLOT_SIZE - 2, 0.6, 22),
+		cf * CFrame.new(0, floorY, HALF - 12),
+		color:Lerp(white, 0.5),
+		Enum.Material.Glass
+	)
+	deck.Transparency = 0.35
+	table.insert(floorParts, deck)
+	for _, rail in
+		{
+			-- front railing, leaving a gap over the ladder
+			{ size = Vector3.new(PLOT_SIZE - 6, 2, 0.4), offset = CFrame.new(2, floorY + 1.3, HALF - 23) },
+			{ size = Vector3.new(0.4, 2, 22), offset = CFrame.new(-HALF + 1.2, floorY + 1.3, HALF - 12) },
+			{ size = Vector3.new(0.4, 2, 22), offset = CFrame.new(HALF - 1.2, floorY + 1.3, HALF - 12) },
+			{ size = Vector3.new(PLOT_SIZE - 2, 2, 0.4), offset = CFrame.new(0, floorY + 1.3, HALF - 1.2) },
+		}
+	do
+		local railing = block(model, "FloorRail", rail.size, cf * rail.offset, color, Enum.Material.Neon)
+		railing.Transparency = 0.3
+		table.insert(floorParts, railing)
+	end
+	local truss = Instance.new("TrussPart")
+	truss.Name = "FloorLadder"
+	truss.Anchored = true
+	truss.Size = Vector3.new(2, floorY + 2, 2)
+	truss.CFrame = cf * CFrame.new(-HALF + 2.5, (floorY + 2) / 2, HALF - 24.2)
+	truss.Color = Color3.fromRGB(255, 194, 51)
+	truss.Parent = model
+	table.insert(floorParts, truss)
+	for i = 1, Config.FLOOR_PADS do
+		local col = (i - 1) % 3
+		local row = (i - 1) // 3
+		local pad = block(
+			model,
+			"Pad" .. (Config.PADS_PER_PLOT + Config.BONUS_PADS + i),
+			Vector3.new(7, 0.4, 7),
+			cf * CFrame.new((col - 1) * 13, floorY + 0.5, HALF - 18 + row * 11),
+			white
+		)
+		pad.CanTouch = false
+		table.insert(pads, pad)
+		table.insert(floorParts, pad)
+	end
+	local floorSign = block(
+		model,
+		"FloorSign",
+		Vector3.new(2.5, 3, 0.4),
+		cf * CFrame.new(-HALF + 2.5, 1.5, HALF - 27),
+		Color3.fromRGB(255, 194, 51),
+		Enum.Material.Neon
+	)
+	local floorSignLabel = billboard(floorSign, 3.5, "🏗️ 2nd Floor")
+
 	local collectPad = block(
 		model,
 		"CollectPad",
@@ -326,6 +389,9 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		cframe = cf,
 		pads = pads,
 		bonusLabels = bonusLabels,
+		floorParts = floorParts,
+		floorSign = floorSign,
+		floorSignLabel = floorSignLabel,
 		collectPad = collectPad,
 		collectLabel = collectLabel,
 		lockButton = lockButton,

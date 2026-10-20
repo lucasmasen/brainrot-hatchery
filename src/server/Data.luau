@@ -40,6 +40,7 @@ export type SaveData = {
 	indexSets: { string }, -- rarities whose Index set bonus was already paid
 	lastSeen: number, -- unix time of the last save (for offline progress); 0 = never saved
 	trophies: number, -- Brainrot Brawl wins (1 per bot win, 3 per player win)
+	floor: boolean, -- built the second floor (kept through rebirths)
 	dailyDay: number, -- the streak day of the last daily reward claimed (1-7)
 	dailyClaimed: number, -- the day number (unix days) the last daily reward was claimed; 0 = never
 }
@@ -58,6 +59,7 @@ type Profile = {
 	luckyUntil: number,
 	rebirths: IntValue,
 	trophies: IntValue,
+	floor: boolean,
 	dailyDay: number,
 	dailyClaimed: number,
 	index: { string },
@@ -113,6 +115,7 @@ local function defaultData(): SaveData
 		indexSets = {},
 		lastSeen = 0,
 		trophies = 0,
+		floor = false,
 		dailyDay = 0,
 		dailyClaimed = 0,
 	}
@@ -177,6 +180,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.dailyClaimed) == "number" then
 		data.dailyClaimed = math.max(0, math.floor(raw.dailyClaimed))
+	end
+	if raw.floor == true then
+		data.floor = true
 	end
 	if typeof(raw.trophies) == "number" then
 		data.trophies = math.clamp(math.floor(raw.trophies), 0, 1e9)
@@ -317,6 +323,7 @@ function Data.load(player: Player): SaveData
 		luckyUntil = data.luckyUntil,
 		rebirths = rebirths,
 		trophies = trophies,
+		floor = data.floor,
 		dailyDay = data.dailyDay,
 		dailyClaimed = data.dailyClaimed,
 		index = data.index,
@@ -326,6 +333,7 @@ function Data.load(player: Player): SaveData
 	player:SetAttribute("LuckyUntil", data.luckyUntil)
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
 	player:SetAttribute("MusicOff", data.musicOff)
+	player:SetAttribute("Floor", data.floor)
 	player:SetAttribute("SpeedLevel", data.speedLevel)
 	return data
 end
@@ -368,6 +376,14 @@ function Data.addRebirth(player: Player)
 	if profile then
 		profile.rebirths.Value += 1
 		player:SetAttribute("Rebirths", profile.rebirths.Value)
+	end
+end
+
+function Data.buildFloor(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile.floor = true
+		player:SetAttribute("Floor", true)
 	end
 end
 
@@ -456,6 +472,7 @@ function Data.save(player: Player, snapshot: Snapshot, release: boolean?): boole
 		indexSets = profile.indexSets,
 		lastSeen = os.time(),
 		trophies = profile.trophies.Value,
+		floor = profile.floor,
 		dailyDay = profile.dailyDay,
 		dailyClaimed = profile.dailyClaimed,
 	}

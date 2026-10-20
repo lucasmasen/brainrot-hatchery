@@ -98,9 +98,26 @@ function Plots.extraPads(plot: PlotState): number
 	return if typeof(extra) == "number" then math.clamp(extra, 0, Config.BONUS_PADS) else 0
 end
 
+-- Whether the base's owner has built the second floor (Floors.luau sets the "Floor" attribute).
+function Plots.hasFloor(plot: PlotState): boolean
+	local owner = plot.owner
+	return owner ~= nil and owner:GetAttribute("Floor") == true
+end
+
+-- Whether a pad can be used: the normal pads always, bonus pads with a pass, floor pads once built.
+function Plots.padUsable(plot: PlotState, index: number): boolean
+	local normal, bonus = Config.PADS_PER_PLOT, Config.BONUS_PADS
+	if index <= normal then
+		return true
+	elseif index <= normal + bonus then
+		return index - normal <= Plots.extraPads(plot)
+	end
+	return Plots.hasFloor(plot)
+end
+
 function Plots.freePad(plot: PlotState): number?
-	for index = 1, Config.PADS_PER_PLOT + Plots.extraPads(plot) do
-		if plot.slots[index] == nil then
+	for index = 1, #plot.geo.pads do
+		if Plots.padUsable(plot, index) and plot.slots[index] == nil then
 			return index
 		end
 	end
