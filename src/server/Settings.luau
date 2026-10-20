@@ -21,6 +21,8 @@ function Settings.init()
 
 		if key == "ReduceEffects" and typeof(value) == "boolean" then
 			Data.setReduceEffects(player, value)
+		elseif key == "MusicOff" and typeof(value) == "boolean" then
+			Data.setMusicOff(player, value)
 		end
 	end)
 end

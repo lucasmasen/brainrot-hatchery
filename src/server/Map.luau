@@ -206,7 +206,12 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		)
 		pad.CanTouch = false
 		table.insert(pads, pad)
-		table.insert(bonusLabels, billboard(pad, 2.5, "🔒"))
+		local bonusLabel = billboard(pad, 2.5, "🔒")
+		-- A small fixed size: the spawn point is right between these pads, so studs-sized labels looked huge.
+		local bonusGui = bonusLabel.Parent :: BillboardGui
+		bonusGui.Size = UDim2.fromOffset(130, 28)
+		bonusGui.MaxDistance = 60
+		table.insert(bonusLabels, bonusLabel)
 	end
 
 	local collectPad = block(

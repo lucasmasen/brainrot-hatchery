@@ -29,6 +29,7 @@ export type SaveData = {
 	starterGiven: boolean,
 	tutorialStep: number, -- 1-3 = current tip, 4 = finished
 	reduceEffects: boolean, -- player setting: no screen shake or flashes, fewer particles
+	musicOff: boolean, -- player setting: background music muted
 	speedLevel: number, -- bought speed upgrades (0 to Config.SPEED_MAX_LEVEL)
 	gadgets: { string }, -- ids of bought gadgets (the Bonk Bat is free and not listed)
 	purchases: { string }, -- Robux receipt PurchaseIds already granted (newest last, capped)
@@ -49,6 +50,7 @@ type Profile = {
 	starterGiven: boolean,
 	tutorialStep: number,
 	reduceEffects: boolean,
+	musicOff: boolean,
 	speedLevel: number,
 	gadgets: { string },
 	purchases: { string },
@@ -100,6 +102,7 @@ local function defaultData(): SaveData
 		starterGiven = false,
 		tutorialStep = 1,
 		reduceEffects = false,
+		musicOff = false,
 		speedLevel = 0,
 		gadgets = {},
 		purchases = {},
@@ -128,6 +131,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if raw.starterGiven == true then
 		data.starterGiven = true
+	end
+	if raw.musicOff == true then
+		data.musicOff = true
 	end
 	if raw.reduceEffects == true then
 		data.reduceEffects = true
@@ -303,6 +309,7 @@ function Data.load(player: Player): SaveData
 		starterGiven = data.starterGiven,
 		tutorialStep = data.tutorialStep,
 		reduceEffects = data.reduceEffects,
+		musicOff = data.musicOff,
 		speedLevel = data.speedLevel,
 		gadgets = data.gadgets,
 		purchases = data.purchases,
@@ -318,6 +325,7 @@ function Data.load(player: Player): SaveData
 	player:SetAttribute("Rebirths", data.rebirths)
 	player:SetAttribute("LuckyUntil", data.luckyUntil)
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
+	player:SetAttribute("MusicOff", data.musicOff)
 	player:SetAttribute("SpeedLevel", data.speedLevel)
 	return data
 end
@@ -437,6 +445,7 @@ function Data.save(player: Player, snapshot: Snapshot, release: boolean?): boole
 		starterGiven = profile.starterGiven,
 		tutorialStep = profile.tutorialStep,
 		reduceEffects = profile.reduceEffects,
+		musicOff = profile.musicOff,
 		speedLevel = profile.speedLevel,
 		gadgets = profile.gadgets,
 		purchases = profile.purchases,
@@ -507,6 +516,14 @@ function Data.setReduceEffects(player: Player, on: boolean)
 	if profile then
 		profile.reduceEffects = on
 		player:SetAttribute("ReduceEffects", on)
+	end
+end
+
+function Data.setMusicOff(player: Player, off: boolean)
+	local profile = profiles[player]
+	if profile then
+		profile.musicOff = off
+		player:SetAttribute("MusicOff", off)
 	end
 end
 

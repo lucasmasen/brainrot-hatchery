@@ -1,6 +1,6 @@
 --!strict
--- A ⚙ button that opens a small settings panel. Right now it has one toggle: Reduce Effects (no screen
--- punch or flashes, fewer particles), which the server saves. The panel shows whatever the server has
+-- A ⚙ button that opens a small settings panel with two saved toggles: Reduce Effects (no screen punch or
+-- flashes, fewer particles) and Music on/off. The panel shows whatever the server has
 -- saved (the ReduceEffects attribute), so it's always in sync.
 
 local Players = game:GetService("Players")
@@ -40,7 +40,7 @@ function SettingsUI.start()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	panel.Position = UDim2.new(0, 74, 0.42, 0)
-	panel.Size = UDim2.fromOffset(260, 74)
+	panel.Size = UDim2.fromOffset(260, 134)
 	panel.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	panel.Visible = false
 	corner(panel, 14)
@@ -53,7 +53,7 @@ function SettingsUI.start()
 	local toggle = Instance.new("TextButton")
 	toggle.Name = "ReduceEffects"
 	toggle.Position = UDim2.fromOffset(10, 10)
-	toggle.Size = UDim2.new(1, -20, 1, -20)
+	toggle.Size = UDim2.new(1, -20, 0, 54)
 	toggle.Font = Enum.Font.FredokaOne
 	toggle.TextScaled = true
 	toggle.TextColor3 = Color3.new(1, 1, 1)
@@ -73,6 +73,22 @@ function SettingsUI.start()
 	end)
 	toggle.Activated:Connect(function()
 		setSetting:FireServer("ReduceEffects", localPlayer:GetAttribute("ReduceEffects") ~= true)
+	end)
+
+	-- Music on/off (saved).
+	local music = toggle:Clone()
+	music.Name = "Music"
+	music.Position = UDim2.fromOffset(10, 70)
+	music.Parent = panel
+	local function refreshMusic()
+		local off = localPlayer:GetAttribute("MusicOff") == true
+		music.Text = if off then "🔇 Music: OFF" else "🎵 Music: ON"
+		music.BackgroundColor3 = if off then Color3.fromRGB(90, 80, 120) else Color3.fromRGB(75, 227, 107)
+	end
+	localPlayer:GetAttributeChangedSignal("MusicOff"):Connect(refreshMusic)
+	refreshMusic()
+	music.Activated:Connect(function()
+		setSetting:FireServer("MusicOff", localPlayer:GetAttribute("MusicOff") ~= true)
 	end)
 
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")

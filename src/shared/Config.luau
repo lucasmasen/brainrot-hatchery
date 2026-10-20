@@ -69,6 +69,13 @@ local Config = {
 	MEGA_EGG_MIN_CASH = 1000,
 	MEGA_EGG_RESPAWN = 20, -- seconds before a new Mega Egg appears
 
+	-- Music: Roblox's licensed APM library (free to use in Roblox games). Swap ids here to change tracks.
+	MUSIC = {
+		arena = { 1841083941, 1839151320, 1842768069 }, -- "Fun Times", "Positive Plan", "Weekender" (in a loop)
+		hype = 1836270224, -- "Hot One", during mini-events
+		volume = 0.22,
+	},
+
 	-- Offline progress: away earnings are a share of income, capped, and only after a real break
 	OFFLINE_RATE = 0.5,
 	OFFLINE_MAX_SECONDS = 8 * 3600,
