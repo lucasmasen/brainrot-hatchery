@@ -236,7 +236,14 @@ function Map.build(): World
 	spawn.CFrame = CFrame.new(0, 0.5, 15)
 	spawn.Duration = 0
 	spawn.Neutral = true
+	spawn.Color = Color3.fromRGB(255, 61, 139)
+	spawn.Material = Enum.Material.Neon
 	spawn.Parent = mapFolder
+	for _, child in spawn:GetChildren() do
+		if child:IsA("Decal") then
+			child:Destroy() -- drop the default gray spawn texture
+		end
+	end
 
 	-- Conveyor belt down the middle, running along +X.
 	local beltTop = 1

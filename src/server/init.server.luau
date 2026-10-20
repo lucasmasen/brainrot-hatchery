@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local Bots = require(script.Bots)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -15,6 +16,9 @@ local Remotes = require(script.Remotes)
 local Settings = require(script.Settings)
 local Steal = require(script.Steal)
 local Tutorial = require(script.Tutorial)
+
+-- Everyone moves faster than Roblox's default (Steal resets carriers back to this speed too).
+StarterPlayer.CharacterWalkSpeed = Config.WALK_SPEED
 
 local world = Map.build()
 Plots.init(world.plots)

@@ -16,7 +16,14 @@ local Config = {
 
 	-- Stealing
 	STEAL_HOLD_SECONDS = 1.5,
-	CARRY_WALKSPEED = 10, -- normal walk speed is 16
+	CARRY_WALKSPEED = 12, -- carrying slows you down so chases stay fair
+
+	-- Movement (DESIGN.md pillar 4)
+	WALK_SPEED = 22, -- Roblox default is 16; we're faster-paced
+	DASH_SPEED = 85, -- studs/second during a dash
+	DASH_DURATION = 0.18,
+	DASH_COOLDOWN = 3,
+	DOUBLE_JUMP_POWER = 52,
 	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
 	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
 

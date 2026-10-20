@@ -72,12 +72,12 @@ function Arena.styleLighting()
 	bloom.Parent = Lighting
 
 	local atmosphere = Instance.new("Atmosphere")
-	atmosphere.Density = 0.28
+	atmosphere.Density = 0.16
 	atmosphere.Offset = 0.1
 	atmosphere.Color = Color3.fromRGB(255, 205, 235)
 	atmosphere.Decay = Color3.fromRGB(120, 130, 255)
-	atmosphere.Glare = 0.2
-	atmosphere.Haze = 0.6
+	atmosphere.Glare = 0
+	atmosphere.Haze = 0.15
 	atmosphere.Parent = Lighting
 
 	if not Lighting:FindFirstChildOfClass("Sky") then
