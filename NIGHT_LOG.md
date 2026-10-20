@@ -100,3 +100,11 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
   - **⚡ Speed Frenzy (30s):** everyone gets +8 walk speed (+4 while carrying).
 - State lives in workspace attributes (`shared/EventState.luau`), so the conveyor, income, speed and UI just read it with no new requires. In Studio only, setting the workspace attribute `ForceEvent` starts an event immediately (used for testing).
 - **Tested in Studio:** Frenzy: speed 22 → **30** → back to 22 after. Double Cash: income 8/s, vault grew **16/s**. Egg Drop: the crate fell from y=120 to the ground, I touched it, and **3 eggs** landed in my base. Lucky Belt: average belt egg **$3.4K normally → $16.6K during the event**. Filtered error check: clean on server and client. Screenshots: `round11-speed-frenzy.jpg`, `round11-egg-drop.jpg`.
+
+## 01:21 — 12. Exotics + Special Edition Eggs (c2e17ea)
+- New top rarity **Exotic** (never rolled at random) with **6 original exotics**: Prismatico Dragonello, Nebulino Stellare, Cristallo Unicornio, Fenice Fiammante, Polpetto Galattico and Arcobaleno Draghetto. They earn **$40K–$150K/s** (Mythic is $10K–$22K).
+- New toppers built from parts: **Halo** (a ring of glowing beads), **Wings**, **Crystals** and **Orbit** (little moons). Exotics also get a sparkle particle trail, a **glowing Highlight outline** and a **rainbow-cycling "Exotic" label**.
+- **Special Edition Eggs:** one per exotic, which **guarantees** that exotic. The tag says "✨ GUARANTEED Prismatico Dragonello", with a bead halo and sparkles, and they hatch in 3 min. On the belt they're about **1 in 400 spawns** for $8M–$30M cash (with a server-wide alert). The Robux shop (next) sells them too, since they're guaranteed, not loot boxes.
+- Galaxy Eggs now have a **0.5% Exotic** jackpot.
+- Grammar: "an EPIC", "an EXOTIC".
+- **Tested in Studio** (using the new Studio-only hooks `ForceSpecialEgg` and `DebugHatchSeconds`, documented in CLAUDE.md): the special egg appeared with the right tag and price; buying it took $8M; it hatched **Prismatico Dragonello** and income went to **$40K/s**; the rainbow label changes color; the outline shows; the feed said "lucasmasen hatched a EXOTIC Prismatico Dragonello!" (now "an"). Filtered error check: clean on server and client. Screenshot: `screenshots/round12-exotic.jpg`.

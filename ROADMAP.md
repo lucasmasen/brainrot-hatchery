@@ -85,7 +85,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 
 ## Phase 3: exotics and money
 
-- [ ] **12. Exotic brainrots + Special Edition Eggs.**
+- [x] **12. Exotic brainrots + Special Edition Eggs.** (c2e17ea)
   - Add a new top rarity, **Exotic**, with 6+ original exotic-looking brainrots: neon, particle trails, crystals, wings, halos and orbiting bits, all from parts and effects. Income should be well above Mythic.
   - Each gets a **Special Edition Egg** that guarantees it.
   - Special Edition Eggs appear on the belt about 1 in 400 spawns for a huge cash price, with a server-wide alert.
