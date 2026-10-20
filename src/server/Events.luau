@@ -191,12 +191,7 @@ end
 
 -- Running events --------------------------------------------------------------------------------------
 
-local function run(info: EventInfo)
-	if running then
-		return
-	end
-	running = true
-
+local function play(info: EventInfo)
 	-- Countdown first, so everyone can get ready.
 	workspace:SetAttribute("NextEventName", info.name)
 	workspace:SetAttribute("NextEventAt", workspace:GetServerTimeNow() + Config.EVENT_WARNING)
@@ -219,9 +214,25 @@ local function run(info: EventInfo)
 	end
 
 	task.wait(duration)
-	workspace:SetAttribute("EventId", nil)
-	workspace:SetAttribute("EventName", nil)
-	workspace:SetAttribute("EventEndsAt", nil)
+end
+
+-- Runs one event (or does nothing if one is already running). Whatever happens inside, the event always
+-- ends cleanly, so an error can never leave "running" stuck and stop events for the rest of the server.
+local function run(info: EventInfo)
+	if running then
+		return
+	end
+	running = true
+	local ok, err = pcall(function(): string?
+		play(info)
+		return nil
+	end)
+	if not ok then
+		warn(`[Events] {info.id} failed: {err}`)
+	end
+	for _, name in { "NextEventName", "NextEventAt", "EventId", "EventName", "EventEndsAt" } do
+		workspace:SetAttribute(name, nil)
+	end
 	if info.id == "frenzy" then
 		applySpeedToAll()
 	end

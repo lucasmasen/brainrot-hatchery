@@ -133,6 +133,7 @@ function OddsPanel.start()
 	layout.Parent = panel
 
 	local title = Instance.new("TextLabel")
+	title.Text = ""
 	title.LayoutOrder = 0
 	title.Size = UDim2.new(1, 0, 0, 28)
 	title.BackgroundTransparency = 1
@@ -154,6 +155,7 @@ function OddsPanel.start()
 	rows.Parent = panel
 
 	local footer = Instance.new("TextLabel")
+	footer.Text = ""
 	footer.LayoutOrder = 2
 	footer.Size = UDim2.new(1, 0, 0, 18)
 	footer.AutomaticSize = Enum.AutomaticSize.Y

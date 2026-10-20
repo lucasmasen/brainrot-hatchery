@@ -25,6 +25,7 @@ function RevengeUI.start()
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromRGB(255, 70, 70)
 	label.TextStrokeTransparency = 0
+	label.Text = ""
 	label.Parent = gui
 	gui.Parent = localPlayer:WaitForChild("PlayerGui") -- billboards draw as direct children of PlayerGui
 

@@ -92,13 +92,25 @@ local function textLabel(parent: Instance, text: string, color: Color3): TextLab
 end
 
 local function billboard(adornee: BasePart, height: number, text: string): TextLabel
+	-- The label hangs on its own invisible, unrotated anchor above the part. (Stations are cylinders turned
+	-- on their side, and a billboard's offset follows the part's rotation, which pushed their labels
+	-- sideways into the glass walls instead of up.)
+	local anchor = Instance.new("Part")
+	anchor.Name = adornee.Name .. "LabelAnchor"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one * 0.2
+	anchor.CFrame = CFrame.new(adornee.Position + Vector3.new(0, height, 0))
+	anchor.Parent = adornee.Parent
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
 	gui.Size = UDim2.fromScale(10, 2.5) -- in studs, so it shrinks with distance
-	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
 	gui.MaxDistance = 120
 	gui.LightInfluence = 0
-	gui.Adornee = adornee
+	gui.Adornee = anchor
 	gui.Parent = adornee
 	return textLabel(gui, text, Color3.new(1, 1, 1))
 end
@@ -271,10 +283,9 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	rebirthGem:SetAttribute("Bob", 0.6)
 	CollectionService:AddTag(rebirthGem, Arena.SPINNER_TAG)
 	CollectionService:AddTag(rebirthGem, "RainbowPart")
-	local rebirthLabel = billboard(rebirthStation, 6, "⭐ Rebirth")
+	local rebirthLabel = billboard(rebirthStation, 7, "⭐ Rebirth")
 	local rebirthGui = rebirthLabel.Parent :: BillboardGui
 	rebirthGui.Size = UDim2.fromScale(16, 2.5) -- one long line: price and multiplier
-	rebirthGui.StudsOffsetWorldSpace = Vector3.new(0, 7.5, 0)
 
 	local sign = block(model, "Sign", Vector3.new(24, 5, 1), cf * CFrame.new(0, WALL_HEIGHT + 3, HALF - 0.5), color)
 	local surface = Instance.new("SurfaceGui")

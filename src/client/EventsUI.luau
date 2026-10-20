@@ -29,6 +29,7 @@ function EventsUI.start()
 	pill.Font = Enum.Font.FredokaOne
 	pill.TextScaled = true
 	pill.TextColor3 = Color3.new(1, 1, 1)
+	pill.Text = "" -- never flash the default "Label" text
 	pill.Visible = false
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(1, 0)

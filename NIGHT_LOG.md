@@ -187,3 +187,22 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
   - Particle bursts capped at 40 particles each (on top of round 22's 160-piece budget).
 - **Logged for later, not changed:** belt eggs move by a server tween, which sends their position every frame (most of the ~16 KB/s). Moving that to the clients would cut traffic but changes how the buy-range check works; not worth the risk tonight.
 - Client + server error checks clean. Screenshot: `screenshots/round24-stress-fill.jpg`.
+
+## Round 25: Bug hunt (02:40)
+- **Checked in code and in Studio:**
+  - Dying mid-steal: a bot's Spotted Egg went back to its base.
+  - Leaving mid-steal: same path in code; the victim's save keeps the item.
+  - An egg's hatch timer pauses while carried (0:09 → still 0:09 after 4s) and the remaining time carries over.
+  - Hatching with a full base: the hatch reuses the egg's pad.
+  - Robux delivery with a full base: queued, then arrived 2.9s after a pad freed up.
+  - Robux while offline: retried on rejoin, with no double grant.
+  - Gadget spam: 60 `UseGadget` requests in 2s → 1 bonk.
+  - Conveyor double-buy: guarded by a `sold` flag.
+  - Forcing two events at once: only the first runs.
+  - Bots with eggs: they hatch quietly and don't count toward player quests or the Index.
+- **Fixed:**
+  1. **Station labels low/clipped** (logged in round 18): billboards on the speed, gadget and rebirth pedestals were offset along the pedestal's *rotation* (they're cylinders on their side), so the labels slid sideways into the glass walls. They now hang on invisible upright anchors: all four sit straight above their stations (0.0 studs sideways), readable from a walk-up view.
+  2. **Events could stop for good**: if anything inside an event ever errored, `running` stayed true and no event would run again on that server. The event body now runs in a `pcall`, and cleanup always happens (pill cleared, frenzy speed restored). Verified a full Speed Frenzy: walk 22 → 30 → 22, then the next event started.
+  3. **"Label" placeholder** (logged in round 21): every TextLabel that starts hidden now starts with empty text; verified none say "Label".
+- **Notes** in CLAUDE.md ("Edge cases" section), including one known gap for later: no DataStore session locking yet. That only matters once published; consider ProfileService-style locking before launch.
+- Client + server error checks clean. Screenshot: `screenshots/round25-station-label-fixed.jpg`.

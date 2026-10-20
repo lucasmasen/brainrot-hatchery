@@ -74,6 +74,7 @@ function GadgetsUI.start()
 	cooldownLabel.TextScaled = true
 	cooldownLabel.TextColor3 = Color3.fromRGB(255, 230, 60)
 	cooldownLabel.TextStrokeTransparency = 0.2
+	cooldownLabel.Text = ""
 	cooldownLabel.Visible = false
 	cooldownLabel.Parent = gui
 	Layout.apply(gui)

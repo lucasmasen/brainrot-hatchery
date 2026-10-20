@@ -56,3 +56,14 @@ Run format, lint and type-check after every change. All three were clean at the 
 
 ## Testing in Studio
 If the Roblox Studio MCP server is connected, use it to playtest: start play, read the console, and take screenshots. Otherwise ask the user to press Play with `rojo serve` running and paste the Output window. DataStores only work after the place is published and API access is enabled; until then a warning in Output is expected.
+
+## Edge cases (checked in the round 25 bug hunt)
+- **Leaving or dying mid-steal:** the carried item goes back to its pad (`Steal.watchCarry`). If the *victim* leaves, their base is saved with the item still in it (it stays in their `slots` while carried), then the steal is cancelled.
+- **Eggs while carried:** incubation pauses (the base tick skips eggs with a `carrier`) and the remaining time carries over when the egg lands in the thief's base (`Plots.transfer`). Eggs mid-reveal (`hatching`) can't be picked up or sold.
+- **Full base:** a hatch replaces the egg on the same pad, so it always fits. Stealing or buying with a full base is refused. Robux eggs wait in the saved delivery queue and arrive within 5s of a pad freeing up.
+- **Robux while offline:** `ProcessReceipt` returns NotProcessedYet until the player is loaded; Roblox retries when they rejoin, and saved PurchaseIds stop double grants.
+- **Spam:** conveyor eggs have a `sold` flag; selling/stealing re-check the pad; gadgets have server cooldowns, plus a 0.15s limit on the `UseGadget` remote; rebirth needs a second use to confirm.
+- **Events:** only one runs at a time (`running`). The event body runs in a `pcall`, so an error can never leave `running` stuck; cleanup (attributes, frenzy speed) always happens.
+- **Station labels:** billboards hang on invisible unrotated anchor parts (`Map.billboard`). A billboard's offset follows its part's rotation, and the stations are rotated cylinders.
+- **UI placeholders:** TextLabels that start hidden get `Text = ""` so the default "Label" never flashes.
+- **Not handled (needs publishing to matter):** no session locking. A very fast server hop could load a save before the old server finishes writing it. Consider ProfileService-style locking before launch.

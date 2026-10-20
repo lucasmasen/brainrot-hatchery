@@ -23,6 +23,7 @@ local function label(parent: Instance, props: { [string]: any }): TextLabel
 	text.Font = Enum.Font.FredokaOne
 	text.TextScaled = true
 	text.TextColor3 = Color3.new(1, 1, 1)
+	text.Text = ""
 	for key, value in props do
 		(text :: any)[key] = value
 	end
