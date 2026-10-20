@@ -31,3 +31,4 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **World:** a mint/lavender candy checkerboard instead of grass, a soft sky-blue horizon plane, neon trims on top of every base wall, and a deep-purple belt with hot-pink neon chevrons that scroll at belt speed.
 - **Decorations:** 8 giant glowing spotted eggs (rarity-colored lights) and 10 neon diamonds float around the arena, spinning and bobbing on the client only.
 - **Tested in Studio:** before/after screenshots from the same angle (a huge difference), plus a player-height view. 639 parts in the workspace, fine for phones. Filtered error check: clean on server and client.
+- Screenshots: `screenshots/round4-before.jpg`, `round4-after.jpg`, `round4-player-view.jpg`
