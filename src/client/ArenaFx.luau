@@ -1,6 +1,7 @@
 --!strict
--- Client-only motion for the arena: spins and bobs the "Spinner" decorations, and scrolls neon chevrons
--- along the conveyor so the belt always looks like it's moving. Nothing here touches gameplay.
+-- Client-only motion for the arena: spins and bobs the "Spinner" decorations, scrolls neon chevrons
+-- along the conveyor so the belt always looks like it's moving, and fades any glass base wall the camera
+-- ends up inside (otherwise the whole screen gets tinted). Nothing here touches gameplay.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -73,8 +74,39 @@ function ArenaFx.start()
 	end
 	folder.Parent = workspace
 
+	-- Glass walls the camera might clip into. The camera passes through see-through parts, so when it
+	-- sits inside one we fade that wall for this player only.
+	local walls: { BasePart } = {}
+	local faded: { [BasePart]: boolean } = {}
+	local plotsFolder = workspace:WaitForChild("Plots")
+	local function addWall(instance: Instance)
+		if instance:IsA("BasePart") and instance.Name == "Wall" then
+			table.insert(walls, instance)
+		end
+	end
+	for _, descendant in plotsFolder:GetDescendants() do
+		addWall(descendant)
+	end
+	plotsFolder.DescendantAdded:Connect(addWall)
+
+	local function cameraInside(wall: BasePart, cameraPosition: Vector3): boolean
+		local localPos = wall.CFrame:PointToObjectSpace(cameraPosition)
+		local half = wall.Size / 2 + Vector3.new(1.2, 1.2, 1.2) -- a little margin for the near clip plane
+		return math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z
+	end
+
 	RunService.RenderStepped:Connect(function()
 		local t = os.clock()
+
+		local cameraPosition = workspace.CurrentCamera.CFrame.Position
+		for _, wall in walls do
+			local inside = cameraInside(wall, cameraPosition)
+			if inside ~= (faded[wall] == true) then
+				faded[wall] = inside
+				wall.LocalTransparencyModifier = if inside then 1 else 0
+			end
+		end
+
 		for part, spin in spinners do
 			if part.Parent then
 				part.CFrame = spin.base
