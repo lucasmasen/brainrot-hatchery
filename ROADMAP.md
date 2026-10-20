@@ -23,7 +23,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 
 ## Phase 1: the core loop, fast
 
-- [ ] **1. Eggs on the conveyor, incubating and hatching.**
+- [x] **1. Eggs on the conveyor, incubating and hatching.** (c17d979)
   - Add a shared `Eggs.luau` catalog (table above).
   - Add an `EggModel` built from parts: an oval made from a stretched Ball part, with spots or stripes in tier colors, neon and glow for Crystal and up, and a label with name, price and compact odds ("C 85% · U 14% · R 1%").
   - The belt spawns eggs instead of brainrots. Buying one puts it on a free pad with a countdown ("Hatching 0:05").
