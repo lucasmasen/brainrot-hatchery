@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Layout = require(script.Parent.Layout)
 
 local BAT_NAME = "Bonk Bat" -- must match Gadgets.BAT_NAME
 
@@ -75,6 +76,7 @@ function GadgetsUI.start()
 	cooldownLabel.TextStrokeTransparency = 0.2
 	cooldownLabel.Visible = false
 	cooldownLabel.Parent = gui
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	-- Show the countdown for the gadget you're holding.

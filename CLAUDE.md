@@ -39,6 +39,7 @@ Set these workspace attributes from a Studio `Server` test:
 - Tag any rig `Bonkable` to test gadgets on it.
 - `ForceMutation` = "golden" | "rainbow": the next hatch gets that mutation.
 - Player attribute `TestGrant` = a `Config.PRODUCTS` key: grants that Robux product without Robux.
+- Player attribute `ForcePhone` = true (set from a `Client` test): phone layout on a PC (0.75 UI scale, big USE/DASH/x2 buttons, shorter feed).
 
 ## Commands (tools from rokit.toml; `~/.rokit/bin` is on PATH via ~/.zshenv)
 ```bash

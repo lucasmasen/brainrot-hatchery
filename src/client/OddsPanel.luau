@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
+local Layout = require(script.Parent.Layout)
 
 local RANGE = 14 -- studs from the egg
 local localPlayer = Players.LocalPlayer
@@ -164,6 +165,7 @@ function OddsPanel.start()
 	footer.Parent = panel
 
 	panel.Parent = gui
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	local shownId: string? = nil

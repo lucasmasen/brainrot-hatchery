@@ -1,6 +1,6 @@
 --!strict
--- Server -> client messages. Clients never send anything; every action goes through ProximityPrompts or
--- touch pads, which the server validates itself.
+-- Server -> client messages, plus the two client -> server inputs (settings and the phone gadget button).
+-- Everything else goes through ProximityPrompts or touch pads, which the server validates itself.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,6 +25,12 @@ fxEvent.Parent = folder
 local setSettingEvent = Instance.new("RemoteEvent")
 setSettingEvent.Name = "SetSetting"
 setSettingEvent.Parent = folder
+
+-- Phones: the big USE button asks to use the equipped gadget (a GUI tap can't activate a Tool on the server).
+-- Gadgets.luau checks the gadget is really equipped and runs the same cooldown and range checks as a swing.
+local useGadgetEvent = Instance.new("RemoteEvent")
+useGadgetEvent.Name = "UseGadget"
+useGadgetEvent.Parent = folder
 
 folder.Parent = ReplicatedStorage
 
@@ -65,6 +71,7 @@ function Remotes.fxAll(payload: FxPayload)
 end
 
 Remotes.setSetting = setSettingEvent
+Remotes.useGadget = useGadgetEvent
 
 -- Escapes text for a RichText label.
 function Remotes.escape(text: string): string

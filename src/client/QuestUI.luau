@@ -5,6 +5,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local Layout = require(script.Parent.Layout)
 
 local localPlayer = Players.LocalPlayer
 
@@ -30,6 +31,7 @@ function QuestUI.start()
 	layout.Padding = UDim.new(0, 4)
 	layout.Parent = list
 	list.Parent = gui
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	local rows: { [number]: Frame } = {}

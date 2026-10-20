@@ -5,8 +5,10 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Layout = require(script.Parent.Layout)
 
 local MAX_ENTRIES = 5
+local MAX_ENTRIES_TOUCH = 2
 local LIFETIME = 5
 
 local FeedUI = {}
@@ -31,6 +33,7 @@ function FeedUI.start()
 	layout.Parent = list
 	list.Parent = gui
 
+	Layout.apply(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local function add(richText: string)
@@ -78,7 +81,9 @@ function FeedUI.start()
 		table.sort(entries, function(a, b)
 			return a.LayoutOrder < b.LayoutOrder
 		end)
-		for i = 1, #entries - MAX_ENTRIES do
+		-- Phones keep the feed short so it never reaches the ability buttons on the right.
+		local limit = if Layout.touch() then MAX_ENTRIES_TOUCH else MAX_ENTRIES
+		for i = 1, #entries - limit do
 			entries[i]:Destroy()
 		end
 

@@ -13,11 +13,15 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Layout = require(script.Parent.Layout)
 local Sfx = require(script.Parent.Sfx)
 
 local PINK = Color3.fromRGB(255, 61, 139)
 local READY = Color3.fromRGB(75, 227, 107)
 local DIM = Color3.fromRGB(70, 60, 100)
+local GADGET_ICONS: { [string]: string } = { bat = "🏏", bubble = "🫧", banana = "🍌" }
+local SLOT_SIZE = 64
+local TOUCH_SLOT_SIZE = 84 -- bigger targets for thumbs
 
 local localPlayer = Players.LocalPlayer
 
@@ -150,10 +154,18 @@ local function watchCharacter(char: Model)
 	end)
 end
 
-local function slot(parent: Instance, order: number, key: string, name: string): (Frame, TextLabel, UIStroke)
-	local frame = Instance.new("Frame")
+-- One round ability button. It's a real button, so phones (and mice) can tap it.
+local function slot(
+	parent: Instance,
+	order: number,
+	key: string,
+	name: string
+): (TextButton, TextLabel, UIStroke, TextLabel)
+	local frame = Instance.new("TextButton")
 	frame.LayoutOrder = order
-	frame.Size = UDim2.fromOffset(64, 64)
+	frame.Text = ""
+	frame.AutoButtonColor = false
+	frame.Size = UDim2.fromOffset(SLOT_SIZE, SLOT_SIZE)
 	frame.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	frame.BackgroundTransparency = 0.15
 	local corner = Instance.new("UICorner")
@@ -182,7 +194,7 @@ local function slot(parent: Instance, order: number, key: string, name: string):
 	keyLabel.Text = key
 	keyLabel.Parent = frame
 	frame.Parent = parent
-	return frame, label, stroke
+	return frame, label, stroke, keyLabel
 end
 
 function Movement.start()
@@ -191,9 +203,7 @@ function Movement.start()
 			dash()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonX)
-	ContextActionService:SetTitle("Dash", "DASH")
-	ContextActionService:SetPosition("Dash", UDim2.new(1, -150, 1, -150))
+	end, false, Enum.KeyCode.Q, Enum.KeyCode.ButtonX) -- phones use the big 💨 button below instead
 
 	UserInputService.JumpRequest:Connect(onJumpRequest)
 	localPlayer.CharacterAdded:Connect(watchCharacter)
@@ -201,7 +211,7 @@ function Movement.start()
 		task.spawn(watchCharacter, localPlayer.Character)
 	end
 
-	-- Ability bar: DASH and DOUBLE JUMP.
+	-- Ability bar: (gadget USE on phones,) DASH and DOUBLE JUMP. All three are tappable buttons.
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Abilities"
 	gui.ResetOnSpawn = false
@@ -209,20 +219,65 @@ function Movement.start()
 	-- Right edge, above where Roblox puts the phone jump button, clear of the center notices.
 	bar.AnchorPoint = Vector2.new(1, 1)
 	bar.Position = UDim2.new(1, -24, 1, -190)
-	bar.Size = UDim2.fromOffset(150, 70)
+	bar.Size = UDim2.fromOffset(300, TOUCH_SLOT_SIZE + 6)
 	bar.BackgroundTransparency = 1
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	layout.Padding = UDim.new(0, 10)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = bar
 	bar.Parent = gui
-	local dashFrame, dashLabel, dashStroke = slot(bar, 1, if UserInputService.TouchEnabled then "TAP" else "Q", "💨")
-	local jumpFrame, _, jumpStroke = slot(bar, 2, "x2", "⬆")
+	local useFrame, useLabel, _, _ = slot(bar, 0, "USE", "✋")
+	useFrame.Name = "UseButton"
+	useFrame.Visible = false
+	local dashFrame, dashLabel, dashStroke, dashKey = slot(bar, 1, "Q", "💨")
+	dashFrame.Name = "DashButton"
+	local jumpFrame, _, jumpStroke, _ = slot(bar, 2, "x2", "⬆")
+	jumpFrame.Name = "JumpButton"
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
+	dashFrame.Activated:Connect(dash)
+	jumpFrame.Activated:Connect(function()
+		local _, humanoid = character()
+		if not humanoid then
+			return
+		end
+		local state = humanoid:GetState()
+		if state == Enum.HumanoidStateType.Freefall or state == Enum.HumanoidStateType.Jumping then
+			onJumpRequest()
+		else
+			humanoid.Jump = true
+		end
+	end)
+	-- Phones: a big USE button for the gadget you're holding (instead of tapping the 3D world).
+	local useGadget = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("UseGadget") :: RemoteEvent
+	useFrame.Activated:Connect(function()
+		local char = localPlayer.Character
+		local tool = char and char:FindFirstChildOfClass("Tool")
+		if tool then
+			tool:Activate() -- client-side feel (swing animation, cooldown readout)
+			useGadget:FireServer() -- the server does the real thing
+		end
+	end)
+
 	RunService.RenderStepped:Connect(function()
+		local touch = Layout.touch()
+		local size =
+			UDim2.fromOffset(if touch then TOUCH_SLOT_SIZE else SLOT_SIZE, if touch then TOUCH_SLOT_SIZE else SLOT_SIZE)
+		dashFrame.Size = size
+		jumpFrame.Size = size
+		useFrame.Size = size
+		dashKey.Text = if touch then "DASH" else "Q"
+		local char = localPlayer.Character
+		local tool = char and char:FindFirstChildOfClass("Tool")
+		local gadgetId = tool and tool:GetAttribute("GadgetId")
+		useFrame.Visible = touch and gadgetId ~= nil
+		if typeof(gadgetId) == "string" then
+			useLabel.Text = GADGET_ICONS[gadgetId] or "✋"
+		end
+
 		local remaining = dashReadyAt - os.clock()
 		local blocked = localPlayer:GetAttribute("Carrying") ~= nil
 		if remaining > 0 then

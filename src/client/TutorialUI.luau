@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Layout = require(script.Parent.Layout)
 
 local localPlayer = Players.LocalPlayer
 
@@ -43,6 +44,7 @@ function TutorialUI.start()
 	sizeLimit.Parent = banner
 	banner.Parent = gui
 
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	-- A local-only 3D arrow: a neon shaft over a stepped cone, spinning and bouncing over the target.

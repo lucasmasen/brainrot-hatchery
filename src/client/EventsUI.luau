@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Layout = require(script.Parent.Layout)
 
 local localPlayer = Players.LocalPlayer
 
@@ -44,6 +45,7 @@ function EventsUI.start()
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = pill
 	pill.Parent = gui
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	RunService.RenderStepped:Connect(function()

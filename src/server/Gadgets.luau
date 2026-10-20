@@ -558,7 +558,31 @@ function Gadgets.playerReady(player: Player)
 	end)
 end
 
+-- The phone USE button. Only the gadget the player is actually holding can fire, and its handler applies
+-- the normal cooldown, range and carrying checks; this just adds a spam limit on the remote itself.
+local USE_MIN_INTERVAL = 0.15
+local lastRemoteUse: { [Player]: number } = {}
+
+local function onUseGadget(player: Player)
+	local now = os.clock()
+	if now - (lastRemoteUse[player] or 0) < USE_MIN_INTERVAL then
+		return
+	end
+	lastRemoteUse[player] = now
+	local character = player.Character
+	local tool = character and character:FindFirstChildOfClass("Tool")
+	local id = tool and tool:GetAttribute("GadgetId")
+	local handler = if typeof(id) == "string" then handlers[id] else nil
+	if handler then
+		handler(player)
+	end
+end
+
 function Gadgets.init()
+	Remotes.useGadget.OnServerEvent:Connect(onUseGadget)
+	Players.PlayerRemoving:Connect(function(player)
+		lastRemoteUse[player] = nil
+	end)
 	for _, plot in Plots.all() do
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "Buy Gadget"

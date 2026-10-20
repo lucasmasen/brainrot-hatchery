@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
+local Layout = require(script.Parent.Layout)
 
 local localPlayer = Players.LocalPlayer
 
@@ -94,6 +95,7 @@ function Hud.start()
 	layout.Parent = notices
 	notices.Parent = gui
 
+	Layout.apply(gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	-- Cash, with a little bounce when it changes

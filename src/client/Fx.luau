@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Sfx = require(script.Parent.Sfx)
+local Layout = require(script.Parent.Layout)
 
 local PROMPT_TAG = "PlacedBrainrotPrompt" -- must match Plots.PROMPT_TAG
 local CASH_GREEN = Color3.fromRGB(75, 227, 107)
@@ -26,6 +27,9 @@ local CONFETTI = ColorSequence.new({
 	ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 92, 255)),
 })
 local GOLD = Color3.fromRGB(255, 205, 50)
+-- Performance guard for phones: past this many live effect pieces, new bursts and coin showers are skipped
+-- (banners, sounds and camera punches still play).
+local MAX_FX_PIECES = 160
 
 local localPlayer = Players.LocalPlayer
 
@@ -98,7 +102,14 @@ local function punch(strength: number)
 	back:Play()
 end
 
+local function overBudget(): boolean
+	return #fxFolder:GetChildren() > MAX_FX_PIECES
+end
+
 local function burst(position: Vector3, color: Color3, size: number)
+	if overBudget() then
+		return
+	end
 	local anchor = invisibleAnchor(position)
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Color = ColorSequence.new(color)
@@ -116,6 +127,9 @@ end
 
 local function coins(position: Vector3, amount: number)
 	Sfx.play("collect")
+	if overBudget() then
+		return
+	end
 	local count = if reduced() then 4 else math.clamp(6 + math.floor(math.log10(math.max(amount, 1)) * 3), 6, 18)
 	for _ = 1, count do
 		local coin = Instance.new("Part")
@@ -367,6 +381,7 @@ function Fx.start()
 	bannerGui = Instance.new("ScreenGui")
 	bannerGui.Name = "Banners"
 	bannerGui.ResetOnSpawn = false
+	Layout.apply(bannerGui)
 	bannerGui.Parent = playerGui
 	fxFolder = Instance.new("Folder")
 	fxFolder.Name = "LocalFx"
