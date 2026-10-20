@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local EventState = require(ReplicatedStorage.Shared.EventState)
 local Format = require(ReplicatedStorage.Shared.Format)
 
 local PROMPT_TAG = "PlacedBrainrotPrompt" -- must match Plots.PROMPT_TAG
@@ -347,7 +348,8 @@ local function cashPops()
 				local model = body and body.Parent
 				local income = model and model:GetAttribute("Income")
 				if body and body:IsA("BasePart") and typeof(income) == "number" and income > 0 then
-					floatText(body, "+" .. Format.cash(income), CASH_GREEN, 0.8)
+					local amount = if EventState.is("double") then income * 2 else income
+					floatText(body, "+" .. Format.cash(amount), CASH_GREEN, 0.8)
 				end
 			end
 		end

@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 
 local BrainrotModel = require(script.Parent.BrainrotModel)
 local Config = require(ReplicatedStorage.Shared.Config)
+local EventState = require(ReplicatedStorage.Shared.EventState)
 local Data = require(script.Parent.Data)
 local EggModel = require(script.Parent.EggModel)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
@@ -20,6 +21,13 @@ local rng = Random.new()
 
 local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 	local def = Eggs.roll(rng)
+	if EventState.is("lucky") then
+		-- Lucky Belt: roll twice and keep the better egg.
+		local second = Eggs.roll(rng)
+		if second.price > def.price then
+			def = second
+		end
+	end
 	local built = EggModel.build(def)
 	built.priceLabel.Visible = true
 	BrainrotModel.placeOn(built, beltStart)

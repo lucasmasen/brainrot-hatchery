@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
 local EggModel = require(script.Parent.EggModel)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
+local EventState = require(ReplicatedStorage.Shared.EventState)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Map = require(script.Parent.Map)
 local Remotes = require(script.Parent.Remotes)
@@ -601,7 +602,7 @@ function Plots.init(geometry: { Map.PlotGeometry })
 				local owner = plot.owner
 				if owner then
 					local income = Plots.incomeOf(plot)
-					plot.vault += income
+					plot.vault += if EventState.is("double") then income * 2 else income
 					owner:SetAttribute("Income", income)
 				end
 				if owner or plot.bot then

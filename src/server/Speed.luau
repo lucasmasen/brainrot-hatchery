@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local EventState = require(ReplicatedStorage.Shared.EventState)
 local Data = require(script.Parent.Data)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Plots = require(script.Parent.Plots)
@@ -22,12 +23,16 @@ function Speed.price(level: number): number
 	return math.floor(Config.SPEED_BASE_PRICE * Config.SPEED_PRICE_GROWTH ^ (level - 1))
 end
 
+local function frenzyBonus(): number
+	return if EventState.is("frenzy") then Config.FRENZY_SPEED_BONUS else 0
+end
+
 function Speed.walkSpeed(player: Player): number
-	return Config.WALK_SPEED + Data.speedLevel(player)
+	return Config.WALK_SPEED + Data.speedLevel(player) + frenzyBonus()
 end
 
 function Speed.carrySpeed(player: Player): number
-	return Config.CARRY_WALKSPEED + Data.speedLevel(player) // 2
+	return Config.CARRY_WALKSPEED + Data.speedLevel(player) // 2 + frenzyBonus() // 2
 end
 
 function Speed.apply(player: Player)

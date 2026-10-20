@@ -60,7 +60,17 @@ local Config = {
 	BOT_VALUE_SECONDS = 90, -- bot brainrots cost up to (best player's income x this)
 	BOT_MIN_VALUE_CAP = 700, -- ...but never less than this, so new players have targets
 
-	HATCH_REVEAL_SECONDS = 1, -- the egg wobbles and cracks this long before the brainrot pops out
+	HATCH_REVEAL_SECONDS = 1,
+
+	-- Mini-events (rotate every 2-3 minutes)
+	EVENT_FIRST_DELAY = 40, -- the first event comes quickly so new players see one
+	EVENT_GAP_MIN = 120,
+	EVENT_GAP_MAX = 180,
+	EVENT_WARNING = 10, -- countdown before an event starts
+	EVENT_DURATION = 30,
+	FRENZY_SPEED_BONUS = 8,
+	DROP_EGGS = 3, -- eggs in an Egg Drop crate
+	DROP_TIMEOUT = 30, -- the crate vanishes if nobody grabs it -- the egg wobbles and cracks this long before the brainrot pops out
 
 	SELL_REFUND = 0.5, -- selling gives back half the price
 	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt
