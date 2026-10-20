@@ -76,7 +76,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Steal streaks (2, 3, 5 within 60s) give banners and bonus cash.
   - Getting stolen from marks the thief with **REVENGE** for 30s (an icon over their head), and stealing back from them pays ×2.
   - Your base auto-locks for 10s after you've been stolen from.
-- [ ] **11. Mini-events every 2–3 minutes (rotating).**
+- [x] **11. Mini-events every 2–3 minutes (rotating).** (96cf748)
   - **Lucky Belt:** 30s of better eggs.
   - **Egg Drop:** a crate falls from the sky at a random spot with a beam and a countdown, and the first to reach it gets 3 eggs (Warzone-style supply drop).
   - **Double Cash:** 30s.

@@ -91,3 +91,12 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **Polish:** brainrot and egg name tags were huge up close and covered the HUD. They're now capped at 230×104 px on screen.
 - **Tested in Studio:** two quick steals from two bot bases gave a "DOUBLE STEAL! +$1.4K" banner and cash $50 → $1,445. The robbed bot base locked ("🔒 LOCKED 3s") and unlocked by itself after 10s. I pointed the revenge marker at my own player to check it renders: "😤 REVENGE x2 · 18s" on the head. Tags at 230×104 close up. Filtered error check: clean on server and client.
 - **Not tested:** a real revenge payout, because it needs 2 players (one robs the other, then they steal back).
+
+## 01:15 — 11. Mini-events (96cf748)
+- Every 2–3 minutes (the first comes 40s after the server starts) a **mini-event** runs, rotating in shuffled order. Each has a 10s countdown pill in the top-left ("⚡ SPEED FRENZY in 0:06" → "· 0:26", pulsing), a server-wide banner and a feed line.
+  - **🍀 Lucky Belt (30s):** the conveyor rolls each egg twice and keeps the better one.
+  - **📦 Egg Drop:** a big golden crate falls from the sky with a tall golden beam into the open strip by the belt. **The first player to touch it gets 3 eggs** (each the best of 3 rolls), with cash instead if their base is full. It vanishes after 30s if nobody grabs it.
+  - **💰 Double Cash (30s):** double income (the floating +$ numbers double too).
+  - **⚡ Speed Frenzy (30s):** everyone gets +8 walk speed (+4 while carrying).
+- State lives in workspace attributes (`shared/EventState.luau`), so the conveyor, income, speed and UI just read it with no new requires. In Studio only, setting the workspace attribute `ForceEvent` starts an event immediately (used for testing).
+- **Tested in Studio:** Frenzy: speed 22 → **30** → back to 22 after. Double Cash: income 8/s, vault grew **16/s**. Egg Drop: the crate fell from y=120 to the ground, I touched it, and **3 eggs** landed in my base. Lucky Belt: average belt egg **$3.4K normally → $16.6K during the event**. Filtered error check: clean on server and client. Screenshots: `round11-speed-frenzy.jpg`, `round11-egg-drop.jpg`.
