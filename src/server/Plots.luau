@@ -91,8 +91,15 @@ function Plots.get(player: Player): PlotState?
 	return byPlayer[player]
 end
 
+-- How many bonus pads the base's owner has unlocked with game passes (Passes.luau sets "ExtraPads").
+function Plots.extraPads(plot: PlotState): number
+	local owner = plot.owner
+	local extra = owner and owner:GetAttribute("ExtraPads")
+	return if typeof(extra) == "number" then math.clamp(extra, 0, Config.BONUS_PADS) else 0
+end
+
 function Plots.freePad(plot: PlotState): number?
-	for index = 1, #plot.geo.pads do
+	for index = 1, Config.PADS_PER_PLOT + Plots.extraPads(plot) do
 		if plot.slots[index] == nil then
 			return index
 		end
@@ -112,7 +119,14 @@ end
 
 -- Rebirths multiply everything a player's base earns.
 function Plots.incomeMultiplier(player: Player): number
-	return Config.REBIRTH_INCOME_MULTIPLIER ^ Data.rebirths(player)
+	local multiplier = Config.REBIRTH_INCOME_MULTIPLIER ^ Data.rebirths(player)
+	if player:GetAttribute("Pass_double_cash") == true then
+		multiplier *= Config.DOUBLE_CASH_MULTIPLIER
+	end
+	if player:GetAttribute("Pass_vip") == true then
+		multiplier *= Config.VIP_INCOME_BONUS
+	end
+	return multiplier
 end
 
 -- The color that represents an item in the feed: its rarity color, or the egg's tier color.

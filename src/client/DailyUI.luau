@@ -151,11 +151,17 @@ function DailyUI.start()
 		return true
 	end
 
-	-- Show the popup once there's something to claim and the welcome-back popup has gone.
+	-- Show the popup once there's something to claim and no other window (welcome-back, shop, Index) is open.
 	local function welcomeOpen(): boolean
-		local welcome = localPlayer.PlayerGui:FindFirstChild("WelcomeBack")
-		local welcomeCard = welcome and welcome:FindFirstChild("Card")
-		return welcomeCard ~= nil and welcomeCard:IsA("Frame") and welcomeCard.Visible
+		for _, name in { "WelcomeBack/Card", "Shop/Window", "Index/Window" } do
+			local guiName, frameName = string.match(name, "^(.-)/(.+)$")
+			local other = guiName and localPlayer.PlayerGui:FindFirstChild(guiName)
+			local frame = other and frameName and other:FindFirstChild(frameName)
+			if frame and frame:IsA("Frame") and frame.Visible then
+				return true
+			end
+		end
+		return false
 	end
 	task.spawn(function()
 		while true do

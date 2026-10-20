@@ -12,7 +12,8 @@ export type PlotGeometry = {
 	index: number,
 	model: Model,
 	cframe: CFrame, -- top-center of the floor
-	pads: { BasePart },
+	pads: { BasePart }, -- PADS_PER_PLOT normal pads, then BONUS_PADS pass-only pads at the front
+	bonusLabels: { TextLabel }, -- the "🔒" labels over the bonus pads
 	collectPad: BasePart,
 	collectLabel: TextLabel,
 	lockButton: BasePart,
@@ -191,6 +192,22 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		pad.CanTouch = false
 		table.insert(pads, pad)
 	end
+	-- Bonus pads (game passes) at the front, either side of the spawn point. Passes.luau colors them and
+	-- shows or hides their lock label.
+	local bonusLabels: { TextLabel } = {}
+	for i = 1, Config.BONUS_PADS do
+		local x = if i == 1 then -9 else 9
+		local pad = block(
+			model,
+			"Pad" .. (Config.PADS_PER_PLOT + i),
+			Vector3.new(7, 0.4, 7),
+			cf * CFrame.new(x, 0.2, -6),
+			Color3.fromRGB(70, 60, 100)
+		)
+		pad.CanTouch = false
+		table.insert(pads, pad)
+		table.insert(bonusLabels, billboard(pad, 2.5, "🔒"))
+	end
 
 	local collectPad = block(
 		model,
@@ -303,6 +320,7 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		model = model,
 		cframe = cf,
 		pads = pads,
+		bonusLabels = bonusLabels,
 		collectPad = collectPad,
 		collectLabel = collectLabel,
 		lockButton = lockButton,

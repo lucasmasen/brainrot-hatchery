@@ -34,6 +34,21 @@ The shop is fully built, but every product is set to `productId = 0`, so it show
 6. Save. Rojo syncs it. **Publish again.**
 7. **Test it in Studio:** Roblox shows a test purchase prompt that doesn't charge real Robux. Buy one and check that the egg lands in your base with a 🛡️ and that the shop button works.
 
+## Game passes (permanent perks, about 5 more minutes)
+
+| Pass key (in `Config.GAME_PASSES`) | What you get | Suggested price |
+|---|---|---|
+| `double_cash` | ×2 all income, forever | R$ 299 |
+| `vip` | 💎 VIP tag, +10% income, 1 bonus pad in your base | R$ 149 |
+| `big_base` | Both bonus pads in your base (2 extra pads) | R$ 199 |
+
+1. Creator Dashboard → your experience → **Monetization → Passes** → **Create a Pass** for each row above (name, description, price, an icon).
+2. Copy each pass's **ID** into `src/shared/Config.luau` → `GAME_PASSES` (replace the `0`), and update `robux` to the price you chose. Save, publish.
+3. Owners get their perks every time they join (checked with `UserOwnsGamePassAsync`), and right away after buying.
+4. Studio test without Robux: from a Server test, set the player attribute `TestPass` to `double_cash`, `vip` or `big_base`.
+
+These are guaranteed, permanent perks (never random), shown in the 🛒 shop above the eggs. The bonus pads sit at the front of every base, dark with a small 🔒 until unlocked. There are no popups or timers pushing anyone to buy.
+
 ## How purchases are handled (for whoever maintains this)
 - `src/server/Shop.luau` → `ProcessReceipt`.
 - Every `PurchaseId` is saved with the player, so a repeat receipt never grants twice.
@@ -43,5 +58,4 @@ The shop is fully built, but every product is set to `productId = 0`, so it show
 
 ## Ideas for later (not built)
 - A "Starter Pack" (cash plus a speed level) for new players, as a one-time guaranteed bundle.
-- Game passes, for example a permanent ×2 cash or an extra base row.
 - Private servers.

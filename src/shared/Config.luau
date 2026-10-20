@@ -7,6 +7,7 @@ local Config = {
 	-- Bases
 	PLOT_COUNT = 8, -- also set Max Players to 8 in Game Settings
 	PADS_PER_PLOT = 10,
+	BONUS_PADS = 2, -- extra pads at the front of each base, unlocked by the VIP (1) and Bigger Base (2) passes
 	LOCK_DURATION = 30, -- seconds the laser door stays on
 	LOCK_COOLDOWN = 30, -- seconds after the laser turns off before you can lock again
 
@@ -118,6 +119,21 @@ local Config = {
 	-- Robux shop (see MONETIZATION.md). Robux only ever buys GUARANTEED things. productId 0 means "not
 	-- set up yet": the shop shows "Coming soon". Lucas creates the products on the Creator Dashboard after
 	-- publishing and pastes the ids here. robux is the price to set there (shown in the shop).
+	-- Game passes: permanent, guaranteed perks. passId stays 0 ("Coming soon") until Lucas creates them on the
+	-- Creator Dashboard (see MONETIZATION.md).
+	GAME_PASSES = {
+		double_cash = { passId = 0, robux = 299, name = "×2 Cash", detail = "Double all your income, forever." },
+		vip = {
+			passId = 0,
+			robux = 149,
+			name = "VIP",
+			detail = "💎 VIP tag, +10% income and 1 bonus pad in your base.",
+		},
+		big_base = { passId = 0, robux = 199, name = "Bigger Base", detail = "Unlocks both bonus pads in your base." },
+	} :: { [string]: { passId: number, robux: number, name: string, detail: string } },
+	VIP_INCOME_BONUS = 1.1,
+	DOUBLE_CASH_MULTIPLIER = 2,
+
 	PRODUCTS = {
 		special_prismatico = { productId = 0, robux = 99 },
 		special_nebulino = { productId = 0, robux = 149 },

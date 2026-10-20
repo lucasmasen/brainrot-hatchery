@@ -92,6 +92,70 @@ local function card(list: Instance, order: number, color: Color3, title: string,
 	return detailLabel
 end
 
+-- A game pass card: "R$ X" (or "Coming soon" while its id is 0), and "✅ Owned" once you have it.
+local function passCard(list: Instance, order: number, key: string)
+	local pass = Config.GAME_PASSES[key]
+	local frame = Instance.new("Frame")
+	frame.LayoutOrder = order
+	frame.Size = UDim2.new(1, -8, 0, 74)
+	frame.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+	corner(frame, 12)
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(0, 8, 1, 0)
+	stripe.BackgroundColor3 = Color3.fromRGB(120, 230, 255)
+	stripe.BorderSizePixel = 0
+	corner(stripe, 12)
+	stripe.Parent = frame
+	text(frame, {
+		Position = UDim2.fromOffset(18, 6),
+		Size = UDim2.new(1, -150, 0, 28),
+		TextSize = 22,
+		Text = `🎟️ {pass.name}`,
+		TextColor3 = Color3.fromRGB(120, 230, 255),
+	})
+	text(frame, {
+		Position = UDim2.fromOffset(18, 34),
+		Size = UDim2.new(1, -150, 0, 34),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		Text = pass.detail,
+		TextColor3 = Color3.fromRGB(215, 210, 235),
+	})
+	local button = Instance.new("TextButton")
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, -10, 0.5, 0)
+	button.Size = UDim2.fromOffset(120, 44)
+	button.Font = Enum.Font.FredokaOne
+	button.TextColor3 = Color3.new(1, 1, 1)
+	corner(button, 10)
+	local function refresh()
+		if localPlayer:GetAttribute("Pass_" .. key) == true then
+			button.Text = "✅ Owned"
+			button.TextSize = 18
+			button.BackgroundColor3 = Color3.fromRGB(60, 140, 80)
+			button.AutoButtonColor = false
+		elseif pass.passId == 0 then
+			button.Text = "Coming soon"
+			button.TextSize = 16
+			button.BackgroundColor3 = Color3.fromRGB(90, 80, 120)
+			button.AutoButtonColor = false
+		else
+			button.Text = `R$ {pass.robux}`
+			button.TextSize = 22
+			button.BackgroundColor3 = Color3.fromRGB(75, 200, 90)
+		end
+	end
+	button.Activated:Connect(function()
+		if pass.passId ~= 0 and localPlayer:GetAttribute("Pass_" .. key) ~= true then
+			MarketplaceService:PromptGamePassPurchase(localPlayer, pass.passId)
+		end
+	end)
+	localPlayer:GetAttributeChangedSignal("Pass_" .. key):Connect(refresh)
+	refresh()
+	button.Parent = frame
+	frame.Parent = list
+end
+
 function ShopUI.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Shop"
@@ -176,7 +240,13 @@ function ShopUI.start()
 		`For {Config.LUCKY_BOOST_MINUTES} min, eggs hatching in your base roll twice and keep the rarer result.`,
 		"lucky_boost"
 	)
-	local order = 1
+	-- Game passes first (permanent perks), then the eggs.
+	local passOrder = 1
+	for _, key in { "double_cash", "vip", "big_base" } do
+		passCard(list, passOrder, key)
+		passOrder += 1
+	end
+	local order = 10
 	for _, egg in Eggs.ALL do
 		local def = if egg.guarantee then Catalog.get(egg.guarantee) else nil
 		if def and Config.PRODUCTS[egg.id] then

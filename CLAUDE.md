@@ -42,6 +42,7 @@ Set these workspace attributes from a Studio `Server` test:
 - Player attribute `TestAway` = seconds (from a `Server` test): runs offline progress on the current base as if the player had been away that long (welcome-back popup, eggs, half income).
 - Workspace attribute `StressFill` = true: fills every free pad on every base with glowing Epic+ brainrots; read the workspace attribute `ServerPerf` (frame time, base tick, part/light/emitter counts) a few seconds later.
 - Player attribute `TestDaily` = "next" | "missed" (from a `Server` test): pretends the last daily claim was yesterday (streak continues) or 3 days ago (streak resets), and offers the reward again.
+- Player attribute `TestPass` = "double_cash" | "vip" | "big_base" (from a `Server` test): grants that game pass for the session.
 - Player attribute `ForcePhone` = true (set from a `Client` test): phone layout on a PC (0.75 UI scale, big USE/DASH/x2 buttons, shorter feed).
 
 ## Commands (tools from rokit.toml; `~/.rokit/bin` is on PATH via ~/.zshenv)
