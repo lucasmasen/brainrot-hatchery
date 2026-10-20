@@ -1,0 +1,5 @@
+--!strict
+-- Client entry point.
+
+require(script.Hud).start()
+require(script.Prompts).start()

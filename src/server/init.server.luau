@@ -1,0 +1,91 @@
+--!strict
+-- Server entry point: builds the world, starts the conveyor, and handles players joining and leaving.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Bots = require(script.Bots)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Conveyor = require(script.Conveyor)
+local Data = require(script.Data)
+local Map = require(script.Map)
+local Plots = require(script.Plots)
+local Remotes = require(script.Remotes)
+local Steal = require(script.Steal)
+
+local world = Map.build()
+Plots.init(world.plots)
+Steal.init()
+Conveyor.start(world.beltStart, world.beltEnd)
+Bots.start()
+
+local function onCharacterAdded(player: Player, character: Model)
+	if character.Parent == nil then
+		character.AncestryChanged:Wait()
+	end
+	character:WaitForChild("HumanoidRootPart")
+	task.wait(0.1) -- let the default spawn finish before moving them
+	Plots.teleportHome(player)
+end
+
+local function onPlayerAdded(player: Player)
+	local saved = Data.load(player)
+	if player.Parent == nil then
+		Data.forget(player) -- left while their save was loading
+		return
+	end
+
+	local plot = Plots.claim(player, saved)
+	if plot == nil then
+		Remotes.notify(player, "All bases are taken on this server, try another one!", "bad")
+	end
+
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacterAdded, player, player.Character)
+	end
+end
+
+local function saveAndRelease(player: Player)
+	if Plots.get(player) then
+		Data.save(player, Plots.snapshot(player))
+	end
+	Plots.release(player)
+	Data.forget(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+Players.PlayerRemoving:Connect(saveAndRelease)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.AUTOSAVE_INTERVAL)
+		for _, player in Players:GetPlayers() do
+			if Plots.get(player) then
+				task.spawn(Data.save, player, Plots.snapshot(player))
+			end
+		end
+	end
+end)
+
+game:BindToClose(function()
+	local pending = 0
+	for _, player in Players:GetPlayers() do
+		if Plots.get(player) then
+			pending += 1
+			task.spawn(function()
+				Data.save(player, Plots.snapshot(player))
+				pending -= 1
+			end)
+		end
+	end
+	local deadline = os.clock() + 25
+	while pending > 0 and os.clock() < deadline do
+		task.wait(0.1)
+	end
+end)

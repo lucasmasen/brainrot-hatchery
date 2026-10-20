@@ -1,0 +1,45 @@
+# Overnight build loop: rules for each round
+
+Lucas is asleep. Work on your own: no questions, and one roadmap item per round. Everything stays on this Mac.
+
+## Hard rules (never break these)
+- Never publish to Roblox, never `git push`, and never add a git remote.
+- No Robux, developer products, game passes or anything paid.
+- Don't insert Toolbox or marketplace assets, and don't use asset generation (`insert_asset`, `generate_mesh`, etc.). Everything is built from code. Built-in `rbxasset://` sounds and textures are OK.
+- Kids' game: everything stays friendly, with original names only. No real meme characters, no Skibidi, nothing scary or mean.
+- Only edit files inside `brainrot-hatchery/`. Never touch `../brainrot-heist/` (the saved first game). Don't touch Studio settings or anything outside the place.
+- Never break old saves. New save fields need defaults in `Data.sanitize`.
+- Never use `git reset --hard` on commits; only `git restore` uncommitted work.
+
+## Each round
+1. **Get your bearings:** read `CLAUDE.md`, `ROADMAP.md`, the last ~30 lines of `NIGHT_LOG.md`, and `git log --oneline -5`.
+2. **Health check:**
+   - Make sure `rojo serve` is running: `curl -s localhost:34872/api/rojo`. If it isn't, start it in the background from this folder with `~/.rokit/bin` on PATH.
+   - Run `list_roblox_studios`. If Studio is in play mode, stop it.
+   - If Studio isn't reachable, still build and check the code, and log "not playtested: Studio unavailable".
+3. **Pick** the first unchecked roadmap item. If it's too big for one round, build a solid slice, then split the rest into a new item right below it.
+4. **Build it.** Follow `CLAUDE.md`:
+   - `--!strict`
+   - numbers go in `Config.luau`
+   - the server decides everything; clients only display
+   - match the existing style
+5. **Check it.** All of these must be clean:
+   ```bash
+   stylua src && selene src && rojo sourcemap default.project.json -o sourcemap.json && luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src && rojo build default.project.json -o /tmp/bh.rbxl
+   ```
+6. **Playtest it in Studio over MCP:**
+   - Confirm Rojo synced the new code (use `script_grep` for something you just wrote).
+   - Start play and read `get_console_output`. There must be no errors from `Server.*` or `Client.*` scripts. Roblox CorePackages warnings and the DataStore "must publish" warning are expected.
+   - Actually use the feature with `execute_luau`, `character_navigation` and `user_keyboard_input`.
+   - Take a `screen_capture` of it.
+   - Stop play.
+7. **If it works:**
+   - Commit with a short message and the Co-Authored-By line.
+   - Mark the item `[x]` with the commit hash.
+   - Add a `NIGHT_LOG.md` entry: time, what was built, how it was tested, and anything Lucas should look at.
+8. **If it's still broken after 3 fix attempts:**
+   - Run `git restore .` and delete any new files.
+   - Mark the item `[!]` with the reason.
+   - Log it and move on.
+9. **Pace:** after the round, schedule the next wakeup in about 60–120 seconds.
+10. **Stop the loop** when every roadmap item is `[x]` or `[!]`, or once it's after 8:00 AM local time. Write a short "Good morning" summary at the top of `NIGHT_LOG.md` first.

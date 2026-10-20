@@ -1,0 +1,307 @@
+--!strict
+-- Builds the whole world from code when the server starts: ground, spawn, the conveyor belt and 8 bases.
+-- Nothing needs to be placed by hand in Studio. Each base's local -Z axis faces the conveyor.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+export type PlotGeometry = {
+	index: number,
+	model: Model,
+	cframe: CFrame, -- top-center of the floor
+	pads: { BasePart },
+	collectPad: BasePart,
+	collectLabel: TextLabel,
+	lockButton: BasePart,
+	lockLabel: TextLabel,
+	laser: BasePart,
+	signLabel: TextLabel,
+	spawnCFrame: CFrame,
+}
+
+export type World = {
+	plots: { PlotGeometry },
+	beltStart: CFrame, -- top surface of the belt, facing the direction of travel
+	beltEnd: CFrame,
+}
+
+local PLOT_SIZE = 60
+local HALF = PLOT_SIZE / 2
+local WALL_HEIGHT = 10
+local DOOR_WIDTH = 16
+local PLOT_COLUMNS = { -105, -35, 35, 105 }
+local PLOT_ROW_Z = 75
+local BELT_LENGTH = 270
+local BELT_WIDTH = 14
+
+local PLOT_COLORS = {
+	Color3.fromRGB(255, 99, 132),
+	Color3.fromRGB(54, 162, 235),
+	Color3.fromRGB(255, 206, 86),
+	Color3.fromRGB(75, 192, 120),
+	Color3.fromRGB(153, 102, 255),
+	Color3.fromRGB(255, 159, 64),
+	Color3.fromRGB(0, 200, 200),
+	Color3.fromRGB(240, 100, 220),
+}
+
+local Map = {}
+
+local function block(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = color
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = parent
+	return part
+end
+
+local function textLabel(parent: Instance, text: string, color: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0
+	label.Text = text
+	label.Parent = parent
+	return label
+end
+
+local function billboard(adornee: BasePart, height: number, text: string): TextLabel
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Label"
+	gui.Size = UDim2.fromScale(10, 2.5) -- in studs, so it shrinks with distance
+	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	gui.MaxDistance = 120
+	gui.LightInfluence = 0
+	gui.Adornee = adornee
+	gui.Parent = adornee
+	return textLabel(gui, text, Color3.new(1, 1, 1))
+end
+
+local function clearTemplate()
+	-- The Baseplate template ships with a baseplate and a spawn in the middle of where the belt goes.
+	for _, name in { "Baseplate", "SpawnLocation" } do
+		local existing = workspace:FindFirstChild(name)
+		if existing then
+			existing:Destroy()
+		end
+	end
+end
+
+local function buildPlot(parent: Instance, index: number): PlotGeometry
+	local column = PLOT_COLUMNS[(index - 1) % #PLOT_COLUMNS + 1]
+	local side = if index <= #PLOT_COLUMNS then 1 else -1
+	local center = Vector3.new(column, 0.4, side * PLOT_ROW_Z)
+	local cf = CFrame.lookAt(center, Vector3.new(center.X, center.Y, 0))
+	local color = PLOT_COLORS[(index - 1) % #PLOT_COLORS + 1]
+	local white = Color3.new(1, 1, 1)
+
+	local model = Instance.new("Model")
+	model.Name = "Plot" .. index
+
+	block(model, "Floor", Vector3.new(PLOT_SIZE, 0.4, PLOT_SIZE), cf * CFrame.new(0, -0.2, 0), color:Lerp(white, 0.6))
+
+	-- Glass walls so you can see what's worth stealing, with a door gap facing the conveyor.
+	local wallY = WALL_HEIGHT / 2
+	local sideWidth = (PLOT_SIZE - DOOR_WIDTH) / 2
+	local walls = {
+		{ size = Vector3.new(PLOT_SIZE, WALL_HEIGHT, 1), offset = CFrame.new(0, wallY, HALF - 0.5) },
+		{ size = Vector3.new(1, WALL_HEIGHT, PLOT_SIZE), offset = CFrame.new(-HALF + 0.5, wallY, 0) },
+		{ size = Vector3.new(1, WALL_HEIGHT, PLOT_SIZE), offset = CFrame.new(HALF - 0.5, wallY, 0) },
+		{
+			size = Vector3.new(sideWidth, WALL_HEIGHT, 1),
+			offset = CFrame.new(-(DOOR_WIDTH + sideWidth) / 2, wallY, -HALF + 0.5),
+		},
+		{
+			size = Vector3.new(sideWidth, WALL_HEIGHT, 1),
+			offset = CFrame.new((DOOR_WIDTH + sideWidth) / 2, wallY, -HALF + 0.5),
+		},
+	}
+	for _, wall in walls do
+		local part = block(model, "Wall", wall.size, cf * wall.offset, color, Enum.Material.Glass)
+		part.Transparency = 0.45
+	end
+
+	local laser = block(
+		model,
+		"Laser",
+		Vector3.new(DOOR_WIDTH, WALL_HEIGHT, 0.6),
+		cf * CFrame.new(0, wallY, -HALF + 0.5),
+		Color3.fromRGB(255, 40, 40),
+		Enum.Material.Neon
+	)
+	laser.Transparency = 1
+	laser.CanCollide = false
+
+	local pads: { BasePart } = {}
+	local columns = Config.PADS_PER_PLOT // 2
+	for i = 1, Config.PADS_PER_PLOT do
+		local col = (i - 1) % columns
+		local row = (i - 1) // columns
+		local x = (col - (columns - 1) / 2) * 10
+		local z = 6 + row * 12
+		local pad = block(model, "Pad" .. i, Vector3.new(7, 0.4, 7), cf * CFrame.new(x, 0.2, z), white)
+		pad.CanTouch = false
+		table.insert(pads, pad)
+	end
+
+	local collectPad = block(
+		model,
+		"CollectPad",
+		Vector3.new(8, 0.6, 8),
+		cf * CFrame.new(-18, 0.3, -18),
+		Color3.fromRGB(60, 220, 90),
+		Enum.Material.Neon
+	)
+	local collectLabel = billboard(collectPad, 4, "💰 $0")
+
+	local lockButton = block(
+		model,
+		"LockButton",
+		Vector3.new(6, 0.6, 6),
+		cf * CFrame.new(18, 0.3, -18),
+		Color3.fromRGB(230, 50, 50),
+		Enum.Material.Neon
+	)
+	local lockLabel = billboard(lockButton, 4, "🔒 Lock base")
+
+	local sign = block(model, "Sign", Vector3.new(24, 5, 1), cf * CFrame.new(0, WALL_HEIGHT + 3, HALF - 0.5), color)
+	local surface = Instance.new("SurfaceGui")
+	surface.Face = Enum.NormalId.Front -- local -Z, toward the conveyor
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	surface.PixelsPerStud = 40
+	surface.LightInfluence = 0
+	surface.Parent = sign
+	local signLabel = textLabel(surface, "Empty Base", Color3.new(1, 1, 1))
+
+	model.Parent = parent
+
+	return {
+		index = index,
+		model = model,
+		cframe = cf,
+		pads = pads,
+		collectPad = collectPad,
+		collectLabel = collectLabel,
+		lockButton = lockButton,
+		lockLabel = lockLabel,
+		laser = laser,
+		signLabel = signLabel,
+		spawnCFrame = cf * CFrame.new(0, 4, -10),
+	}
+end
+
+function Map.build(): World
+	clearTemplate()
+
+	local mapFolder = Instance.new("Folder")
+	mapFolder.Name = "Map"
+	mapFolder.Parent = workspace
+
+	block(
+		mapFolder,
+		"Ground",
+		Vector3.new(360, 4, 280),
+		CFrame.new(0, -2, 0),
+		Color3.fromRGB(110, 200, 90),
+		Enum.Material.Grass
+	)
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(10, 1, 10)
+	spawn.CFrame = CFrame.new(0, 0.5, 25)
+	spawn.Duration = 0
+	spawn.Neutral = true
+	spawn.Parent = mapFolder
+
+	-- Conveyor belt down the middle, running along +X.
+	local beltTop = 1
+	block(
+		mapFolder,
+		"Belt",
+		Vector3.new(BELT_LENGTH, 1, BELT_WIDTH),
+		CFrame.new(0, beltTop - 0.5, 0),
+		Color3.fromRGB(45, 45, 55),
+		Enum.Material.DiamondPlate
+	)
+	for _, z in { -1, 1 } do
+		block(
+			mapFolder,
+			"Rail",
+			Vector3.new(BELT_LENGTH, 1.2, 0.6),
+			CFrame.new(0, beltTop, z * (BELT_WIDTH / 2 + 0.3)),
+			Color3.fromRGB(0, 230, 255),
+			Enum.Material.Neon
+		)
+	end
+	for _, x in { -1, 1 } do
+		local portal = block(
+			mapFolder,
+			"Portal",
+			Vector3.new(2, 12, BELT_WIDTH + 2),
+			CFrame.new(x * (BELT_LENGTH / 2 + 1), 6, 0),
+			Color3.fromRGB(170, 60, 255),
+			Enum.Material.Neon
+		)
+		portal.Transparency = 0.3
+		portal.CanCollide = false
+	end
+
+	local titleAnchor = block(mapFolder, "Title", Vector3.one, CFrame.new(0, 28, 0), Color3.new(1, 1, 1))
+	titleAnchor.Transparency = 1
+	titleAnchor.CanCollide = false
+	local title = Instance.new("BillboardGui")
+	title.Size = UDim2.fromScale(70, 14)
+	title.LightInfluence = 0
+	title.Adornee = titleAnchor
+	title.Parent = titleAnchor
+	textLabel(title, "🥚 BRAINROT HATCHERY 🥚", Color3.fromRGB(255, 220, 60))
+
+	local plotsFolder = Instance.new("Folder")
+	plotsFolder.Name = "Plots"
+	plotsFolder.Parent = workspace
+
+	local plots: { PlotGeometry } = {}
+	for index = 1, math.min(Config.PLOT_COUNT, #PLOT_COLUMNS * 2) do
+		table.insert(plots, buildPlot(plotsFolder, index))
+	end
+
+	local startX = -BELT_LENGTH / 2 + 3
+	local endX = BELT_LENGTH / 2 - 3
+	local facing = Vector3.new(1, 0, 0)
+	return {
+		plots = plots,
+		beltStart = CFrame.lookAt(Vector3.new(startX, beltTop, 0), Vector3.new(startX, beltTop, 0) + facing),
+		beltEnd = CFrame.lookAt(Vector3.new(endX, beltTop, 0), Vector3.new(endX, beltTop, 0) + facing),
+	}
+end
+
+-- True if a world position is inside a base's walls.
+function Map.isInside(geo: PlotGeometry, position: Vector3): boolean
+	local localPos = geo.cframe:PointToObjectSpace(position)
+	return math.abs(localPos.X) < HALF and math.abs(localPos.Z) < HALF and localPos.Y > -3 and localPos.Y < 25
+end
+
+-- Where to put someone who touches a locked laser: just outside the door.
+function Map.outsideDoor(geo: PlotGeometry): CFrame
+	return geo.cframe * CFrame.new(0, 3, -HALF - 6)
+end
+
+return Map

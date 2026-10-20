@@ -1,0 +1,241 @@
+--!strict
+-- Builds a goofy brainrot character out of plain parts: a body, googly eyes, arms, legs, sneakers and a
+-- topper. Every part is welded to an invisible anchored Root, so moving Root moves the whole character.
+-- The model's local -Z is its face.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Format = require(ReplicatedStorage.Shared.Format)
+
+export type Built = {
+	model: Model,
+	root: BasePart,
+	body: BasePart,
+	priceLabel: TextLabel,
+}
+
+type ShapeInfo = {
+	partType: Enum.PartType,
+	size: Vector3,
+	rotation: CFrame,
+	width: number,
+	height: number,
+	eyeZ: number, -- how far forward the face surface is at eye height
+	mouthZ: number,
+}
+
+local SHAPES: { [Catalog.BodyShape]: ShapeInfo } = {
+	Block = {
+		partType = Enum.PartType.Block,
+		size = Vector3.new(2.6, 2.6, 2.2),
+		rotation = CFrame.identity,
+		width = 2.6,
+		height = 2.6,
+		eyeZ = -1.1,
+		mouthZ = -1.15,
+	},
+	Ball = {
+		partType = Enum.PartType.Ball,
+		size = Vector3.new(2.8, 2.8, 2.8),
+		rotation = CFrame.identity,
+		width = 2.8,
+		height = 2.8,
+		eyeZ = -1.27,
+		mouthZ = -1.33,
+	},
+	Cylinder = {
+		partType = Enum.PartType.Cylinder,
+		size = Vector3.new(3, 2.4, 2.4), -- cylinders run along X, so it's rotated upright below
+		rotation = CFrame.Angles(0, 0, math.rad(90)),
+		width = 2.4,
+		height = 3,
+		eyeZ = -1.09,
+		mouthZ = -1.22,
+	},
+}
+
+local WHITE = Color3.new(1, 1, 1)
+local BLACK = Color3.fromRGB(20, 20, 20)
+local FLOOR_Y = -0.5 -- Root is 1 stud tall and sits on the floor
+
+local BrainrotModel = {}
+
+local function newPart(model: Model, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.CanCollide = false
+	part.CanTouch = false
+	part.Massless = true
+	part.Anchored = true
+	part.Parent = model
+	return part
+end
+
+local function ball(model: Model, name: string, diameter: number, position: Vector3, color: Color3): Part
+	local part = newPart(model, name, Vector3.one * diameter, CFrame.new(position), color)
+	part.Shape = Enum.PartType.Ball
+	return part
+end
+
+local function infoLabel(parent: Instance, order: number, height: number, color: Color3, text: string): TextLabel
+	local label = Instance.new("TextLabel")
+	label.LayoutOrder = order
+	label.Size = UDim2.fromScale(1, height)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0
+	label.Text = text
+	label.Parent = parent
+	return label
+end
+
+function BrainrotModel.build(def: Catalog.BrainrotDef): Built
+	local rarity = Catalog.rarity(def.rarity)
+	local s = rarity.scale
+	local shape = SHAPES[def.body]
+
+	local model = Instance.new("Model")
+	model.Name = def.name
+	model:SetAttribute("BrainrotId", def.id)
+
+	local root = newPart(model, "Root", Vector3.one, CFrame.identity, WHITE)
+	root.Transparency = 1
+
+	-- Sneakers and legs
+	for _, side in { -1, 1 } do
+		local x = 0.7 * s * side
+		newPart(model, "Sneaker", Vector3.new(0.9, 0.5, 1.3) * s, CFrame.new(x, FLOOR_Y + 0.25 * s, -0.15 * s), WHITE)
+		newPart(model, "Leg", Vector3.new(0.5, 1.2, 0.5) * s, CFrame.new(x, FLOOR_Y + 1.1 * s, 0), def.accentColor)
+	end
+
+	-- Body
+	local height = shape.height * s
+	local bodyY = FLOOR_Y + 1.7 * s + height / 2
+	local body = newPart(model, "Body", shape.size * s, CFrame.new(0, bodyY, 0) * shape.rotation, def.bodyColor)
+	body.Shape = shape.partType
+
+	-- Googly eyes and a mouth
+	for _, side in { -1, 1 } do
+		local x = 0.5 * s * side
+		local y = bodyY + 0.3 * s
+		ball(model, "Eye", 0.8 * s, Vector3.new(x, y, (shape.eyeZ + 0.15) * s), WHITE)
+		ball(model, "Pupil", 0.35 * s, Vector3.new(x, y, (shape.eyeZ - 0.2) * s), BLACK)
+	end
+	newPart(model, "Mouth", Vector3.new(0.9, 0.18, 0.1) * s, CFrame.new(0, bodyY - 0.5 * s, shape.mouthZ * s), BLACK)
+
+	-- Arms
+	for _, side in { -1, 1 } do
+		local x = (shape.width / 2 + 0.25) * s * side
+		newPart(
+			model,
+			"Arm",
+			Vector3.new(0.45, 1.5, 0.45) * s,
+			CFrame.new(x, bodyY, 0) * CFrame.Angles(0, 0, math.rad(25) * side),
+			def.accentColor
+		)
+	end
+
+	-- Topper
+	local bodyTop = bodyY + height / 2
+	local topY = bodyTop
+	local accentParts: { BasePart } = {}
+	if def.top == "Ball" then
+		table.insert(accentParts, ball(model, "Topper", 1.2 * s, Vector3.new(0, bodyTop + 0.5 * s, 0), def.accentColor))
+		topY = bodyTop + 1.1 * s
+	elseif def.top == "Hat" then
+		table.insert(
+			accentParts,
+			newPart(model, "Brim", Vector3.new(2.6, 0.2, 2.6) * s, CFrame.new(0, bodyTop + 0.1 * s, 0), def.accentColor)
+		)
+		table.insert(
+			accentParts,
+			newPart(model, "Hat", Vector3.new(1.9, 0.9, 1.9) * s, CFrame.new(0, bodyTop + 0.65 * s, 0), def.accentColor)
+		)
+		topY = bodyTop + 1.1 * s
+	elseif def.top == "Antenna" then
+		local stick = newPart(
+			model,
+			"Antenna",
+			Vector3.new(1.6, 0.2, 0.2) * s,
+			CFrame.new(0, bodyTop + 0.8 * s, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			BLACK
+		)
+		stick.Shape = Enum.PartType.Cylinder
+		table.insert(
+			accentParts,
+			ball(model, "AntennaTip", 0.6 * s, Vector3.new(0, bodyTop + 1.7 * s, 0), def.accentColor)
+		)
+		topY = bodyTop + 2 * s
+	end
+
+	if rarity.glow then
+		for _, part in accentParts do
+			part.Material = Enum.Material.Neon
+		end
+		local light = Instance.new("PointLight")
+		light.Color = rarity.color
+		light.Range = 10 * s
+		light.Brightness = 2
+		light.Parent = body
+	end
+	if def.rarity == "Mythic" then
+		local sparkles = Instance.new("Sparkles")
+		sparkles.SparkleColor = rarity.color
+		sparkles.Parent = body
+	end
+
+	-- Name tag
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Info"
+	gui.Size = UDim2.fromScale(8, 3.6)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, topY + 2, 0)
+	gui.MaxDistance = 70
+	gui.LightInfluence = 0
+	gui.Adornee = root
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.Parent = gui
+	infoLabel(gui, 1, 0.3, WHITE, def.name)
+	infoLabel(gui, 2, 0.22, rarity.color, def.rarity)
+	infoLabel(gui, 3, 0.22, Color3.fromRGB(90, 255, 120), Format.cash(def.income) .. "/s")
+	local priceLabel = infoLabel(gui, 4, 0.26, Color3.fromRGB(255, 230, 60), Format.cash(def.price))
+	priceLabel.Visible = false
+	gui.Parent = root
+
+	-- Weld everything to Root so the whole character moves as one piece.
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and child ~= root then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = child
+			weld.Parent = child
+			child.Anchored = false
+		end
+	end
+	model.PrimaryPart = root
+
+	return { model = model, root = root, body = body, priceLabel = priceLabel }
+end
+
+-- The CFrame of the top surface of a pad, facing the same way as the pad.
+function BrainrotModel.padTop(pad: BasePart): CFrame
+	return pad.CFrame * CFrame.new(0, pad.Size.Y / 2, 0)
+end
+
+-- Stands the character on a surface (anchored), facing that surface's -Z.
+function BrainrotModel.placeOn(built: Built, surface: CFrame)
+	built.root.Anchored = true
+	built.model:PivotTo(surface * CFrame.new(0, 0.5, 0))
+end
+
+return BrainrotModel

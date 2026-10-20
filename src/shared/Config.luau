@@ -1,0 +1,38 @@
+--!strict
+-- Every tunable number in the game. Change these to rebalance; no other file hardcodes them.
+
+local Config = {
+	STARTING_CASH = 50,
+
+	-- Bases
+	PLOT_COUNT = 8, -- also set Max Players to 8 in Game Settings
+	PADS_PER_PLOT = 10,
+	LOCK_DURATION = 30, -- seconds the laser door stays on
+	LOCK_COOLDOWN = 30, -- seconds after the laser turns off before you can lock again
+
+	-- Conveyor
+	SPAWN_INTERVAL = 2.5, -- seconds between new brainrots on the belt
+	BELT_TRAVEL_TIME = 30, -- seconds a brainrot takes to ride the whole belt
+
+	-- Stealing
+	STEAL_HOLD_SECONDS = 1.5,
+	CARRY_WALKSPEED = 10, -- normal walk speed is 16
+	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
+	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
+
+	-- Bot rivals (fill empty bases so there's always something to steal)
+	BOT_BASES = 3, -- how many bot bases to keep when there's room
+	BOT_START_BRAINROTS = 4,
+	BOT_MAX_BRAINROTS = 6,
+	BOT_RESTOCK_SECONDS = 40, -- a bot base gets a new brainrot this often until it's full again
+	BOT_LOCK_CHANCE = 0.06, -- chance per 5-second tick that a bot locks its base
+	BOT_VALUE_SECONDS = 90, -- bot brainrots cost up to (best player's income x this)
+	BOT_MIN_VALUE_CAP = 400, -- ...but never less than this, so new players have targets
+
+	SELL_REFUND = 0.5, -- selling gives back half the price
+	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt
+	AUTOSAVE_INTERVAL = 90,
+	DATASTORE_NAME = "BrainrotHatchery_v1", -- separate saves from Brainrot Heist
+}
+
+return Config
