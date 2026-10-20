@@ -662,6 +662,7 @@ local function connectPads(plot: PlotState)
 			return
 		end
 		Remotes.notify(player, `Base locked for {Config.LOCK_DURATION} seconds!`, "good")
+		Remotes.fx(player, { kind = "sound", text = "lock" })
 	end)
 
 	-- The laser is not solid (so the owner can walk through); it bounces everyone else out.

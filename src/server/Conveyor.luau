@@ -83,6 +83,7 @@ local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 		local placed = Plots.placeEgg(plot, def)
 		Signals.bought:Fire(player, def.id)
 		Remotes.fx(player, { kind = "punch", strength = 3 })
+		Remotes.fx(player, { kind = "sound", text = "buy" })
 		if placed then
 			Remotes.fx(
 				player,

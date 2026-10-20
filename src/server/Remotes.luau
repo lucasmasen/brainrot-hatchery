@@ -40,7 +40,8 @@ end
 
 -- A visual effect for one player (client Fx.luau draws it). Kinds:
 --   punch {strength}, burst {position, color, size?}, coins {position, amount}, banner {text, color},
---   hatchStart {model}, hatchPop {model, color, size, big}, knockback {velocity}, text {position, text, color}
+--   hatchStart {model}, hatchPop {model, color, size, big}, knockback {velocity}, text {position, text, color},
+--   sound {text = sound name, size = pitch?}
 export type FxPayload = {
 	kind: string,
 	model: Model?,

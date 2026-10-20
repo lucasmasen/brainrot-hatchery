@@ -200,6 +200,7 @@ local function run(info: EventInfo)
 	-- Countdown first, so everyone can get ready.
 	workspace:SetAttribute("NextEventName", info.name)
 	workspace:SetAttribute("NextEventAt", workspace:GetServerTimeNow() + Config.EVENT_WARNING)
+	Remotes.fxAll({ kind = "sound", text = "horn" })
 	task.wait(Config.EVENT_WARNING)
 	workspace:SetAttribute("NextEventName", nil)
 	workspace:SetAttribute("NextEventAt", nil)

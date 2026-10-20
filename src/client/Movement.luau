@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Sfx = require(script.Parent.Sfx)
 
 local PINK = Color3.fromRGB(255, 61, 139)
 local READY = Color3.fromRGB(75, 227, 107)
@@ -105,6 +106,7 @@ local function dash()
 	trail.Parent = root
 
 	puff(root.Position, PINK)
+	Sfx.play("dash")
 	Debris:AddItem(push, Config.DASH_DURATION)
 	Debris:AddItem(attachment, Config.DASH_DURATION)
 	Debris:AddItem(trail, Config.DASH_DURATION + 0.3)
@@ -127,6 +129,7 @@ local function onJumpRequest()
 		local velocity = root.AssemblyLinearVelocity
 		root.AssemblyLinearVelocity = Vector3.new(velocity.X, Config.DOUBLE_JUMP_POWER, velocity.Z)
 		puff(root.Position - Vector3.new(0, 2.5, 0), Color3.new(1, 1, 1))
+		Sfx.play("jump")
 	end
 end
 

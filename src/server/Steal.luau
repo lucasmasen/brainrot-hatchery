@@ -158,6 +158,7 @@ local function onStealRequested(thief: Player, placed: Plots.Placed)
 	carrying[thief] = carry
 
 	Remotes.notify(thief, "Run back to your base!", "info")
+	Remotes.fx(thief, { kind = "sound", text = "grab" })
 	if victim then
 		Remotes.notify(victim, `{thief.DisplayName} is stealing your {placed.name}! Touch them to get it back!`, "bad")
 	end

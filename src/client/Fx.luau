@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local EventState = require(ReplicatedStorage.Shared.EventState)
 local Format = require(ReplicatedStorage.Shared.Format)
+local Sfx = require(script.Parent.Sfx)
 
 local PROMPT_TAG = "PlacedBrainrotPrompt" -- must match Plots.PROMPT_TAG
 local CASH_GREEN = Color3.fromRGB(75, 227, 107)
@@ -114,6 +115,7 @@ local function burst(position: Vector3, color: Color3, size: number)
 end
 
 local function coins(position: Vector3, amount: number)
+	Sfx.play("collect")
 	local count = if reduced() then 4 else math.clamp(6 + math.floor(math.log10(math.max(amount, 1)) * 3), 6, 18)
 	for _ = 1, count do
 		local coin = Instance.new("Part")
@@ -137,6 +139,7 @@ local function coins(position: Vector3, amount: number)
 end
 
 local function banner(text: string, color: Color3)
+	Sfx.play(if string.find(text, "YOINK") then "stole" else "sting")
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.Position = UDim2.fromScale(1.5, 0.28)
@@ -178,6 +181,7 @@ end
 
 -- The egg cracks open: white shards fly out and (unless Reduce Effects) a soft white puff.
 local function crack(position: Vector3)
+	Sfx.play("crack")
 	for _ = 1, if reduced() then 3 else 7 do
 		local shard = Instance.new("Part")
 		shard.Size = Vector3.new(0.7, 0.15, 0.5)
@@ -247,6 +251,7 @@ local function hatchPop(model: Model, color: Color3, size: number, big: boolean)
 	end
 	local body = model:FindFirstChild("Body")
 	local center = if body and body:IsA("BasePart") then body.Position else root.Position
+	Sfx.play("pop", 0.8 + size * 0.3) -- rarer brainrots are bigger, so they pop higher
 
 	-- Scale pop: 0.35 -> 1.12 -> 1.0 over ~0.3s (local only; it always ends at exactly 1).
 	local ok = pcall(function()
@@ -316,6 +321,7 @@ end
 
 -- You got bonked: a silly tumble. Your client owns your character, so the push happens here.
 local function knockback(velocity: Vector3)
+	Sfx.play("hit", 0.9)
 	local character = localPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -378,6 +384,8 @@ function Fx.start()
 			coins(payload.position, payload.amount)
 		elseif kind == "banner" and typeof(payload.text) == "string" and typeof(payload.color) == "Color3" then
 			banner(payload.text, payload.color)
+		elseif kind == "sound" and typeof(payload.text) == "string" then
+			Sfx.play(payload.text, if typeof(payload.size) == "number" then payload.size else nil)
 		elseif kind == "knockback" and typeof(payload.velocity) == "Vector3" then
 			knockback(payload.velocity)
 		elseif
@@ -388,6 +396,10 @@ function Fx.start()
 		then
 			local anchor = invisibleAnchor(payload.position)
 			floatText(anchor, payload.text, payload.color, 1.5)
+			local hitSound = ({ ["BONK!"] = "hit", ["BUBBLED!"] = "bubble", ["SLIPPED!"] = "splat" })[payload.text]
+			if hitSound then
+				Sfx.play(hitSound)
+			end
 			Debris:AddItem(anchor, 1.2)
 		elseif kind == "hatchStart" and typeof(payload.model) == "Instance" and payload.model:IsA("Model") then
 			hatchStart(payload.model)
