@@ -151,9 +151,9 @@ function DailyUI.start()
 		return true
 	end
 
-	-- Show the popup once there's something to claim and no other window (welcome-back, shop, Index) is open.
+	-- Show the popup once there's something to claim and no other window (welcome-back, shop, Index, Merge) is open.
 	local function welcomeOpen(): boolean
-		for _, name in { "WelcomeBack/Card", "Shop/Window", "Index/Window" } do
+		for _, name in { "WelcomeBack/Card", "Shop/Window", "Index/Window", "Merge/Window" } do
 			local guiName, frameName = string.match(name, "^(.-)/(.+)$")
 			local other = guiName and localPlayer.PlayerGui:FindFirstChild(guiName)
 			local frame = other and frameName and other:FindFirstChild(frameName)

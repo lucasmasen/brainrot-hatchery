@@ -1,5 +1,5 @@
 --!strict
--- Server -> client messages, plus the client -> server inputs (settings, the phone gadget button, daily claim).
+-- Server -> client messages, plus the client -> server inputs (settings, the phone gadget button, daily claim, merge).
 -- Everything else goes through ProximityPrompts or touch pads, which the server validates itself.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +36,11 @@ useGadgetEvent.Parent = folder
 local claimDailyEvent = Instance.new("RemoteEvent")
 claimDailyEvent.Name = "ClaimDaily"
 claimDailyEvent.Parent = folder
+
+-- Merge Machine: which brainrot to merge. Merge.luau checks reach, copies and rate.
+local mergeEvent = Instance.new("RemoteEvent")
+mergeEvent.Name = "Merge"
+mergeEvent.Parent = folder
 
 folder.Parent = ReplicatedStorage
 
@@ -78,6 +83,7 @@ end
 Remotes.setSetting = setSettingEvent
 Remotes.useGadget = useGadgetEvent
 Remotes.claimDaily = claimDailyEvent
+Remotes.merge = mergeEvent
 
 -- Escapes text for a RichText label.
 function Remotes.escape(text: string): string
