@@ -19,6 +19,7 @@ local Format = require(ReplicatedStorage.Shared.Format)
 local Map = require(script.Parent.Map)
 local Plots = require(script.Parent.Plots)
 local Remotes = require(script.Parent.Remotes)
+local Signals = require(script.Parent.Signals)
 local Speed = require(script.Parent.Speed)
 local Steal = require(script.Parent.Steal)
 
@@ -226,6 +227,7 @@ local function bonk(player: Player)
 	end
 
 	Remotes.fx(player, { kind = "punch", strength = 4 })
+	Signals.bonked:Fire(player)
 	Remotes.fx(
 		player,
 		{ kind = "text", position = target.root.Position + Vector3.new(0, 3, 0), text = "BONK!", color = GOLD }

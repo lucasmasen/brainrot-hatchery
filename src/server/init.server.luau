@@ -14,6 +14,7 @@ local Events = require(script.Events)
 local Gadgets = require(script.Gadgets)
 local Map = require(script.Map)
 local Plots = require(script.Plots)
+local Quests = require(script.Quests)
 local Remotes = require(script.Remotes)
 local Settings = require(script.Settings)
 local Shop = require(script.Shop)
@@ -36,6 +37,7 @@ Speed.init()
 Gadgets.init()
 Events.start()
 Shop.init()
+Quests.init()
 
 local function onCharacterAdded(player: Player, character: Model)
 	if character.Parent == nil then
@@ -68,6 +70,7 @@ local function onPlayerAdded(player: Player)
 	end
 	Gadgets.playerReady(player)
 	Shop.playerReady(player)
+	Quests.playerReady(player)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)

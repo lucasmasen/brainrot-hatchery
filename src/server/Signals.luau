@@ -13,4 +13,5 @@ return {
 	collected = event("Collected"), -- (player: Player, amount: number)
 	stole = event("Stole"), -- (thief: Player, itemName: string, victimName: string)
 	hatched = event("Hatched"), -- (owner: Player?, brainrotId: string, eggId: string)
+	bonked = event("Bonked"), -- (swinger: Player)
 }

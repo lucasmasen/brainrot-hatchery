@@ -102,7 +102,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 ## Phase 4: progression and polish
 
 - [x] **16. Sound pass.** (42a0f6c) Buy, crack, hatch pop (pitch scales with rarity), collect, steal, bonk, bubble, slip, dash, event horn, streak sting. Use only built-in `rbxasset://sounds/...` sounds, check each one loads, keep volumes gentle, and respect the Reduce Effects volume.
-- [ ] **17. Quests.** Three short quests at a time ("Steal 2 eggs", "Hatch a Rare", "Bonk a thief"), each taking 1–3 minutes, with cash rewards and an instant new quest when one is done. Show them in a compact HUD list.
+- [x] **17. Quests.** Three short quests at a time ("Steal 2 eggs", "Hatch a Rare", "Bonk a thief"), each taking 1–3 minutes, with cash rewards and an instant new quest when one is done. Show them in a compact HUD list.
 - [ ] **18. Rebirth.** A rebirth pad. The first rebirth comes fast (about $250K) and later ones grow. It resets cash, eggs, brainrots and speed, and gives ×1.5 income per rebirth, a rebirth star on your name, and a big celebration. Saved.
 - [ ] **19. Brainrot Index.** A collection book showing every brainrot (with a silhouette until hatched) and which eggs drop it. Completing a rarity gives a cash bonus. Saved.
 - [ ] **20. Leaderboard and crown.** An in-world board with the top players by income per second. The #1 player in the server wears a glowing crown (Fortnite-style "you're the target"), and the crown changes hands live.
