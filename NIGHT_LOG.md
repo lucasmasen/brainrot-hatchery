@@ -83,3 +83,11 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 ## 01:00 — 9c. Camera vs glass walls (d05b2a3)
 - Standing near a base wall could put the camera *inside* the glass and tint the whole screen blue or pink. Roblox's camera passes through see-through parts, and making the walls solid to the camera would mean less see-through glass. Fix: each frame the client checks whether the camera is inside a base wall and fades that wall **for that player only**.
 - **Tested in Studio:** reproduced the exact spot from round 9 (camera at z≈27, in Plot2's front wall). That wall is now faded and the view is clear and full-color. Client error check: clean. Screenshot: `screenshots/round9c-no-tint.jpg` (compare with `round9-bonk-bat.jpg`).
+
+## 01:05 — 10. Streaks, revenge, comebacks (6f1c528)
+- **Steal streaks:** 2, 3 and 5 steals within 60s give "DOUBLE STEAL!", "TRIPLE STEAL!" and "STEAL FRENZY! 🔥" banners plus bonus cash (15/30/60 seconds of your income, with a minimum). 3+ streaks go in the server feed.
+- **Revenge:** when a player robs you, you get 30s to steal *anything* back from them for a bonus of 2× its sell value. A big red "😤 REVENGE x2 · 18s" marker floats over the thief's head, and only you see it.
+- **Auto-lock:** a base that just got robbed locks itself for 10s (laser on), even if its lock button is on cooldown. It applies to bot bases too, so they can't be drained in seconds.
+- **Polish:** brainrot and egg name tags were huge up close and covered the HUD. They're now capped at 230×104 px on screen.
+- **Tested in Studio:** two quick steals from two bot bases gave a "DOUBLE STEAL! +$1.4K" banner and cash $50 → $1,445. The robbed bot base locked ("🔒 LOCKED 3s") and unlocked by itself after 10s. I pointed the revenge marker at my own player to check it renders: "😤 REVENGE x2 · 18s" on the head. Tags at 230×104 close up. Filtered error check: clean on server and client.
+- **Not tested:** a real revenge payout, because it needs 2 players (one robs the other, then they steal back).
