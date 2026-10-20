@@ -1,55 +1,115 @@
 # Roadmap: Brainrot Hatchery
 
-The overnight loop takes the **first unchecked item** each round. Lucas can reorder, add or delete items at any time.
-Mark items `[x]` when done (with the commit hash), or `[!]` with a reason if blocked.
+The overnight loop takes the **first unchecked item** each round and follows `DESIGN.md` for game feel and guardrails.
+Lucas can reorder, add or delete items at any time. Mark items `[x]` when done (with the commit hash), or `[!]` with a reason if blocked.
+If an item is too big for one round, build a solid slice and add the rest as a new item right below it.
 
-## Starting egg tiers (tune these while playtesting)
+## Egg tiers (starting numbers; tune while playtesting)
 
 | Egg | Price | Incubates | Odds (brainrot rarity) | Belt weight |
 |---|---|---|---|---|
-| Dirt Egg | $75 | 10s | Common 85% · Uncommon 14% · Rare 1% | 50 |
-| Spotted Egg | $600 | 30s | Common 45% · Uncommon 45% · Rare 9% · Epic 1% | 28 |
-| Golden Egg | $5K | 60s | Uncommon 50% · Rare 40% · Epic 9% · Legendary 1% | 13 |
-| Crystal Egg | $25K | 2 min | Rare 55% · Epic 38% · Legendary 6.5% · Mythic 0.5% | 6 |
-| Lava Egg | $120K | 3 min | Epic 60% · Legendary 36% · Mythic 4% | 2.5 |
-| Galaxy Egg | $600K | 5 min | Legendary 75% · Mythic 25% | 0.5 |
+| Starter Egg (free, first join only) | free | 5s | Uncommon 80% · Rare 20% | — |
+| Dirt Egg | $75 | 5s | Common 85% · Uncommon 14% · Rare 1% | 50 |
+| Spotted Egg | $600 | 15s | Common 45% · Uncommon 45% · Rare 9% · Epic 1% | 28 |
+| Golden Egg | $5K | 30s | Uncommon 50% · Rare 40% · Epic 9% · Legendary 1% | 13 |
+| Crystal Egg | $25K | 60s | Rare 55% · Epic 38% · Legendary 6.5% · Mythic 0.5% | 6 |
+| Lava Egg | $120K | 90s | Epic 60% · Legendary 36% · Mythic 4% | 2.5 |
+| Galaxy Egg | $600K | 150s | Legendary 74.5% · Mythic 25% · Exotic 0.5% | 0.5 |
+| Special Edition Eggs | huge cash, or Robux | 180s | **Guaranteed** one specific Exotic | ~1 in 400 |
 
-Within a rarity, the brainrot is picked at random. Better eggs should pay back slower *on average* but have the big jackpots. No egg is guaranteed to pay for itself.
+Within a rarity the brainrot is picked at random. Better eggs pay back slower *on average* but hold the jackpots. Nothing is guaranteed except Special Editions.
 
-## Build order
+---
 
-- [ ] **Eggs on the conveyor, incubating and hatching (the core).**
-  - Add a shared `Eggs.luau` catalog with the tiers above.
-  - Add an `EggModel` built from parts: an oval egg with spots or stripes in tier colors, glowing for Crystal and up, with a label showing name, price and compact odds (e.g. "C 85% · U 14% · R 1%").
-  - The conveyor spawns eggs instead of brainrots. Buying one puts it on a free pad with a countdown label ("Hatching 0:25").
-  - When the timer ends, it hatches into a brainrot rolled from the egg's odds, the egg is replaced by the brainrot, and the player gets a message ("Your Golden Egg hatched a RARE Gelatone Vulcanone!"). Eggs earn nothing; brainrots earn as before.
-  - Save eggs with their time left. The save format gets a `kind` field, and old entries default to brainrot.
-  - Sell on an egg gives back half its price.
-  - **Done when** a solo playtest buys a Dirt Egg, watches it hatch, and the brainrot starts earning.
-- [ ] **Steal eggs too.** Eggs on pads can be stolen like brainrots. The timer pauses while an egg is carried and keeps going on the thief's pad. Bot bases hold a mix of eggs and brainrots. Test it by stealing an egg from a bot base.
-- [ ] **Exotic brainrots + Special Edition Eggs.**
-  - Add a new top rarity, **Exotic** (above Mythic), with at least 6 new original exotic-looking brainrots. Make them look special: neon accents, particle trails, unusual shapes (crystals, wings, halos, orbiting bits), all built from parts and effects with no assets. Income should be well above Mythic.
-  - Each exotic gets a **Special Edition Egg** (a fancy egg model in its colors) that **guarantees** that exotic on hatch, with a 5-minute incubation.
-  - Special Edition Eggs appear on the conveyor very rarely (about 1 in 400 spawns) for a huge cash price, with a server-wide alert when one appears.
-  - Normal Galaxy Eggs get a tiny Exotic chance (0.5%).
-  - Done when a solo playtest gets a Special Edition Egg onto a pad and it hatches into the right exotic.
-- [ ] **Robux shop (monetization).**
-  - A Shop button in the HUD opens a shop selling each Special Edition Egg for Robux (suggested prices in `Config`, e.g. 99–499 R$), plus maybe a "Lucky Boost" (2× better belt odds for you for 15 minutes; it's guaranteed, not random).
-  - Use `MarketplaceService` developer products and a `ProcessReceipt` handler: idempotent (PurchaseIds saved), grants into your base (or a "delivery queue" if the base is full), and only reports granted after it's safe.
-  - Robux items are marked **🛡️ Protected** (not stealable), saved with the item.
-  - Product IDs are `0` placeholders in `Config`. While a product is `0`, the shop shows "Coming soon" for it.
-  - Write `MONETIZATION.md` explaining how Lucas creates the products on the Creator Dashboard after publishing and pastes the IDs into `Config`.
-  - Test it by calling the grant path directly in Studio.
-- [ ] **Hatch reveal.** A client-side show when an egg hatches near you: the egg wobbles faster and faster, cracks, flashes white, and the brainrot pops out with a rarity-colored banner. Add confetti for Epic and up. Legendary and Mythic hatches get a server-wide alert ("lucasmasen hatched a MYTHIC …!").
-- [ ] **Odds panel.** When you stand near an egg on the conveyor (or one in your base), a neat panel shows the full odds table with rarity colors, plus every brainrot that can come out of it. This is the "know what you're buying" screen.
-- [ ] **Shiny mutations.** At hatch, a 1 in 40 chance of **Golden** (×2 income, gold material and sparkles) and a 1 in 400 chance of **Rainbow** (×5, color-cycling on the client). Show it on the name tag. Save the mutation. Stolen brainrots keep their mutation.
-- [ ] **Sound effects.** Buy, egg crack, hatch pop (higher pitch for rarer hatches), collect cash, steal start/success, lock on. Use only built-in `rbxasset://sounds/...` sounds, check each one loads, and keep volumes gentle.
-- [ ] **Brainrot Index.** A HUD button that opens a collection book: every brainrot as a card, "???" until you've hatched it, and which eggs it can come from. Save it. Completing a rarity gives a one-time cash bonus.
-- [ ] **More eggs and brainrots.** At least 2 new egg tiers or themed eggs (for example a Candy Egg with odd odds) and 10+ new original brainrots, plus two new body shapes or toppers in BrainrotModel.
-- [ ] **Rebirth.** A rebirth pad: costs a growing amount (start $1M), resets cash, eggs and brainrots, and gives a permanent ×1.5 income per rebirth. Show it in the HUD and leaderstats. Save it.
-- [ ] **Lucky Hour event.** Every 10 minutes, a 60-second event where the belt spawns better eggs (weights shift up a tier), with a server-wide countdown banner.
-- [ ] **Juice.** Eggs wobble on pads (client-side), brainrots bob, scrolling arrows on the belt, and a glow on the collect pad when the vault is over $1K.
-- [ ] **Leaderboard board.** An in-world board near spawn with the top players by income per second, updated every 5 seconds.
-- [ ] **Phone and tablet polish.** Make the HUD readable on phone-size screens, add a big tap button to collect cash near the pad, and make prompts easy to tap.
-- [ ] **Offline earnings and incubation.** When you come back, eggs have kept incubating (hatch the finished ones on join), and you get 50% of your income for the time away (max 8h) in a welcome-back popup.
-- [ ] **Bug hunt.** Re-read every file for edge cases: a player leaving mid-steal, an egg hatching while carried, a full base when an egg hatches, prompt spam, bots and eggs. Fix what you find and add notes to CLAUDE.md.
+## Phase 1: the core loop, fast
+
+- [ ] **1. Eggs on the conveyor, incubating and hatching.**
+  - Add a shared `Eggs.luau` catalog (table above).
+  - Add an `EggModel` built from parts: an oval made from a stretched Ball part, with spots or stripes in tier colors, neon and glow for Crystal and up, and a label with name, price and compact odds ("C 85% · U 14% · R 1%").
+  - The belt spawns eggs instead of brainrots. Buying one puts it on a free pad with a countdown ("Hatching 0:05").
+  - At zero, it hatches into a brainrot rolled from the egg's odds: the egg is replaced by the brainrot, with a message ("Your Golden Egg hatched a RARE Gelatone Vulcanone!").
+  - Eggs earn nothing; brainrots earn as before. Selling an egg returns half its price.
+  - Save eggs with their time left. Add a `kind` field to save entries, defaulting to brainrot.
+  - **Done when** a solo playtest buys a Dirt Egg, it hatches, and the brainrot earns.
+- [ ] **2. Fast start.**
+  - On a first join, give a free Starter Egg already on a pad, hatching in 5s.
+  - Show a big bouncing arrow and three short tips: buy an egg → collect cash → steal from a bot base. The tips disappear once done (saved).
+  - Make the arena smaller: bases close to the belt and to each other, so a steal sprint takes about 5–8 seconds at base speed. Check with real distances in a playtest.
+  - **Done when** a fresh player is earning within 30 seconds.
+- [ ] **3. Steal eggs too, plus the steal feed.**
+  - Eggs on pads can be stolen like brainrots. The timer pauses while an egg is carried and resumes on the thief's pad.
+  - Bot bases hold a mix of eggs and brainrots.
+  - Add a Fortnite-style feed at the top right ("lucasmasen stole 🥚 Golden Egg from Bot Gigi"), using rarity colors and fading out after 5s.
+  - **Done when** stealing an egg from a bot base works and appears in the feed.
+
+## Phase 2: stimulation and feel
+
+- [ ] **4. Vibrant arena makeover.**
+  - Lighting: `ColorCorrection` (saturation about +0.25), `Bloom`, `Atmosphere` and a bright sky (set from code, not assets).
+  - Candy-colored ground in a pattern, a neon belt with scrolling arrows (client-side texture offset), neon trims on bases, floating decorations (spinning stars, giant eggs) around the edges, and rarity-colored lights.
+  - Take before/after screenshots and keep it smooth on phones.
+- [ ] **5. Juice pack (`Fx.luau` on the client, driven by a server→client `Fx` event).**
+  - Floating `+$` numbers over pads while earning.
+  - A coin burst plus a pop of the HUD cash number when collecting.
+  - A camera FOV punch on buy, hatch and steal.
+  - Rarity-colored particle bursts.
+  - Big slide-in banners for rare moments.
+  - A **Reduce Effects** toggle in a small settings menu (saved) that turns off shake and flashes.
+- [ ] **6. Hatch reveal (fast!).**
+  - Under 1.5s total: the egg shakes harder and harder, cracks, gives a soft flash, then the brainrot pops out with a rarity beam shooting up and a banner.
+  - Confetti for Epic and up.
+  - Legendary and up get a server-wide feed entry plus a banner ("lucasmasen hatched a MYTHIC …!").
+- [ ] **7. Movement kit.**
+  - Default WalkSpeed about 22.
+  - **Dash** (Q / phone button): a short burst with a trail and a 3s cooldown ring.
+  - **Double jump** with a little puff.
+  - Carrying something still slows you down, which keeps the chase fair.
+  - Show cooldowns as Valorant-style rings in the HUD.
+- [ ] **8. Speed upgrades.**
+  - A Speed Pad in each base buys permanent speed levels (+1 WalkSpeed per level, up to +12). Prices scale. Saved.
+  - Show the level in the HUD.
+  - No treadmills tied to media, ever.
+- [ ] **9. Gadgets (non-violent).**
+  - Give every player a **Bonk Bat**. A hit knocks the target back with a silly bounce, and a thief who gets bonked drops what they're carrying, which flies back home.
+  - Buyable at a base Gadget Pad: **Bubble Blaster** (a slow bubble projectile that traps the target 2s) and **Banana Peel** (a trap by your door; intruders slip and spin).
+  - Every gadget has a cooldown ring and runs server-side checks (range, cooldown).
+  - Feed entries: "bonked", "bubbled", "slipped".
+- [ ] **10. Streaks, revenge and comebacks.**
+  - Steal streaks (2, 3, 5 within 60s) give banners and bonus cash.
+  - Getting stolen from marks the thief with **REVENGE** for 30s (an icon over their head), and stealing back from them pays ×2.
+  - Your base auto-locks for 10s after you've been stolen from.
+- [ ] **11. Mini-events every 2–3 minutes (rotating).**
+  - **Lucky Belt:** 30s of better eggs.
+  - **Egg Drop:** a crate falls from the sky at a random spot with a beam and a countdown, and the first to reach it gets 3 eggs (Warzone-style supply drop).
+  - **Double Cash:** 30s.
+  - **Speed Frenzy:** everyone is faster for 30s.
+  - Each event gets a server-wide countdown banner, map effects and a feed entry.
+
+## Phase 3: exotics and money
+
+- [ ] **12. Exotic brainrots + Special Edition Eggs.**
+  - Add a new top rarity, **Exotic**, with 6+ original exotic-looking brainrots: neon, particle trails, crystals, wings, halos and orbiting bits, all from parts and effects. Income should be well above Mythic.
+  - Each gets a **Special Edition Egg** that guarantees it.
+  - Special Edition Eggs appear on the belt about 1 in 400 spawns for a huge cash price, with a server-wide alert.
+- [ ] **13. Odds panel.** Standing near an egg (on the belt or in a base) shows a neat panel with the full odds table in rarity colors, plus every brainrot that can come out of it.
+- [ ] **14. Robux shop.**
+  - A Shop button opens the shop; it never pops up by itself. It sells each Special Edition Egg for Robux, plus a guaranteed **Lucky Boost** (better belt odds for you, 15 min).
+  - Use `MarketplaceService` developer products with a `ProcessReceipt` that's idempotent (PurchaseIds saved). Items are delivered to your base, or to a delivery queue if it's full.
+  - Bought items are **🛡️ Protected** (can't be stolen).
+  - Product IDs are `0` placeholders in `Config`, and the shop shows "Coming soon" for those.
+  - Write `MONETIZATION.md` with how Lucas sets up the products after publishing.
+  - Test by calling the grant path directly in Studio.
+- [ ] **15. Shiny mutations.** At hatch, a 1 in 40 chance of **Golden** (×2, gold material and sparkles) and a 1 in 400 chance of **Rainbow** (×5, color cycling on the client). Shown on the name tag, saved, and kept when stolen.
+
+## Phase 4: progression and polish
+
+- [ ] **16. Sound pass.** Buy, crack, hatch pop (pitch scales with rarity), collect, steal, bonk, bubble, slip, dash, event horn, streak sting. Use only built-in `rbxasset://sounds/...` sounds, check each one loads, keep volumes gentle, and respect the Reduce Effects volume.
+- [ ] **17. Quests.** Three short quests at a time ("Steal 2 eggs", "Hatch a Rare", "Bonk a thief"), each taking 1–3 minutes, with cash rewards and an instant new quest when one is done. Show them in a compact HUD list.
+- [ ] **18. Rebirth.** A rebirth pad. The first rebirth comes fast (about $250K) and later ones grow. It resets cash, eggs, brainrots and speed, and gives ×1.5 income per rebirth, a rebirth star on your name, and a big celebration. Saved.
+- [ ] **19. Brainrot Index.** A collection book showing every brainrot (with a silhouette until hatched) and which eggs drop it. Completing a rarity gives a cash bonus. Saved.
+- [ ] **20. Leaderboard and crown.** An in-world board with the top players by income per second. The #1 player in the server wears a glowing crown (Fortnite-style "you're the target"), and the crown changes hands live.
+- [ ] **21. More eggs and brainrots.** Add 2+ themed eggs (Candy Egg with odd odds, Storm Egg) and 10+ new original brainrots with two new body shapes or toppers.
+- [ ] **22. Phone and tablet polish.** HUD scaling, big touch buttons for dash, jump, gadgets and collect, easy-to-tap prompts, and a performance check with lots of effects on.
+- [ ] **23. Offline progress.** On return, finished eggs hatch, and you get 50% of income for the time away (max 8h), shown in a welcome-back popup.
+- [ ] **24. Performance pass.** Count parts and effects with 8 full bases, pool and reuse effects, cap particles, and check that the server stays smooth (log heartbeat time).
+- [ ] **25. Bug hunt.** Edge cases: leaving mid-steal, an egg hatching while carried, a full base on hatch or delivery, prompt and gadget spam, events overlapping, bots plus eggs, Robux delivery when offline. Fix them and write notes in CLAUDE.md.

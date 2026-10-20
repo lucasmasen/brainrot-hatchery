@@ -15,7 +15,7 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
 - Never use `git reset --hard` on commits; only `git restore` uncommitted work.
 
 ## Each round
-1. **Get your bearings:** read `CLAUDE.md`, `ROADMAP.md`, the last ~30 lines of `NIGHT_LOG.md`, and `git log --oneline -5`.
+1. **Get your bearings:** read `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the last ~30 lines of `NIGHT_LOG.md`, and `git log --oneline -5`.
 2. **Health check:**
    - Make sure `rojo serve` is running: `curl -s localhost:34872/api/rojo`. If it isn't, start it in the background from this folder with `~/.rokit/bin` on PATH.
    - Run `list_roblox_studios`. If Studio is in play mode, stop it.
@@ -35,7 +35,7 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
    - Confirm Rojo synced the new code (use `script_grep` for something you just wrote).
    - Start play and read `get_console_output`. There must be no errors from `Server.*` or `Client.*` scripts. Roblox CorePackages warnings and the DataStore "must publish" warning are expected.
    - Actually use the feature with `execute_luau`, `character_navigation` and `user_keyboard_input`.
-   - Take a `screen_capture` of it.
+   - Take a `screen_capture` of it, and judge it against `DESIGN.md`: is it vibrant, readable and juicy? If not, polish it before committing.
    - Stop play.
 7. **If it works:**
    - Commit with a short message and the Co-Authored-By line.

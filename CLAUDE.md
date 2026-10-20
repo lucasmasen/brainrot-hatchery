@@ -4,6 +4,8 @@ Roblox game in Luau, synced into Studio with Rojo (`default.project.json`). It's
 
 Forked from `../brainrot-heist` (tag `v1-bot-bases`). Leave that folder alone; it's Lucas's saved first game.
 
+**Read `DESIGN.md` before building anything.** It's the game-feel bible (fast pace, loud feedback, vibrant colors, non-violent gadgets) and the guardrails.
+
 ## Game design (Lucas's idea; keep to it)
 - The conveyor carries **eggs, not brainrots**. Eggs come in tiers (cheap → expensive), each with a **drop table** of brainrot rarities.
 - Buying an egg puts it on one of your pads, where it **incubates** for a while (longer for better eggs), then **hatches into a random brainrot** rolled from its drop table. Eggs earn nothing; brainrots earn cash every second.
@@ -22,7 +24,7 @@ Forked from `../brainrot-heist` (tag `v1-bot-bases`). Leave that folder alone; i
 
 ## Rules
 - Every file is `--!strict`. Keep it that way.
-- The server is authoritative. Clients only *display*. The only remote is server→client `Notify`. Player actions arrive as ProximityPrompt triggers or pad touches, and the server re-checks reach, ownership, cash and lock state.
+- The server is authoritative; clients only *display* and send input. Server→client events (`Notify`, `Fx`, the feed) are for display. Client→server remotes are allowed only for player input (gadget use, settings, shop open), and the server validates every one (cooldowns, range, ownership, cash, lock state) and rate-limits it. Prompts and pad touches are re-checked the same way.
 - Tunable numbers go in `Config.luau`. New brainrots go in `Catalog.luau`.
 - `Plots` must not require `Steal` (it would be circular). Steal registers itself through `Plots.setStealHandler`.
 - Bases can be owned by a player (`plot.owner`) or a bot (`plot.bot`, a name). Bots never earn or catch thieves, and `Plots.claim` bumps a bot when a real player needs a base.
