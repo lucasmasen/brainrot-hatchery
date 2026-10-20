@@ -105,7 +105,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **17. Quests.** Three short quests at a time ("Steal 2 eggs", "Hatch a Rare", "Bonk a thief"), each taking 1–3 minutes, with cash rewards and an instant new quest when one is done. Show them in a compact HUD list.
 - [x] **18. Rebirth.** A rebirth pad. The first rebirth comes fast (about $250K) and later ones grow. It resets cash, eggs, brainrots and speed, and gives ×1.5 income per rebirth, a rebirth star on your name, and a big celebration. Saved.
 - [x] **19. Brainrot Index.** A collection book showing every brainrot (with a silhouette until hatched) and which eggs drop it. Completing a rarity gives a cash bonus. Saved.
-- [ ] **20. Leaderboard and crown.** An in-world board with the top players by income per second. The #1 player in the server wears a glowing crown (Fortnite-style "you're the target"), and the crown changes hands live.
+- [x] **20. Leaderboard and crown.** An in-world board with the top players by income per second. The #1 player in the server wears a glowing crown (Fortnite-style "you're the target"), and the crown changes hands live.
 - [ ] **21. More eggs and brainrots.** Add 2+ themed eggs (Candy Egg with odd odds, Storm Egg) and 10+ new original brainrots with two new body shapes or toppers.
 - [ ] **22. Phone and tablet polish.** HUD scaling, big touch buttons for dash, jump, gadgets and collect, easy-to-tap prompts, and a performance check with lots of effects on.
 - [ ] **23. Offline progress.** On return, finished eggs hatch, and you get 50% of income for the time away (max 8h), shown in a welcome-back popup.
