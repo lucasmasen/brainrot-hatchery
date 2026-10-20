@@ -33,6 +33,16 @@ local Config = {
 	BONK_COOLDOWN = 1.2,
 	BONK_KNOCKBACK = 55, -- sideways push
 	BONK_LIFT = 32, -- upward pop
+	BUBBLE_PRICE = 2000,
+	BUBBLE_COOLDOWN = 4,
+	BUBBLE_SPEED = 32, -- studs/second; slow enough to dodge
+	BUBBLE_RANGE = 45,
+	BUBBLE_TRAP_SECONDS = 2,
+	BANANA_PRICE = 8000,
+	BANANA_COOLDOWN = 6,
+	BANANA_MAX = 2, -- peels you can have out at once
+	BANANA_LIFETIME = 60,
+	BANANA_PLACE_RANGE = 18, -- how far from your door you can drop one
 	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
 	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
 

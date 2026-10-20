@@ -19,6 +19,7 @@ export type SaveData = {
 	tutorialStep: number, -- 1-3 = current tip, 4 = finished
 	reduceEffects: boolean, -- player setting: no screen shake or flashes, fewer particles
 	speedLevel: number, -- bought speed upgrades (0 to Config.SPEED_MAX_LEVEL)
+	gadgets: { string }, -- ids of bought gadgets (the Bonk Bat is free and not listed)
 }
 
 type Profile = {
@@ -28,6 +29,7 @@ type Profile = {
 	tutorialStep: number,
 	reduceEffects: boolean,
 	speedLevel: number,
+	gadgets: { string },
 }
 
 local Data = {}
@@ -59,6 +61,7 @@ local function defaultData(): SaveData
 		tutorialStep = 1,
 		reduceEffects = false,
 		speedLevel = 0,
+		gadgets = {},
 	}
 end
 
@@ -78,6 +81,13 @@ local function sanitize(raw: any): SaveData
 	end
 	if raw.reduceEffects == true then
 		data.reduceEffects = true
+	end
+	if typeof(raw.gadgets) == "table" then
+		for _, id in raw.gadgets do
+			if typeof(id) == "string" and #id <= 32 and not table.find(data.gadgets, id) then
+				table.insert(data.gadgets, id)
+			end
+		end
 	end
 	if typeof(raw.speedLevel) == "number" then
 		data.speedLevel = math.clamp(math.floor(raw.speedLevel), 0, Config.SPEED_MAX_LEVEL)
@@ -143,6 +153,7 @@ function Data.load(player: Player): SaveData
 		tutorialStep = data.tutorialStep,
 		reduceEffects = data.reduceEffects,
 		speedLevel = data.speedLevel,
+		gadgets = data.gadgets,
 	}
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
 	player:SetAttribute("SpeedLevel", data.speedLevel)
@@ -186,6 +197,7 @@ function Data.save(player: Player, snapshot: Snapshot)
 		tutorialStep = profile.tutorialStep,
 		reduceEffects = profile.reduceEffects,
 		speedLevel = profile.speedLevel,
+		gadgets = profile.gadgets,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
@@ -240,6 +252,18 @@ function Data.setSpeedLevel(player: Player, level: number)
 	if profile then
 		profile.speedLevel = level
 		player:SetAttribute("SpeedLevel", level)
+	end
+end
+
+function Data.gadgets(player: Player): { string }
+	local profile = profiles[player]
+	return if profile then profile.gadgets else {}
+end
+
+function Data.addGadget(player: Player, id: string)
+	local profile = profiles[player]
+	if profile and not table.find(profile.gadgets, id) then
+		table.insert(profile.gadgets, id)
 	end
 end
 

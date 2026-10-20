@@ -1,12 +1,9 @@
 --!strict
--- Client-side feel for the Bonk Bat: a quick swing and a whoosh puff when you click. The server decides
--- whether the swing hit anything (see server/Gadgets.luau); this is only the animation.
+-- Client-side feel for gadgets: the Bonk Bat's swing animation, and a small cooldown readout above the
+-- hotbar for whichever gadget you just used. The server decides what actually happens (server/Gadgets.luau).
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-
-local Config = require(ReplicatedStorage.Shared.Config)
 
 local BAT_NAME = "Bonk Bat" -- must match Gadgets.BAT_NAME
 
@@ -15,6 +12,8 @@ local localPlayer = Players.LocalPlayer
 local GadgetsUI = {}
 
 local hooked: { [Tool]: boolean } = {}
+local readyAt: { [string]: number } = {} -- gadget name -> when it's usable again
+local cooldownLabel: TextLabel
 
 local function hook(tool: Tool)
 	if hooked[tool] then
@@ -22,13 +21,16 @@ local function hook(tool: Tool)
 	end
 	hooked[tool] = true
 	local restGrip = tool.Grip
-	local lastSwing = 0
+	local cooldown = tool:GetAttribute("Cooldown")
 	tool.Activated:Connect(function()
 		local now = os.clock()
-		if now - lastSwing < Config.BONK_COOLDOWN then
+		if now < (readyAt[tool.Name] or 0) then
 			return
 		end
-		lastSwing = now
+		readyAt[tool.Name] = now + (if typeof(cooldown) == "number" then cooldown else 1)
+		if tool.Name ~= BAT_NAME then
+			return -- only the bat has a swing animation
+		end
 		local started = os.clock()
 		local connection: RBXScriptConnection
 		connection = RunService.RenderStepped:Connect(function()
@@ -47,18 +49,45 @@ end
 
 local function watch(container: Instance)
 	for _, child in container:GetChildren() do
-		if child:IsA("Tool") and child.Name == BAT_NAME then
+		if child:IsA("Tool") and child:GetAttribute("GadgetId") ~= nil then
 			hook(child)
 		end
 	end
 	container.ChildAdded:Connect(function(child)
-		if child:IsA("Tool") and child.Name == BAT_NAME then
+		if child:IsA("Tool") and child:GetAttribute("GadgetId") ~= nil then
 			hook(child)
 		end
 	end)
 end
 
 function GadgetsUI.start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "GadgetCooldown"
+	gui.ResetOnSpawn = false
+	cooldownLabel = Instance.new("TextLabel")
+	cooldownLabel.AnchorPoint = Vector2.new(0.5, 1)
+	cooldownLabel.Position = UDim2.new(0.5, 0, 1, -170)
+	cooldownLabel.Size = UDim2.fromOffset(260, 28)
+	cooldownLabel.BackgroundTransparency = 1
+	cooldownLabel.Font = Enum.Font.FredokaOne
+	cooldownLabel.TextScaled = true
+	cooldownLabel.TextColor3 = Color3.fromRGB(255, 230, 60)
+	cooldownLabel.TextStrokeTransparency = 0.2
+	cooldownLabel.Visible = false
+	cooldownLabel.Parent = gui
+	gui.Parent = localPlayer:WaitForChild("PlayerGui")
+
+	-- Show the countdown for the gadget you're holding.
+	RunService.RenderStepped:Connect(function()
+		local character = localPlayer.Character
+		local held = character and character:FindFirstChildOfClass("Tool")
+		local remaining = if held then (readyAt[held.Name] or 0) - os.clock() else 0
+		cooldownLabel.Visible = remaining > 0
+		if held and remaining > 0 then
+			cooldownLabel.Text = string.format("%s ready in %.1fs", held.Name, remaining)
+		end
+	end)
+
 	task.spawn(function()
 		watch(localPlayer:WaitForChild("Backpack"))
 	end)

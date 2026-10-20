@@ -61,6 +61,7 @@ local function onPlayerAdded(player: Player)
 		end
 		Tutorial.begin(player)
 	end
+	Gadgets.playerReady(player)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)

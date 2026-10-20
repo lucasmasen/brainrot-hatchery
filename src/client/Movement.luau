@@ -62,7 +62,11 @@ local function dash()
 	if not humanoid or not root then
 		return
 	end
-	if os.clock() < dashReadyAt or localPlayer:GetAttribute("Carrying") ~= nil then
+	if
+		os.clock() < dashReadyAt
+		or localPlayer:GetAttribute("Carrying") ~= nil
+		or localPlayer:GetAttribute("Bubbled") == true
+	then
 		return
 	end
 	-- Dash where you're moving, or where you're facing if standing still.

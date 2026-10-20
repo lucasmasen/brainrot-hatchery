@@ -19,6 +19,8 @@ export type PlotGeometry = {
 	lockLabel: TextLabel,
 	speedStation: BasePart, -- the owner holds E here to buy speed upgrades
 	speedLabel: TextLabel,
+	gadgetStation: BasePart, -- the owner buys Bubble Blaster / Banana Peel here
+	gadgetLabel: TextLabel,
 	laser: BasePart,
 	signLabel: TextLabel,
 	spawnCFrame: CFrame,
@@ -220,6 +222,30 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	CollectionService:AddTag(gem, Arena.SPINNER_TAG)
 	local speedLabel = billboard(station, 5.5, "⚡ Speed")
 
+	-- Gadget pad: a pink pedestal with a spinning gem, mirror of the speed station.
+	local gadgetStation = block(
+		model,
+		"GadgetStation",
+		Vector3.new(1.2, 4, 4),
+		cf * CFrame.new(20, 0.6, -5) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(255, 61, 139),
+		Enum.Material.Neon
+	)
+	gadgetStation.Shape = Enum.PartType.Cylinder
+	local gadgetGem = block(
+		model,
+		"GadgetGem",
+		Vector3.new(1.8, 1.8, 1.8),
+		cf * CFrame.new(20, 3.4, -5) * CFrame.Angles(math.rad(45), 0, math.rad(45)),
+		Color3.fromRGB(150, 220, 255),
+		Enum.Material.Neon
+	)
+	gadgetGem.CanCollide = false
+	gadgetGem:SetAttribute("Speed", 2)
+	gadgetGem:SetAttribute("Bob", 0.5)
+	CollectionService:AddTag(gadgetGem, Arena.SPINNER_TAG)
+	local gadgetLabel = billboard(gadgetStation, 5.5, "🫧 Gadgets")
+
 	local sign = block(model, "Sign", Vector3.new(24, 5, 1), cf * CFrame.new(0, WALL_HEIGHT + 3, HALF - 0.5), color)
 	local surface = Instance.new("SurfaceGui")
 	surface.Face = Enum.NormalId.Front -- local -Z, toward the conveyor
@@ -242,6 +268,8 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		lockLabel = lockLabel,
 		speedStation = station,
 		speedLabel = speedLabel,
+		gadgetStation = gadgetStation,
+		gadgetLabel = gadgetLabel,
 		laser = laser,
 		signLabel = signLabel,
 		spawnCFrame = cf * CFrame.new(0, 4, -8),
