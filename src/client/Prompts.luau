@@ -16,7 +16,8 @@ local localPlayer = Players.LocalPlayer
 local Prompts = {}
 
 local function refresh(prompt: ProximityPrompt)
-	local carried = prompt:GetAttribute("Carried") == true
+	-- A carried or mid-reveal item can't be sold or stolen.
+	local carried = prompt:GetAttribute("Carried") == true or prompt:GetAttribute("Hatching") == true
 	if prompt:GetAttribute("OwnerUserId") == localPlayer.UserId then
 		prompt.ActionText = "Sell " .. tostring(prompt:GetAttribute("SellText") or "")
 		prompt.HoldDuration = 0.6

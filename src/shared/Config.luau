@@ -31,6 +31,8 @@ local Config = {
 	BOT_VALUE_SECONDS = 90, -- bot brainrots cost up to (best player's income x this)
 	BOT_MIN_VALUE_CAP = 700, -- ...but never less than this, so new players have targets
 
+	HATCH_REVEAL_SECONDS = 1, -- the egg wobbles and cracks this long before the brainrot pops out
+
 	SELL_REFUND = 0.5, -- selling gives back half the price
 	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt
 	AUTOSAVE_INTERVAL = 90,

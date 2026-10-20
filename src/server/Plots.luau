@@ -27,6 +27,7 @@ export type Placed = {
 	def: Catalog.BrainrotDef?, -- set for brainrots
 	egg: Eggs.EggDef?, -- set for eggs
 	remaining: number, -- seconds until an egg hatches (0 for brainrots)
+	hatching: boolean, -- true during the short reveal, when it can't be stolen or sold
 	timerLabel: TextLabel?,
 	built: BrainrotModel.Built,
 	prompt: ProximityPrompt,
@@ -234,7 +235,7 @@ end
 
 local function onPromptTriggered(player: Player, placed: Placed)
 	local plot = placed.plot
-	if plot.slots[placed.pad] ~= placed or placed.carrier ~= nil then
+	if plot.slots[placed.pad] ~= placed or placed.carrier ~= nil or placed.hatching then
 		return
 	end
 	if not Plots.withinReach(player, placed.built.body) then
@@ -312,6 +313,7 @@ function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number
 		plot = plot,
 		pad = pad,
 		carrier = nil,
+		hatching = false,
 	}
 	register(placed)
 	return placed
@@ -341,6 +343,7 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 		plot = plot,
 		pad = pad,
 		carrier = nil,
+		hatching = false,
 	}
 	updateTimer(placed)
 	register(placed)
@@ -348,7 +351,22 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 end
 
 -- Replaces an egg with the brainrot it hatches into, on the same pad.
-local function hatch(placed: Placed)
+local hatch: (placed: Placed) -> ()
+
+-- Starts the reveal: everyone nearby sees the egg wobble and crack, then it hatches for real.
+local function startHatch(placed: Placed)
+	placed.hatching = true
+	placed.prompt:SetAttribute("Hatching", true)
+	Remotes.fxAll({ kind = "hatchStart", model = placed.built.model })
+	task.delay(Config.HATCH_REVEAL_SECONDS, function()
+		-- Still on its pad? (Its owner may have left during the reveal.)
+		if placed.plot.slots[placed.pad] == placed then
+			hatch(placed)
+		end
+	end)
+end
+
+function hatch(placed: Placed)
 	local egg = placed.egg
 	if egg == nil then
 		return
@@ -359,18 +377,31 @@ local function hatch(placed: Placed)
 	local hatched = Plots.place(plot, def, pad)
 
 	local owner = plot.owner
+	local rarity = Catalog.rarity(def.rarity)
+	local big = def.rarity == "Epic" or rarity.announce
 	Signals.hatched:Fire(owner, def.id, egg.id)
+	if hatched then
+		Remotes.fxAll({
+			kind = "hatchPop",
+			model = hatched.built.model,
+			color = rarity.color,
+			size = rarity.scale,
+			big = big,
+		})
+	end
 	if owner then
-		local rarity = Catalog.rarity(def.rarity)
-		local big = def.rarity == "Epic" or rarity.announce
-		if hatched then
-			Remotes.fx(
-				owner,
-				{ kind = "burst", position = hatched.built.body.Position, color = rarity.color, size = rarity.scale }
-			)
-		end
 		Remotes.fx(owner, { kind = "punch", strength = if big then 8 else 3 })
-		if big then
+		if rarity.announce then
+			-- Legendary and up: the whole server hears about it.
+			local line = `{string.upper(def.rarity)} {def.name}`
+			Remotes.feed(`{Remotes.escape(owner.DisplayName)} hatched a {Remotes.colored(line, rarity.color)}!`)
+			Remotes.fxAll({
+				kind = "banner",
+				text = `{owner.DisplayName} hatched a {string.upper(def.rarity)}!`,
+				color = rarity.color,
+			})
+		end
+		if big and not rarity.announce then
 			Remotes.fx(owner, { kind = "banner", text = `{string.upper(def.rarity)} HATCH!`, color = rarity.color })
 		end
 		Remotes.notify(
@@ -570,13 +601,13 @@ function Plots.init(geometry: { Map.PlotGeometry })
 						if placed.kind == "egg" and placed.carrier == nil then
 							placed.remaining = math.max(0, placed.remaining - rate)
 							updateTimer(placed)
-							if placed.remaining <= 0 then
+							if placed.remaining <= 0 and not placed.hatching then
 								table.insert(ready, placed)
 							end
 						end
 					end
 					for _, placed in ready do
-						hatch(placed)
+						startHatch(placed)
 					end
 				end
 			end

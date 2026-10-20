@@ -39,9 +39,12 @@ function Remotes.notifyAll(text: string, kind: NoticeKind?)
 end
 
 -- A visual effect for one player (client Fx.luau draws it). Kinds:
---   punch {strength}, burst {position, color, size?}, coins {position, amount}, banner {text, color}
+--   punch {strength}, burst {position, color, size?}, coins {position, amount}, banner {text, color},
+--   hatchStart {model}, hatchPop {model, color, size, big}
 export type FxPayload = {
 	kind: string,
+	model: Model?,
+	big: boolean?,
 	position: Vector3?,
 	color: Color3?,
 	size: number?,
@@ -52,6 +55,11 @@ export type FxPayload = {
 
 function Remotes.fx(player: Player, payload: FxPayload)
 	fxEvent:FireClient(player, payload)
+end
+
+-- An effect everyone nearby should see (clients skip it if it's far from their camera).
+function Remotes.fxAll(payload: FxPayload)
+	fxEvent:FireAllClients(payload)
 end
 
 Remotes.setSetting = setSettingEvent
