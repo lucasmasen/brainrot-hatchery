@@ -160,6 +160,8 @@ local Config = {
 		big_base = { passId = 0, robux = 199, name = "Bigger Base", detail = "Unlocks both bonus pads in your base." },
 	} :: { [string]: { passId: number, robux: number, name: string, detail: string } },
 	VIP_INCOME_BONUS = 1.1,
+	GROUP_ID = 0, -- Lucas's Roblox group id (0 = not made yet): members get GROUP_INCOME_BONUS
+	GROUP_INCOME_BONUS = 1.1,
 	DOUBLE_CASH_MULTIPLIER = 2,
 
 	PRODUCTS = {

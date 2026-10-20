@@ -6,6 +6,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
+
 local localPlayer = Players.LocalPlayer
 
 local SettingsUI = {}
@@ -41,6 +43,7 @@ function SettingsUI.start()
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	panel.Position = UDim2.new(0, 74, 0.42, 0)
 	panel.Size = UDim2.fromOffset(260, 134)
+	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	panel.Visible = false
 	corner(panel, 14)
@@ -90,6 +93,32 @@ function SettingsUI.start()
 	music.Activated:Connect(function()
 		setSetting:FireServer("MusicOff", localPlayer:GetAttribute("MusicOff") ~= true)
 	end)
+
+	-- Group bonus line (only once the group exists in Config).
+	if Config.GROUP_ID ~= 0 then
+		local group = Instance.new("TextLabel")
+		group.Name = "Group"
+		group.Position = UDim2.fromOffset(10, 132)
+		group.Size = UDim2.new(1, -20, 0, 34)
+		group.BackgroundTransparency = 1
+		group.Font = Enum.Font.FredokaOne
+		group.TextScaled = true
+		group.TextColor3 = Color3.fromRGB(120, 230, 255)
+		group.Parent = panel
+		local spacer = Instance.new("Frame")
+		spacer.Name = "Bottom"
+		spacer.Position = UDim2.fromOffset(0, 166)
+		spacer.Size = UDim2.fromOffset(1, 8)
+		spacer.BackgroundTransparency = 1
+		spacer.Parent = panel
+		local function refreshGroup()
+			group.Text = if localPlayer:GetAttribute("GroupBonus") == true
+				then "👥 Group bonus: +10% cash ✅"
+				else "👥 Join our Roblox group for +10% cash!"
+		end
+		localPlayer:GetAttributeChangedSignal("GroupBonus"):Connect(refreshGroup)
+		refreshGroup()
+	end
 
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 end

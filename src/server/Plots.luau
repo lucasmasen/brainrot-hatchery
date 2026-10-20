@@ -143,6 +143,9 @@ function Plots.incomeMultiplier(player: Player): number
 	if player:GetAttribute("Pass_vip") == true then
 		multiplier *= Config.VIP_INCOME_BONUS
 	end
+	if player:GetAttribute("GroupBonus") == true then
+		multiplier *= Config.GROUP_INCOME_BONUS
+	end
 	return multiplier
 end
 

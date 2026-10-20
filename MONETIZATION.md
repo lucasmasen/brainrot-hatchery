@@ -65,6 +65,10 @@ Badges show on players' profiles and give them goals. Roblox may charge a small 
 
 Creator Dashboard → your experience → **Engagement → Badges** → create each one (name, description, an image), then paste its id into `Config.BADGES`. Until then the game skips awarding.
 
+## Group bonus (free, helps the game grow)
+
+Members of your Roblox group earn **+10% cash**. Make a group on roblox.com (Communities → Create), copy its id from the URL, and paste it into `Config.GROUP_ID`. Once it's set, the ⚙ panel shows "👥 Join our Roblox group for +10% cash!" (or a ✅ for members). Until then nothing about groups shows up.
+
 ## How purchases are handled (for whoever maintains this)
 - `src/server/Shop.luau` → `ProcessReceipt`.
 - Every `PurchaseId` is saved with the player, so a repeat receipt never grants twice.

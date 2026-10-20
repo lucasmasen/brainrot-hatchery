@@ -299,3 +299,8 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
   - At 16 studs the deck was lower than the tallest possible brainrot (Zuccherino Galattico, top at ~16.7), so it now sits at 18 (that brainrot's top is 17.2).
   - The first ladder was under the deck, so climbers hit their heads; it's now in front of the deck's edge.
 - **Tested:** bought the floor ($3M → $1M, deck appeared, only on my base), filled it (6 brainrots up top), walked into the ladder, climbed to the top in ~9s and stepped onto the deck (a raycast shows I'm standing on `FloorDeck`). Server clean. Screenshot: `screenshots/round35-second-floor.jpg`.
+
+## Round 36: Group bonus (14:25)
+- **Built:** `server/Group.luau`. Members of Lucas's Roblox group earn **+10% cash** (stacks with rebirths and passes). `Config.GROUP_ID` stays 0 until he makes the group (steps added to MONETIZATION.md); then the ⚙ panel shows "👥 Join our Roblox group for +10% cash!" or "👥 Group bonus: +10% cash ✅". Uses `IsInGroupAsync` (the newer API) on join. Studio hook: `TestGroup`.
+- **Tested:** with an Arcobaleno earning $150,018/s, `TestGroup` → $165,019/s (exactly ×1.10). Server clean.
+- **That's every item on the round-2 roadmap (26–36) done.**
