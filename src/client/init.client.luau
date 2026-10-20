@@ -4,3 +4,4 @@
 require(script.Hud).start()
 require(script.Prompts).start()
 require(script.TutorialUI).start()
+require(script.FeedUI).start()

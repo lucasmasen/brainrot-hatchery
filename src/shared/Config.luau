@@ -24,10 +24,12 @@ local Config = {
 	BOT_BASES = 3, -- how many bot bases to keep when there's room
 	BOT_START_BRAINROTS = 4,
 	BOT_MAX_BRAINROTS = 6,
+	BOT_EGG_CHANCE = 0.45, -- share of bot stock that arrives as eggs instead of brainrots
+	BOT_INCUBATE_SLOWDOWN = 6, -- eggs in bot bases hatch this many times slower, so there are eggs to steal
 	BOT_RESTOCK_SECONDS = 40, -- a bot base gets a new brainrot this often until it's full again
 	BOT_LOCK_CHANCE = 0.06, -- chance per 5-second tick that a bot locks its base
 	BOT_VALUE_SECONDS = 90, -- bot brainrots cost up to (best player's income x this)
-	BOT_MIN_VALUE_CAP = 400, -- ...but never less than this, so new players have targets
+	BOT_MIN_VALUE_CAP = 700, -- ...but never less than this, so new players have targets
 
 	SELL_REFUND = 0.5, -- selling gives back half the price
 	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt

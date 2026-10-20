@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Plots = require(script.Parent.Plots)
 
@@ -48,6 +49,27 @@ local function rollBrainrot(): Catalog.BrainrotDef
 	return cheapest
 end
 
+local function rollEgg(): Eggs.EggDef?
+	local cap = valueCap()
+	for _ = 1, 15 do
+		local egg = Eggs.roll(rng)
+		if egg.price <= cap then
+			return egg
+		end
+	end
+	return Eggs.get("dirt")
+end
+
+-- Bot bases hold a mix: some eggs (which hatch over time) and some brainrots.
+local function stockOne(plot: Plots.PlotState)
+	local egg = if rng:NextNumber() < Config.BOT_EGG_CHANCE then rollEgg() else nil
+	if egg then
+		Plots.placeEgg(plot, egg)
+	else
+		Plots.place(plot, rollBrainrot())
+	end
+end
+
 local function unusedName(): string
 	local taken: { [string]: boolean } = {}
 	for _, plot in Plots.botPlots() do
@@ -71,7 +93,7 @@ local function tick()
 		local plot = table.remove(free, rng:NextInteger(1, #free)) :: Plots.PlotState
 		Plots.setBot(plot, unusedName())
 		for _ = 1, Config.BOT_START_BRAINROTS do
-			Plots.place(plot, rollBrainrot())
+			stockOne(plot)
 		end
 		lastRestock[plot] = os.clock()
 		botCount += 1
@@ -83,7 +105,7 @@ local function tick()
 			Plots.count(plot) < Config.BOT_MAX_BRAINROTS
 			and now - (lastRestock[plot] or 0) >= Config.BOT_RESTOCK_SECONDS
 		then
-			Plots.place(plot, rollBrainrot())
+			stockOne(plot)
 			lastRestock[plot] = now
 		end
 		if not Plots.isLocked(plot) and rng:NextNumber() < Config.BOT_LOCK_CHANCE then

@@ -73,6 +73,11 @@ local function watchCarry(thief: Player, carry: Carry)
 		local victimRoot = if victim then Plots.rootPart(victim) else nil
 		if victim and victimRoot and (victimRoot.Position - thiefRoot.Position).Magnitude <= Config.CATCH_DISTANCE then
 			sendBack(thief, carry, `{victim.DisplayName} caught you!`)
+			Remotes.feed(
+				`{Remotes.colored(victim.DisplayName, Color3.fromRGB(75, 227, 107))} caught {Remotes.escape(
+					thief.DisplayName
+				)}!`
+			)
 			Remotes.notify(victim, `You got your {placed.name} back!`, "good")
 			return
 		end
@@ -82,6 +87,13 @@ local function watchCarry(thief: Player, carry: Carry)
 			finish(thief, carry)
 			if Plots.transfer(placed, home) then
 				Remotes.notify(thief, `You stole {placed.name}!`, "good")
+				local victimName = if victim then victim.DisplayName else victimBot or "a bot"
+				Remotes.feed(
+					`{Remotes.escape(thief.DisplayName)} stole {Remotes.colored(
+						Plots.labelOf(placed),
+						Plots.colorOf(placed)
+					)} from {Remotes.escape(victimName)}`
+				)
 				Signals.stole:Fire(thief, placed.name, if victim then victim.DisplayName else victimBot or "a bot")
 				if victim then
 					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.name}!`, "bad")

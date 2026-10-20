@@ -103,6 +103,27 @@ function Plots.incomeOf(plot: PlotState): number
 	return total
 end
 
+-- The color that represents an item in the feed: its rarity color, or the egg's tier color.
+function Plots.colorOf(placed: Placed): Color3
+	local egg = placed.egg
+	if egg then
+		-- Use the brighter of the egg's two colors, lifted toward white so it reads on the dark feed.
+		local function brightness(c: Color3): number
+			return c.R + c.G + c.B
+		end
+		local base = if brightness(egg.spotColor) > brightness(egg.shellColor) then egg.spotColor else egg.shellColor
+		return base:Lerp(Color3.new(1, 1, 1), 0.3)
+	elseif placed.def then
+		return Catalog.rarity(placed.def.rarity).color
+	end
+	return Color3.new(1, 1, 1)
+end
+
+-- How an item reads in the feed, e.g. "🥚 Golden Egg" or "Gelatone Vulcanone".
+function Plots.labelOf(placed: Placed): string
+	return if placed.kind == "egg" then "🥚 " .. placed.name else placed.name
+end
+
 function Plots.setStealHandler(handler: (thief: Player, placed: Placed) -> ())
 	stealHandler = handler
 end
@@ -531,9 +552,10 @@ function Plots.init(geometry: { Map.PlotGeometry })
 
 					-- Incubate eggs (carried eggs are paused) and hatch the finished ones.
 					local ready: { Placed } = {}
+					local rate = if plot.bot then 1 / Config.BOT_INCUBATE_SLOWDOWN else 1
 					for _, placed in plot.slots do
 						if placed.kind == "egg" and placed.carrier == nil then
-							placed.remaining = math.max(0, placed.remaining - 1)
+							placed.remaining = math.max(0, placed.remaining - rate)
 							updateTimer(placed)
 							if placed.remaining <= 0 then
 								table.insert(ready, placed)
