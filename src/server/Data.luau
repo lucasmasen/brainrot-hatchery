@@ -1,6 +1,10 @@
 --!strict
 -- Player saves (DataStore) and cash. Cash lives in leaderstats so it shows on the player list.
 -- If a save can't be loaded, that player's data is never written back, so a DataStore outage can't wipe it.
+-- Session locking: loading stamps the save with this server's JobId ("lock"), every save checks the stamp is
+-- still ours (UpdateAsync), and leaving clears it. A player who hops servers fast waits until the old server
+-- lets go (or takes over after a few seconds if it never does); a server that lost the lock stops writing,
+-- so an old copy can never overwrite newer progress.
 
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,13 +66,23 @@ local Data = {}
 
 local profiles: { [Player]: Profile } = {}
 
-local store: DataStore? = nil
+export type Lock = { jobId: string, time: number }
+
+-- What a DataStore needs to offer (a real DataStore, or a fake one in Studio tests).
+type Store = {
+	UpdateAsync: (self: any, key: string, transform: (any) -> any) -> any,
+}
+
+local jobId = game.JobId
+local loadTries = Config.SESSION_LOAD_TRIES
+
+local store: Store? = nil
 do
 	local ok, result = pcall(function()
 		return DataStoreService:GetDataStore(Config.DATASTORE_NAME)
 	end)
 	if ok then
-		store = result
+		store = result :: any
 	else
 		warn("[Data] DataStores unavailable, progress will not save:", result)
 	end
@@ -190,6 +204,39 @@ local function sanitize(raw: any): SaveData
 	return data
 end
 
+local function lockOf(raw: any): Lock?
+	if typeof(raw) == "table" and typeof(raw.lock) == "table" then
+		local lock = raw.lock
+		if typeof(lock.jobId) == "string" and typeof(lock.time) == "number" then
+			return lock
+		end
+	end
+	return nil
+end
+
+-- Whether this server may take the lock on a stored save: no lock, our own lock, a stale lock (its server
+-- probably crashed), or `force` (we've waited long enough).
+function Data.canClaim(raw: any, server: string, now: number, force: boolean): boolean
+	local lock = lockOf(raw)
+	if lock == nil or lock.jobId == server or force then
+		return true
+	end
+	return now - lock.time > Config.SESSION_LOCK_STALE
+end
+
+-- Whether a save from this server may overwrite the stored save: only while we still hold the lock.
+function Data.mayWrite(raw: any, server: string): boolean
+	local lock = lockOf(raw)
+	return lock ~= nil and lock.jobId == server
+end
+
+-- Studio-only test helpers: swap in a fake store and pretend to be another server.
+function Data.testSetup(fakeStore: any, fakeJobId: string?, tries: number?)
+	store = fakeStore
+	jobId = fakeJobId or game.JobId
+	loadTries = tries or Config.SESSION_LOAD_TRIES
+end
+
 -- Yields. Creates leaderstats and returns the saved data (or fresh data for new players).
 function Data.load(player: Player): SaveData
 	local data = defaultData()
@@ -198,19 +245,35 @@ function Data.load(player: Player): SaveData
 	local dataStore = store
 	if dataStore then
 		local key = keyFor(player)
-		for attempt = 1, 3 do
-			local ok, result = pcall(function()
-				return dataStore:GetAsync(key)
+		for attempt = 1, loadTries do
+			local claimed = false
+			local loaded: any = nil
+			local force = attempt == loadTries -- the old server never let go: take over
+			local ok, err = pcall(function()
+				dataStore:UpdateAsync(key, function(raw: any): any
+					loaded = raw
+					claimed = Data.canClaim(raw, jobId, os.time(), force)
+					if not claimed then
+						return nil -- leave it alone; another server is still saving this player
+					end
+					local stamped: any = if typeof(raw) == "table" then table.clone(raw :: any) else {}
+					stamped.lock = { jobId = jobId, time = os.time() }
+					return stamped
+				end)
 			end)
-			if ok then
+			if ok and claimed then
 				canSave = true
-				if result ~= nil then
-					data = sanitize(result)
+				if loaded ~= nil then
+					data = sanitize(loaded)
 				end
 				break
 			end
-			warn(`[Data] Load failed for {player.Name} (attempt {attempt}):`, result)
-			task.wait(attempt)
+			if not ok then
+				warn(`[Data] Load failed for {player.Name} (attempt {attempt}):`, err)
+			end
+			if attempt < loadTries then
+				task.wait(Config.SESSION_LOAD_WAIT)
+			end
 		end
 	end
 
@@ -358,8 +421,9 @@ function Data.addIndexSet(player: Player, rarity: string)
 	end
 end
 
--- Yields. Returns true only if the save definitely went through.
-function Data.save(player: Player, snapshot: Snapshot): boolean
+-- Yields. Returns true only if the save definitely went through. `release` (when the player leaves) clears
+-- the session lock so their next server can load straight away.
+function Data.save(player: Player, snapshot: Snapshot, release: boolean?): boolean
 	local profile = profiles[player]
 	local dataStore = store
 	if not profile or not profile.canSave or not dataStore then
@@ -388,10 +452,26 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
+		local wrote, lost = false, false
 		local ok, err = pcall(function()
-			dataStore:SetAsync(key, payload, { player.UserId })
+			dataStore:UpdateAsync(key, function(raw: any): any
+				if not Data.mayWrite(raw, jobId) then
+					lost, wrote = true, false
+					return nil
+				end
+				local out: any = table.clone(payload)
+				out.lock = if release then nil else { jobId = jobId, time = os.time() }
+				lost, wrote = false, true
+				return out
+			end)
 		end)
-		if ok then
+		if ok and lost then
+			-- Another server has this player now (they hopped servers); never overwrite their newer save.
+			profile.canSave = false
+			warn(`[Data] {player.Name} is saving from another server now; this server stopped saving them.`)
+			return false
+		end
+		if ok and wrote then
 			return true
 		end
 		warn(`[Data] Save failed for {player.Name} (attempt {attempt}):`, err)

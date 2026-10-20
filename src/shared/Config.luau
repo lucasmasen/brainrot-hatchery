@@ -155,6 +155,9 @@ local Config = {
 	SELL_REFUND = 0.5, -- selling gives back half the price
 	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt
 	AUTOSAVE_INTERVAL = 90,
+	SESSION_LOCK_STALE = 300, -- a lock older than this (its server crashed) can be taken at once; autosave refreshes it
+	SESSION_LOAD_TRIES = 6, -- how many times to wait for another server's lock before taking over
+	SESSION_LOAD_WAIT = 2, -- seconds between those tries
 	DATASTORE_NAME = "BrainrotHatchery_v1", -- separate saves from Brainrot Heist
 }
 

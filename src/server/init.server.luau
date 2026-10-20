@@ -107,7 +107,7 @@ end
 
 local function saveAndRelease(player: Player)
 	if Plots.get(player) then
-		Data.save(player, Plots.snapshot(player))
+		Data.save(player, Plots.snapshot(player), true) -- true: release the session lock
 	end
 	Plots.release(player)
 	Data.forget(player)
@@ -138,7 +138,7 @@ game:BindToClose(function()
 		if Plots.get(player) then
 			pending += 1
 			task.spawn(function()
-				Data.save(player, Plots.snapshot(player))
+				Data.save(player, Plots.snapshot(player), true)
 				pending -= 1
 			end)
 		end
