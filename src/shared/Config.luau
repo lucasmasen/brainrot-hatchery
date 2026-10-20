@@ -62,6 +62,13 @@ local Config = {
 	BRAWL_TROPHIES_PVP = 3,
 	BRAWL_BOT_HANDICAP = 0.93, -- bot health and damage multiplier, so solo players usually (not always) win
 
+	-- Mega Egg (server-wide): every hatch fills it; when full, everyone who helped gets a prize
+	MEGA_EGG_BASE_GOAL = 25,
+	MEGA_EGG_GOAL_PER_PLAYER = 10, -- 35 hatches with 1 player, 105 with 8
+	MEGA_EGG_CASH_SECONDS = 90, -- each helper gets this many seconds of their income (top helper: triple)
+	MEGA_EGG_MIN_CASH = 1000,
+	MEGA_EGG_RESPAWN = 20, -- seconds before a new Mega Egg appears
+
 	-- Offline progress: away earnings are a share of income, capped, and only after a real break
 	OFFLINE_RATE = 0.5,
 	OFFLINE_MAX_SECONDS = 8 * 3600,

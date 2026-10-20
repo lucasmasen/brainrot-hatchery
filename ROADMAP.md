@@ -117,7 +117,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **27. Daily rewards.** A free reward every day you log in, with a 7-day streak that grows (cash → egg → a big egg on day 7). A popup to claim it. Saved; missing a day resets the streak to day 1.
 - [x] **28. Game passes.** Permanent ×2 cash, VIP (gold name tag + 1 extra pad), Bigger Base. Guaranteed purchases only, set up like the shop (ids stay 0 = "Coming soon" until Lucas creates them). Add them to MONETIZATION.md.
 - [x] **29. Merge Machine.** Put 3 of the same brainrot in, get 1 random brainrot of the next rarity up, with a big reveal. A cash sink for spare Commons. Protected items can't be merged.
-- [ ] **30. Mega Egg.** A server-wide event: a giant egg in the middle fills up as everyone hatches eggs. When it cracks, everyone who helped gets a prize.
+- [x] **30. Mega Egg.** A server-wide event: a giant egg in the middle fills up as everyone hatches eggs. When it cracks, everyone who helped gets a prize.
 - [ ] **31. Save safety.** DataStore session locking + `UpdateAsync`, so a fast server hop can never load an old save or overwrite a newer one.
 - [ ] **32. Analytics.** AnalyticsService funnel events (first egg, first hatch, first steal, first rebirth, first brawl) so Lucas can see where new players quit.
 - [ ] **33. Badges.** Badge code for milestones (first Exotic, rebirth 5, Index set complete, first brawl win). Badge ids stay 0 until Lucas creates them after publishing.
