@@ -325,6 +325,10 @@ function BrainrotModel.build(def: Catalog.BrainrotDef, mutation: string?): Built
 		for _, part in accentParts do
 			part.Material = Enum.Material.Neon
 		end
+	end
+	-- Real lights only for Legendary and up: Epics glow with neon alone, which keeps a full server under
+	-- ~60 lights (phones slow down with lots of lights).
+	if rarity.glow and def.rarity ~= "Epic" then
 		local light = Instance.new("PointLight")
 		light.Color = rarity.color
 		light.Range = 10 * s

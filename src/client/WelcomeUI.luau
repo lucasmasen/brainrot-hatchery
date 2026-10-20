@@ -54,15 +54,12 @@ function WelcomeUI.start()
 	scale.Parent = card
 	card.Parent = gui
 
-	label(
-		card,
-		{
-			Position = UDim2.fromOffset(20, 14),
-			Size = UDim2.new(1, -40, 0, 44),
-			Text = "👋 WELCOME BACK!",
-			TextColor3 = GOLD,
-		}
-	)
+	label(card, {
+		Position = UDim2.fromOffset(20, 14),
+		Size = UDim2.new(1, -40, 0, 44),
+		Text = "👋 WELCOME BACK!",
+		TextColor3 = GOLD,
+	})
 	local away = label(card, {
 		Position = UDim2.fromOffset(20, 62),
 		Size = UDim2.new(1, -40, 0, 24),

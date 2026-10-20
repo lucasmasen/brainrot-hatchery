@@ -177,3 +177,13 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **Welcome-back popup:** "👋 WELCOME BACK! · You were away for 2h 30m · 💰 Your brainrots earned $81K! · 🥚 1 egg is ready to hatch!" with a big LET'S GO! button; bouncy pop-in, a sound, closes itself after 10s. With no brainrots it says "Hatch some brainrots so they earn while you're away!" instead. Scales on phones.
 - **Tested** with a new Studio hook (`TestAway` = seconds), since DataStores don't run in unpublished Studio: $18/s for 9000s → +$81,000 exactly (18 × 9000 × 0.5); a 3-minute Special Egg became ready and hatched an Exotic right after; a 30s break changed nothing; 50,000s (~14h) paid exactly the 8h cap and showed "(8h max)". Client + server error checks clean. Screenshot: `screenshots/round23-welcome-back.jpg`.
 - **Not testable here:** the real save → leave → rejoin path (needs a published place with DataStores). The glue is small: `Data` writes `lastSeen = os.time()` on save, and `init.server` calls `Offline.onJoin` right after the base is rebuilt from the save.
+
+## Round 24: Performance pass (02:33)
+- **Measure first:** new `server/Diagnostics.luau` logs server frame time (Heartbeat avg/worst) and how long the once-a-second base update takes into the workspace attribute `ServerPerf`, and only `warn`s in live games if the server averages over 40ms/frame. In Studio it also counts parts, lights, emitters and billboards. New Studio hook `StressFill` fills all 8 bases with glowing Epic+ brainrots (20% rainbow).
+- **Results (worst case, all 8 bases full):** server **16.7ms avg / 20ms worst** (a steady 60fps), base update **0.22ms**, ~1,800 parts. Client render CPU **4.6ms/frame** looking over the whole map, network in **~16 KB/s**. Nothing close to a problem.
+- **Fixes anyway (phone-focused):**
+  - Real PointLights only for Legendary+ (Epics still glow with neon): lights in the worst case **78 → 61**. Lots of lights is what slows phone GPUs.
+  - **Pooled effects:** the "+$" cash pops (every second) now reuse billboards (60 pops → 20 objects), and collect coins reuse parts (2 showers of 18 → 18 objects).
+  - Particle bursts capped at 40 particles each (on top of round 22's 160-piece budget).
+- **Logged for later, not changed:** belt eggs move by a server tween, which sends their position every frame (most of the ~16 KB/s). Moving that to the clients would cut traffic but changes how the buy-range check works; not worth the risk tonight.
+- Client + server error checks clean. Screenshot: `screenshots/round24-stress-fill.jpg`.

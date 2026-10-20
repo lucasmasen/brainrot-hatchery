@@ -40,6 +40,7 @@ Set these workspace attributes from a Studio `Server` test:
 - `ForceMutation` = "golden" | "rainbow": the next hatch gets that mutation.
 - Player attribute `TestGrant` = a `Config.PRODUCTS` key: grants that Robux product without Robux.
 - Player attribute `TestAway` = seconds (from a `Server` test): runs offline progress on the current base as if the player had been away that long (welcome-back popup, eggs, half income).
+- Workspace attribute `StressFill` = true: fills every free pad on every base with glowing Epic+ brainrots; read the workspace attribute `ServerPerf` (frame time, base tick, part/light/emitter counts) a few seconds later.
 - Player attribute `ForcePhone` = true (set from a `Client` test): phone layout on a PC (0.75 UI scale, big USE/DASH/x2 buttons, shorter feed).
 
 ## Commands (tools from rokit.toml; `~/.rokit/bin` is on PATH via ~/.zshenv)

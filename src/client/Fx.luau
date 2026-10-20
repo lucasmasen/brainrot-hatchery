@@ -58,30 +58,52 @@ local function invisibleAnchor(position: Vector3): Part
 	return anchor
 end
 
--- A number that floats up and fades, e.g. "+$12".
-local function floatText(adornee: BasePart, text: string, color: Color3, size: number)
+-- Floating numbers are pooled: the "+$" pops run every second, so reuse the same few billboards.
+local floatPool: { BillboardGui } = {}
+
+local function takeFloat(): BillboardGui
+	local pooled = table.remove(floatPool)
+	if pooled then
+		return pooled
+	end
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(160 * size, 50 * size)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.MaxDistance = 90
-	gui.Adornee = adornee
 	local label = Instance.new("TextLabel")
+	label.Name = "Text"
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true
+	label.Parent = gui
+	return gui
+end
+
+-- A number that floats up and fades, e.g. "+$12".
+local function floatText(adornee: BasePart, text: string, color: Color3, size: number)
+	local gui = takeFloat()
+	local label = gui:FindFirstChild("Text") :: TextLabel
+	gui.Size = UDim2.fromOffset(160 * size, 50 * size)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
+	gui.Adornee = adornee
 	label.Text = text
 	label.TextColor3 = color
+	label.TextTransparency = 0
 	label.TextStrokeTransparency = 0
-	label.Parent = gui
 	gui.Parent = playerGui -- billboards only draw as direct children of PlayerGui
 
 	local info = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(gui, info, { StudsOffsetWorldSpace = Vector3.new(0, 7, 0) }):Play()
 	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	Debris:AddItem(gui, 1.1)
+	task.delay(1.1, function()
+		gui.Parent = nil
+		if #floatPool < 40 then
+			table.insert(floatPool, gui)
+		else
+			gui:Destroy()
+		end
+	end)
 end
 
 local function punch(strength: number)
@@ -121,8 +143,36 @@ local function burst(position: Vector3, color: Color3, size: number)
 	emitter.Drag = 3
 	emitter.Rate = 0
 	emitter.Parent = anchor
-	emitter:Emit(if reduced() then 8 else math.floor(30 * size))
+	emitter:Emit(if reduced() then 8 else math.min(40, math.floor(30 * size)))
 	Debris:AddItem(anchor, 1.5)
+end
+
+-- Coins are pooled too (a collect throws up to 18 of them).
+local coinPool: { Part } = {}
+
+local function takeCoin(): Part
+	local pooled = table.remove(coinPool)
+	if pooled then
+		return pooled
+	end
+	local coin = Instance.new("Part")
+	coin.Shape = Enum.PartType.Cylinder
+	coin.Size = Vector3.new(0.25, 1.1, 1.1)
+	coin.Color = GOLD
+	coin.Material = Enum.Material.Neon
+	coin.CanCollide = false
+	coin.CanQuery = false
+	coin.CanTouch = false
+	return coin
+end
+
+local function returnCoin(coin: Part)
+	coin.Parent = nil
+	if #coinPool < 60 then
+		table.insert(coinPool, coin)
+	else
+		coin:Destroy()
+	end
 end
 
 local function coins(position: Vector3, amount: number)
@@ -132,20 +182,13 @@ local function coins(position: Vector3, amount: number)
 	end
 	local count = if reduced() then 4 else math.clamp(6 + math.floor(math.log10(math.max(amount, 1)) * 3), 6, 18)
 	for _ = 1, count do
-		local coin = Instance.new("Part")
-		coin.Shape = Enum.PartType.Cylinder
-		coin.Size = Vector3.new(0.25, 1.1, 1.1)
-		coin.Color = GOLD
-		coin.Material = Enum.Material.Neon
-		coin.CanCollide = false
-		coin.CanQuery = false
-		coin.CanTouch = false
+		local coin = takeCoin()
 		coin.Position = position + Vector3.new(0, 1.5, 0)
 		coin.Parent = fxFolder
 		local angle = math.random() * math.pi * 2
 		coin.AssemblyLinearVelocity = Vector3.new(math.cos(angle) * 12, 26 + math.random() * 12, math.sin(angle) * 12)
 		coin.AssemblyAngularVelocity = Vector3.new(math.random() * 20, math.random() * 20, 0)
-		Debris:AddItem(coin, 0.9)
+		task.delay(0.9, returnCoin, coin)
 	end
 	local anchor = invisibleAnchor(position + Vector3.new(0, 2, 0))
 	floatText(anchor, "+" .. Format.cash(amount), GOLD, 1.6)

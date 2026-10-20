@@ -60,6 +60,8 @@ local byPlayer: { [Player]: PlotState } = {}
 local stealHandler: ((thief: Player, placed: Placed) -> ())? = nil
 local rng = Random.new()
 
+local lastTickMs = 0
+
 local function playerFromHit(hit: BasePart): Player?
 	local character = hit:FindFirstAncestorOfClass("Model")
 	return if character then Players:GetPlayerFromCharacter(character) else nil
@@ -715,6 +717,7 @@ function Plots.init(geometry: { Map.PlotGeometry })
 	task.spawn(function()
 		while true do
 			task.wait(1)
+			local tickStarted = os.clock()
 			for _, plot in plots do
 				local owner = plot.owner
 				if owner then
@@ -745,8 +748,14 @@ function Plots.init(geometry: { Map.PlotGeometry })
 					end
 				end
 			end
+			lastTickMs = (os.clock() - tickStarted) * 1000
 		end
 	end)
+end
+
+-- How long the last once-a-second base update took (for Diagnostics).
+function Plots.tickMs(): number
+	return lastTickMs
 end
 
 return Plots
