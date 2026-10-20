@@ -89,7 +89,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Add a new top rarity, **Exotic**, with 6+ original exotic-looking brainrots: neon, particle trails, crystals, wings, halos and orbiting bits, all from parts and effects. Income should be well above Mythic.
   - Each gets a **Special Edition Egg** that guarantees it.
   - Special Edition Eggs appear on the belt about 1 in 400 spawns for a huge cash price, with a server-wide alert.
-- [ ] **13. Odds panel.** Standing near an egg (on the belt or in a base) shows a neat panel with the full odds table in rarity colors, plus every brainrot that can come out of it.
+- [x] **13. Odds panel.** (7f7a8f0) Standing near an egg (on the belt or in a base) shows a neat panel with the full odds table in rarity colors, plus every brainrot that can come out of it.
 - [ ] **14. Robux shop.**
   - A Shop button opens the shop; it never pops up by itself. It sells each Special Edition Egg for Robux, plus a guaranteed **Lucky Boost** (better belt odds for you, 15 min).
   - Use `MarketplaceService` developer products with a `ProcessReceipt` that's idempotent (PurchaseIds saved). Items are delivered to your base, or to a delivery queue if it's full.

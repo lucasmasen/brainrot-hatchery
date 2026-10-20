@@ -108,3 +108,8 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - Galaxy Eggs now have a **0.5% Exotic** jackpot.
 - Grammar: "an EPIC", "an EXOTIC".
 - **Tested in Studio** (using the new Studio-only hooks `ForceSpecialEgg` and `DebugHatchSeconds`, documented in CLAUDE.md): the special egg appeared with the right tag and price; buying it took $8M; it hatched **Prismatico Dragonello** and income went to **$40K/s**; the rainbow label changes color; the outline shows; the feed said "lucasmasen hatched a EXOTIC Prismatico Dragonello!" (now "an"). Filtered error check: clean on server and client. Screenshot: `screenshots/round12-exotic.jpg`.
+
+## 01:26 — 13. Odds panel (7f7a8f0)
+- Stand within 14 studs of **any egg** (on the belt or in any base) and a panel appears on the left: "🥚 Crystal Egg · $25K", then each rarity **in its color** with its **chance** and **every brainrot that can hatch** from it, plus "Hatches in 1:00 · nothing is guaranteed except ✨". Special Edition Eggs show "✨ GUARANTEED 100% · Prismatico Dragonello · $40K/s".
+- Client-only, built from the shared egg and brainrot data, so it can't drift from the real odds.
+- **Tested in Studio:** near a Crystal Egg it showed all 4 rarity rows with the right names; near a Dirt Egg 3 rows; near a forced Special Edition Egg it showed the guaranteed row. I moved it from the right side to the left because it overlapped the ability bar (checked: no overlap now). Client error check: clean. Screenshots: `round13-odds-dirt.jpg`, `round13-odds-special.jpg`.
