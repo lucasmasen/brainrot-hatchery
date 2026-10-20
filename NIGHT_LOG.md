@@ -42,3 +42,10 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
   - **Slide-in banners:** "EPIC HATCH!" and up, and "YOINK! 🏃" on a successful steal.
 - **Reduce Effects** (⚙ button on the left): turns off camera punches and cuts particles. Saved per player. It goes through `SetSetting`, the only client→server remote, which is validated (known key, boolean only) and rate-limited.
 - **Tested in Studio:** buy → FOV 70→73 plus a burst; hatch → punch plus burst; collect → 14 coins; 8 floating numbers in 8s; the setting toggled ON/OFF via the server, and a bogus value was ignored; steal → "YOINK! 🏃" banner. Filtered error check: clean on server and client. Screenshot: `screenshots/round5-collect.jpg`.
+
+## 00:34 — 6. Hatch reveal (6657eb7)
+- When an egg finishes, everyone nearby sees a **~1.3s reveal**: the egg wobbles faster and harder (up to 17°), cracks into shards with a soft white puff, then the brainrot **pops out with a scale bounce** under a **rarity-colored beam**, plus a burst. Epic and up also get **rainbow confetti**.
+- **Legendary and up:** a server-wide feed line ("lucasmasen hatched a MYTHIC Spaghettironzo Cosmico!") and a banner on everyone's screen. The owner gets a bigger camera punch.
+- An item mid-reveal can't be stolen or sold (checked on the server, and the prompt is hidden). If the owner leaves mid-reveal, the hatch is skipped safely. Reduce Effects removes the puff and trims shards and confetti.
+- **Tested in Studio:** bought a Dirt Egg; the reveal started, the brainrot popped **1.02s** later (Sockolino), with a 17° max wobble, 7 shards, 1 puff and 1 beam; every model ended back at exactly scale 1. Fired a test "big" pop and banner from the server: confetti spawned and the "lucasmasen hatched a MYTHIC!" banner showed. Filtered error check: clean on server and client.
+- Not tested with a real Legendary hatch (they're rare); it uses the same feed and banner code that's verified elsewhere.

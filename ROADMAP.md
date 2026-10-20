@@ -55,7 +55,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Rarity-colored particle bursts.
   - Big slide-in banners for rare moments.
   - A **Reduce Effects** toggle in a small settings menu (saved) that turns off shake and flashes.
-- [ ] **6. Hatch reveal (fast!).**
+- [x] **6. Hatch reveal (fast!).** (6657eb7)
   - Under 1.5s total: the egg shakes harder and harder, cracks, gives a soft flash, then the brainrot pops out with a rarity beam shooting up and a banner.
   - Confetti for Epic and up.
   - Legendary and up get a server-wide feed entry plus a banner ("lucasmasen hatched a MYTHIC …!").
