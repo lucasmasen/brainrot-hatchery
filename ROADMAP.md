@@ -71,7 +71,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - No treadmills tied to media, ever.
 - [x] **9. Gadgets: Bonk Bat.** (e92525f) Everyone gets a Bonk Bat. A hit knocks the target back with a silly tumble, and a thief who gets bonked drops what they're carrying (it flies home), with a "bonked" or "saved" feed entry. It has a server-checked cooldown, range and facing.
 - [x] **9b. More gadgets.** (dc23c6c) At a base Gadget Pad (an owner-only prompt, like the speed station; put it at local (20, 0, -5)): **Bubble Blaster** (a slow bubble projectile that traps the target 2s) and **Banana Peel** (a trap you place by your door; intruders slip and spin). Each has a cooldown ring and server checks, and feed entries "bubbled" / "slipped". Save which gadgets you own. Test on a `Bonkable` dummy like round 9.
-- [ ] **9c. Camera vs glass walls.** The camera can sit inside the see-through base walls and tint the whole screen. Look into making the walls stop the camera, or fading a wall when the camera is inside it.
+- [x] **9c. Camera vs glass walls.** (d05b2a3) The camera can sit inside the see-through base walls and tint the whole screen. Look into making the walls stop the camera, or fading a wall when the camera is inside it.
 - [ ] **10. Streaks, revenge and comebacks.**
   - Steal streaks (2, 3, 5 within 60s) give banners and bonus cash.
   - Getting stolen from marks the thief with **REVENGE** for 30s (an icon over their head), and stealing back from them pays ×2.
