@@ -64,3 +64,11 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - Owner-only prompts are a new tag (`OwnerOnlyPrompt`), hidden from everyone but the base owner. The gadget pad will reuse it.
 - **Tested in Studio:** $1000 → bought Lv1 ($150, speed 23) and Lv2 ($330, speed 24); Lv3 ($726) was refused at $520. The bot station's prompt is hidden from me. A steal at Lv2 carried at 13 and was back to 24 on the server after delivery. Filtered error check: clean on server and client. Screenshot: `screenshots/round8-speed-hud.jpg`.
 - Test-tool gotcha noted in LOOP.md: `character_navigation` puts back its starting WalkSpeed on the client only.
+
+## 00:50 — 9. Gadgets: Bonk Bat (e92525f)
+- Everyone gets a **🏏 Bonk Bat** (in StarterGear, so it survives respawns, and never two copies). A swing that hits makes the target **tumble backwards** (knockback plus a short ragdoll), with a "BONK!" pop-up, a camera punch and a pink burst for the swinger.
+- **A thief who gets bonked drops their loot**, which flies back home. The feed says "X bonked Y and saved Golden Egg!" and the swinger gets a "SAVED IT! 🏏" banner. That's the main way defenders fight back now (touching thieves still works too).
+- The server checks every swing: 1.2s cooldown, 9-stud range, target in front of you, can't swing while carrying.
+- **Tested in Studio** on a `Bonkable` test dummy (no second player): one bat owned; a swing knocked the dummy **27.4 studs**, showed "BONK!" and punched the camera; two swings back to back gave exactly 1 hit (cooldown). Filtered error check: clean on server and client. Screenshot: `screenshots/round9-bonk-bat.jpg`.
+- **Not tested:** bonking a real player carrying loot, because that needs 2 players. It goes through `Steal.drop`, which uses the same send-back path that's tested for catches and deaths.
+- **Split off:** 9b (Bubble Blaster + Banana Peel) and 9c (the camera can sit inside glass walls and tint the screen; noticed while testing).
