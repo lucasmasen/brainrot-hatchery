@@ -65,7 +65,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - **Double jump** with a little puff.
   - Carrying something still slows you down, which keeps the chase fair.
   - Show cooldowns as Valorant-style rings in the HUD.
-- [ ] **8. Speed upgrades.**
+- [x] **8. Speed upgrades.** (2228e5e)
   - A Speed Pad in each base buys permanent speed levels (+1 WalkSpeed per level, up to +12). Prices scale. Saved.
   - Show the level in the HUD.
   - No treadmills tied to media, ever.

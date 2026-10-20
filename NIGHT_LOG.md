@@ -57,3 +57,10 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **Ability bar** (right edge, above the phone jump button): 💨 Q and ⬆ x2 slots with ring colors and a live cooldown countdown, dimmed when unavailable.
 - **Polish:** cut the atmosphere haze (it washed out colors at player height) and made the spawn pad neon pink.
 - **Tested in Studio:** walk speed 22; a dash moved 20.4 studs; Q → Q (0.3s later) → Q (3.2s later) gave exactly 2 dashes, so the cooldown blocks; single jump 7.3 vs double 10.4; the ability bar doesn't overlap the notices. Filtered error check: clean on server and client. Screenshot: `screenshots/round7-less-haze.jpg`.
+
+## 00:44 — 8. Speed upgrades (2228e5e)
+- Every base has a **⚡ Speed Station**: a gold neon pedestal with a spinning gem. The owner holds E for **+1 walk speed per level, up to +12**. Price: $150, $330, $726… (×2.2 each), saved. The label shows "⚡ Speed 1/12 · next $330", and buying fires a camera punch, a gold burst and a "SPEED UP! ⚡ 2" banner.
+- The HUD shows "⚡ Speed N" under income. Carry speed grows a bit with level (+1 per 2 levels), and after a steal you're back to your *upgraded* speed (not the default).
+- Owner-only prompts are a new tag (`OwnerOnlyPrompt`), hidden from everyone but the base owner. The gadget pad will reuse it.
+- **Tested in Studio:** $1000 → bought Lv1 ($150, speed 23) and Lv2 ($330, speed 24); Lv3 ($726) was refused at $520. The bot station's prompt is hidden from me. A steal at Lv2 carried at 13 and was back to 24 on the server after delivery. Filtered error check: clean on server and client. Screenshot: `screenshots/round8-speed-hud.jpg`.
+- Test-tool gotcha noted in LOOP.md: `character_navigation` puts back its starting WalkSpeed on the client only.
