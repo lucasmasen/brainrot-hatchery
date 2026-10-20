@@ -18,7 +18,7 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
 1. **Get your bearings:** read `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the last ~30 lines of `NIGHT_LOG.md`, and `git log --oneline -5`.
 2. **Health check:**
    - Make sure `rojo serve` is running: `curl -s localhost:34872/api/rojo`. If it isn't, start it in the background from this folder with `~/.rokit/bin` on PATH.
-   - Run `list_roblox_studios`. If Studio is in play mode, stop it.
+   - Run `list_roblox_studios` and use **only** the Studio window whose `ReplicatedStorage.Shared.Config` contains `BrainrotHatchery_v1` (it was "Place3" at the start of the night; ids change if Studio restarts). Never edit or run code in any other open place. If it's in play mode, stop it.
    - Make sure Studio has **this** game's code: `ReplicatedStorage.Shared.Config.Source` must contain `BrainrotHatchery_v1`. If it doesn't, Rojo isn't synced: build and check the code anyway, but log "not playtested: Studio not synced" and don't claim anything was tested in Studio.
    - If Studio isn't reachable, still build and check the code, and log "not playtested: Studio unavailable".
 3. **Pick** the first unchecked roadmap item. If it's too big for one round, build a solid slice, then split the rest into a new item right below it.
