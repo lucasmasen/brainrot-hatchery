@@ -90,7 +90,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Each gets a **Special Edition Egg** that guarantees it.
   - Special Edition Eggs appear on the belt about 1 in 400 spawns for a huge cash price, with a server-wide alert.
 - [x] **13. Odds panel.** (7f7a8f0) Standing near an egg (on the belt or in a base) shows a neat panel with the full odds table in rarity colors, plus every brainrot that can come out of it.
-- [ ] **14. Robux shop.**
+- [x] **14. Robux shop.** (0d5ce46)
   - A Shop button opens the shop; it never pops up by itself. It sells each Special Edition Egg for Robux, plus a guaranteed **Lucky Boost** (better belt odds for you, 15 min).
   - Use `MarketplaceService` developer products with a `ProcessReceipt` that's idempotent (PurchaseIds saved). Items are delivered to your base, or to a delivery queue if it's full.
   - Bought items are **🛡️ Protected** (can't be stolen).
