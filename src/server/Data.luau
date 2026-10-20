@@ -11,9 +11,15 @@ local Config = require(ReplicatedStorage.Shared.Config)
 -- `remaining` is an egg's seconds left until it hatches.
 export type SavedItem = { id: string, pad: number, kind: string?, remaining: number? }
 export type Snapshot = { vault: number, brainrots: { SavedItem } }
-export type SaveData = { cash: number, vault: number, brainrots: { SavedItem } }
+export type SaveData = {
+	cash: number,
+	vault: number,
+	brainrots: { SavedItem },
+	starterGiven: boolean,
+	tutorialStep: number, -- 1-3 = current tip, 4 = finished
+}
 
-type Profile = { canSave: boolean, cash: IntValue }
+type Profile = { canSave: boolean, cash: IntValue, starterGiven: boolean, tutorialStep: number }
 
 local Data = {}
 
@@ -36,7 +42,7 @@ local function keyFor(player: Player): string
 end
 
 local function defaultData(): SaveData
-	return { cash = Config.STARTING_CASH, vault = 0, brainrots = {} }
+	return { cash = Config.STARTING_CASH, vault = 0, brainrots = {}, starterGiven = false, tutorialStep = 1 }
 end
 
 local function sanitize(raw: any): SaveData
@@ -49,6 +55,12 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.vault) == "number" then
 		data.vault = math.max(0, math.floor(raw.vault))
+	end
+	if raw.starterGiven == true then
+		data.starterGiven = true
+	end
+	if typeof(raw.tutorialStep) == "number" then
+		data.tutorialStep = math.clamp(math.floor(raw.tutorialStep), 1, 4)
 	end
 	if typeof(raw.brainrots) == "table" then
 		for _, entry in raw.brainrots do
@@ -101,7 +113,8 @@ function Data.load(player: Player): SaveData
 	cash.Parent = leaderstats
 	leaderstats.Parent = player
 
-	profiles[player] = { canSave = canSave, cash = cash }
+	profiles[player] =
+		{ canSave = canSave, cash = cash, starterGiven = data.starterGiven, tutorialStep = data.tutorialStep }
 	return data
 end
 
@@ -138,6 +151,8 @@ function Data.save(player: Player, snapshot: Snapshot)
 		cash = profile.cash.Value,
 		vault = math.floor(snapshot.vault),
 		brainrots = snapshot.brainrots,
+		starterGiven = profile.starterGiven,
+		tutorialStep = profile.tutorialStep,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
@@ -149,6 +164,28 @@ function Data.save(player: Player, snapshot: Snapshot)
 		end
 		warn(`[Data] Save failed for {player.Name} (attempt {attempt}):`, err)
 		task.wait(attempt)
+	end
+end
+
+-- True exactly once per player, ever: whether to hand out the free Starter Egg.
+function Data.takeStarterEgg(player: Player): boolean
+	local profile = profiles[player]
+	if not profile or profile.starterGiven then
+		return false
+	end
+	profile.starterGiven = true
+	return true
+end
+
+function Data.tutorialStep(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.tutorialStep else 4
+end
+
+function Data.setTutorialStep(player: Player, step: number)
+	local profile = profiles[player]
+	if profile then
+		profile.tutorialStep = step
 	end
 end
 

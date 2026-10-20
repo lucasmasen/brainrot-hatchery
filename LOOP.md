@@ -56,6 +56,9 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
      return if #out == 0 then "clean" else table.concat(out, "\n")
      ```
    - Actually use the feature with `execute_luau`, `character_navigation` and `user_keyboard_input`.
+   - **Testing tips (save time and budget):**
+     - Trigger prompts from the `Client` datamodel in one call, e.g. `char:PivotTo(...)`, then `prompt:InputHoldBegin()`, wait `HoldDuration + 0.15`, then `prompt:InputHoldEnd()`. Keyboard input arrives too late for moving belt eggs.
+     - Walk somewhere with `character_navigation` (it pathfinds around glass walls), not `Humanoid:MoveTo` straight lines.
    - Take a `screen_capture` of it, and judge it against `DESIGN.md`: is it vibrant, readable and juicy? If not, polish it before committing.
    - Stop play.
 7. **If it works:**

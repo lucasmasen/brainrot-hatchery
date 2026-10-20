@@ -17,6 +17,7 @@ local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Map = require(script.Parent.Map)
 local Remotes = require(script.Parent.Remotes)
+local Signals = require(script.Parent.Signals)
 
 export type Placed = {
 	kind: "brainrot" | "egg",
@@ -336,6 +337,7 @@ local function hatch(placed: Placed)
 	Plots.place(plot, def, pad)
 
 	local owner = plot.owner
+	Signals.hatched:Fire(owner, def.id, egg.id)
 	if owner then
 		local big = def.rarity == "Epic" or Catalog.rarity(def.rarity).announce
 		Remotes.notify(
@@ -466,6 +468,7 @@ local function connectPads(plot: PlotState)
 		Data.addCash(player, amount)
 		Remotes.notify(player, "+" .. Format.cash(amount), "good")
 		updateLabels(plot)
+		Signals.collected:Fire(player, amount)
 	end)
 
 	geo.lockButton.Touched:Connect(function(hit)

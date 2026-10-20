@@ -9,6 +9,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Plots = require(script.Parent.Plots)
 local Remotes = require(script.Parent.Remotes)
+local Signals = require(script.Parent.Signals)
 
 type Carry = {
 	placed: Plots.Placed,
@@ -81,6 +82,7 @@ local function watchCarry(thief: Player, carry: Carry)
 			finish(thief, carry)
 			if Plots.transfer(placed, home) then
 				Remotes.notify(thief, `You stole {placed.name}!`, "good")
+				Signals.stole:Fire(thief, placed.name, if victim then victim.DisplayName else victimBot or "a bot")
 				if victim then
 					Remotes.notify(victim, `{thief.DisplayName} stole your {placed.name}!`, "bad")
 				end

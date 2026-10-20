@@ -8,16 +8,19 @@ local Bots = require(script.Bots)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Conveyor = require(script.Conveyor)
 local Data = require(script.Data)
+local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Map = require(script.Map)
 local Plots = require(script.Plots)
 local Remotes = require(script.Remotes)
 local Steal = require(script.Steal)
+local Tutorial = require(script.Tutorial)
 
 local world = Map.build()
 Plots.init(world.plots)
 Steal.init()
 Conveyor.start(world.beltStart, world.beltEnd)
 Bots.start()
+Tutorial.init()
 
 local function onCharacterAdded(player: Player, character: Model)
 	if character.Parent == nil then
@@ -38,6 +41,14 @@ local function onPlayerAdded(player: Player)
 	local plot = Plots.claim(player, saved)
 	if plot == nil then
 		Remotes.notify(player, "All bases are taken on this server, try another one!", "bad")
+	else
+		-- Earning within seconds: brand-new players get a free egg that hatches almost right away.
+		local starter = Eggs.get("starter")
+		if starter and Plots.freePad(plot) and Data.takeStarterEgg(player) then
+			Plots.placeEgg(plot, starter)
+			Remotes.notify(player, "🎁 Free Starter Egg! It hatches in 5 seconds...", "rare")
+		end
+		Tutorial.begin(player)
 	end
 
 	player.CharacterAdded:Connect(function(character)

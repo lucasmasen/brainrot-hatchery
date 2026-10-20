@@ -12,7 +12,7 @@ local Config = {
 
 	-- Conveyor
 	SPAWN_INTERVAL = 2.5, -- seconds between new brainrots on the belt
-	BELT_TRAVEL_TIME = 30, -- seconds a brainrot takes to ride the whole belt
+	BELT_TRAVEL_TIME = 22, -- seconds an egg takes to ride the whole belt
 
 	-- Stealing
 	STEAL_HOLD_SECONDS = 1.5,

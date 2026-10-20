@@ -12,6 +12,7 @@ local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Plots = require(script.Parent.Plots)
 local Remotes = require(script.Parent.Remotes)
+local Signals = require(script.Parent.Signals)
 
 local Conveyor = {}
 
@@ -66,6 +67,7 @@ local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 		tween:Cancel()
 		built.model:Destroy()
 		Plots.placeEgg(plot, def)
+		Signals.bought:Fire(player, def.id)
 		Remotes.notify(player, `You got a {def.name}! It hatches in {Format.duration(def.incubate)}`, "good")
 	end)
 

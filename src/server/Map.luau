@@ -26,13 +26,14 @@ export type World = {
 	beltEnd: CFrame,
 }
 
-local PLOT_SIZE = 60
+-- Compact arena: steals are a 5-8 second sprint (see DESIGN.md).
+local PLOT_SIZE = 50
 local HALF = PLOT_SIZE / 2
 local WALL_HEIGHT = 10
 local DOOR_WIDTH = 16
-local PLOT_COLUMNS = { -105, -35, 35, 105 }
-local PLOT_ROW_Z = 75
-local BELT_LENGTH = 270
+local PLOT_COLUMNS = { -84, -28, 28, 84 }
+local PLOT_ROW_Z = 50
+local BELT_LENGTH = 224
 local BELT_WIDTH = 14
 
 local PLOT_COLORS = {
@@ -154,8 +155,8 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	for i = 1, Config.PADS_PER_PLOT do
 		local col = (i - 1) % columns
 		local row = (i - 1) // columns
-		local x = (col - (columns - 1) / 2) * 10
-		local z = 6 + row * 12
+		local x = (col - (columns - 1) / 2) * 9
+		local z = 4 + row * 11
 		local pad = block(model, "Pad" .. i, Vector3.new(7, 0.4, 7), cf * CFrame.new(x, 0.2, z), white)
 		pad.CanTouch = false
 		table.insert(pads, pad)
@@ -165,7 +166,7 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		model,
 		"CollectPad",
 		Vector3.new(8, 0.6, 8),
-		cf * CFrame.new(-18, 0.3, -18),
+		cf * CFrame.new(-16, 0.3, -15),
 		Color3.fromRGB(60, 220, 90),
 		Enum.Material.Neon
 	)
@@ -175,7 +176,7 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		model,
 		"LockButton",
 		Vector3.new(6, 0.6, 6),
-		cf * CFrame.new(18, 0.3, -18),
+		cf * CFrame.new(16, 0.3, -15),
 		Color3.fromRGB(230, 50, 50),
 		Enum.Material.Neon
 	)
@@ -203,7 +204,7 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		lockLabel = lockLabel,
 		laser = laser,
 		signLabel = signLabel,
-		spawnCFrame = cf * CFrame.new(0, 4, -10),
+		spawnCFrame = cf * CFrame.new(0, 4, -8),
 	}
 end
 
@@ -217,7 +218,7 @@ function Map.build(): World
 	block(
 		mapFolder,
 		"Ground",
-		Vector3.new(360, 4, 280),
+		Vector3.new(300, 4, 200),
 		CFrame.new(0, -2, 0),
 		Color3.fromRGB(110, 200, 90),
 		Enum.Material.Grass
@@ -226,7 +227,7 @@ function Map.build(): World
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(10, 1, 10)
-	spawn.CFrame = CFrame.new(0, 0.5, 25)
+	spawn.CFrame = CFrame.new(0, 0.5, 15)
 	spawn.Duration = 0
 	spawn.Neutral = true
 	spawn.Parent = mapFolder
