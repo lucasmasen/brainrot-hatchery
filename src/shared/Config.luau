@@ -38,6 +38,11 @@ local Config = {
 	INDEX_SET_BONUS_SECONDS = 60,
 	INDEX_SET_MIN_BONUS = 500,
 
+	-- Offline progress: away earnings are a share of income, capped, and only after a real break
+	OFFLINE_RATE = 0.5,
+	OFFLINE_MAX_SECONDS = 8 * 3600,
+	OFFLINE_MIN_SECONDS = 60,
+
 	-- Gadgets (non-violent, DESIGN.md pillar 4)
 	BONK_RANGE = 9, -- studs
 	BONK_COOLDOWN = 1.2,

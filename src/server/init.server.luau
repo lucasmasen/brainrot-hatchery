@@ -15,6 +15,7 @@ local Gadgets = require(script.Gadgets)
 local Index = require(script.Index)
 local Leaderboard = require(script.Leaderboard)
 local Map = require(script.Map)
+local Offline = require(script.Offline)
 local Plots = require(script.Plots)
 local Quests = require(script.Quests)
 local Rebirth = require(script.Rebirth)
@@ -44,6 +45,7 @@ Quests.init()
 Rebirth.init()
 Index.init()
 Leaderboard.init(workspace:FindFirstChild("Map") or workspace)
+Offline.init()
 
 local function onCharacterAdded(player: Player, character: Model)
 	if character.Parent == nil then
@@ -66,6 +68,7 @@ local function onPlayerAdded(player: Player)
 	if plot == nil then
 		Remotes.notify(player, "All bases are taken on this server, try another one!", "bad")
 	else
+		Offline.onJoin(player, plot, saved) -- eggs kept incubating and brainrots kept (half) earning
 		-- Earning within seconds: brand-new players get a free egg that hatches almost right away.
 		local starter = Eggs.get("starter")
 		if starter and Plots.freePad(plot) and Data.takeStarterEgg(player) then

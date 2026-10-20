@@ -33,6 +33,7 @@ export type SaveData = {
 	rebirths: number, -- times rebirthed (each one multiplies income)
 	index: { string }, -- brainrot ids this player has ever owned (the Brainrot Index)
 	indexSets: { string }, -- rarities whose Index set bonus was already paid
+	lastSeen: number, -- unix time of the last save (for offline progress); 0 = never saved
 }
 
 type Profile = {
@@ -87,6 +88,7 @@ local function defaultData(): SaveData
 		rebirths = 0,
 		index = {},
 		indexSets = {},
+		lastSeen = 0,
 	}
 end
 
@@ -137,6 +139,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.luckyUntil) == "number" then
 		data.luckyUntil = raw.luckyUntil
+	end
+	if typeof(raw.lastSeen) == "number" and raw.lastSeen > 0 and raw.lastSeen <= os.time() then
+		data.lastSeen = math.floor(raw.lastSeen)
 	end
 	if typeof(raw.rebirths) == "number" then
 		data.rebirths = math.clamp(math.floor(raw.rebirths), 0, 1000)
@@ -322,6 +327,7 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 		rebirths = profile.rebirths.Value,
 		index = profile.index,
 		indexSets = profile.indexSets,
+		lastSeen = os.time(),
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
