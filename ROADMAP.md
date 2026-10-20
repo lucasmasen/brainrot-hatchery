@@ -48,7 +48,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Lighting: `ColorCorrection` (saturation about +0.25), `Bloom`, `Atmosphere` and a bright sky (set from code, not assets).
   - Candy-colored ground in a pattern, a neon belt with scrolling arrows (client-side texture offset), neon trims on bases, floating decorations (spinning stars, giant eggs) around the edges, and rarity-colored lights.
   - Take before/after screenshots and keep it smooth on phones.
-- [ ] **5. Juice pack (`Fx.luau` on the client, driven by a server→client `Fx` event).**
+- [x] **5. Juice pack** (686df2b) (`Fx.luau` on the client, driven by a server→client `Fx` event).**
   - Floating `+$` numbers over pads while earning.
   - A coin burst plus a pop of the HUD cash number when collecting.
   - A camera FOV punch on buy, hatch and steal.

@@ -32,3 +32,13 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - **Decorations:** 8 giant glowing spotted eggs (rarity-colored lights) and 10 neon diamonds float around the arena, spinning and bobbing on the client only.
 - **Tested in Studio:** before/after screenshots from the same angle (a huge difference), plus a player-height view. 639 parts in the workspace, fine for phones. Filtered error check: clean on server and client.
 - Screenshots: `screenshots/round4-before.jpg`, `round4-after.jpg`, `round4-player-view.jpg`
+
+## 00:29 — 5. Juice pack (686df2b)
+- New `Fx.luau` (client) driven by a server `Fx` event, plus local effects:
+  - **Floating "+$X" cash numbers** pop over every one of your earning brainrots each second.
+  - **Coin burst:** 6–18 gold neon coins and a big "+$960" when you collect.
+  - **Camera FOV punch:** +3 on buy and normal hatches, +6 on steals, +8 on Epic+ hatches; 0.22s and subtle.
+  - **Rarity-colored particle bursts** on buy and hatch.
+  - **Slide-in banners:** "EPIC HATCH!" and up, and "YOINK! 🏃" on a successful steal.
+- **Reduce Effects** (⚙ button on the left): turns off camera punches and cuts particles. Saved per player. It goes through `SetSetting`, the only client→server remote, which is validated (known key, boolean only) and rate-limited.
+- **Tested in Studio:** buy → FOV 70→73 plus a burst; hatch → punch plus burst; collect → 14 coins; 8 floating numbers in 8s; the setting toggled ON/OFF via the server, and a bogus value was ignored; steal → "YOINK! 🏃" banner. Filtered error check: clean on server and client. Screenshot: `screenshots/round5-collect.jpg`.
