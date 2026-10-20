@@ -4,6 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Arena = require(script.Parent.Arena)
 local Config = require(ReplicatedStorage.Shared.Config)
 
 export type PlotGeometry = {
@@ -137,6 +138,16 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	for _, wall in walls do
 		local part = block(model, "Wall", wall.size, cf * wall.offset, color, Enum.Material.Glass)
 		part.Transparency = 0.45
+		-- Neon trim along the top of every wall.
+		local trim = block(
+			model,
+			"Trim",
+			Vector3.new(wall.size.X + 0.3, 0.5, wall.size.Z + 0.3),
+			cf * wall.offset * CFrame.new(0, WALL_HEIGHT / 2 + 0.25, 0),
+			color,
+			Enum.Material.Neon
+		)
+		trim.CanCollide = false
 	end
 
 	local laser = block(
@@ -215,14 +226,9 @@ function Map.build(): World
 	mapFolder.Name = "Map"
 	mapFolder.Parent = workspace
 
-	block(
-		mapFolder,
-		"Ground",
-		Vector3.new(300, 4, 200),
-		CFrame.new(0, -2, 0),
-		Color3.fromRGB(110, 200, 90),
-		Enum.Material.Grass
-	)
+	Arena.styleLighting()
+	Arena.ground(mapFolder, 300, 200, 25)
+	Arena.decorate(mapFolder, 300, 200)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Anchored = true
@@ -239,8 +245,8 @@ function Map.build(): World
 		"Belt",
 		Vector3.new(BELT_LENGTH, 1, BELT_WIDTH),
 		CFrame.new(0, beltTop - 0.5, 0),
-		Color3.fromRGB(45, 45, 55),
-		Enum.Material.DiamondPlate
+		Color3.fromRGB(55, 25, 95),
+		Enum.Material.SmoothPlastic
 	)
 	for _, z in { -1, 1 } do
 		block(
