@@ -7,6 +7,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Analytics = require(script.Parent.Analytics)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Data = require(script.Parent.Data)
 local Format = require(ReplicatedStorage.Shared.Format)
@@ -98,6 +99,7 @@ local function advance(player: Player, id: string, amount: number?)
 					player,
 					{ kind = "banner", text = `QUEST DONE! +{Format.cash(quest.reward)}`, color = QUEST_GREEN }
 				)
+				Analytics.event(player, "QuestDone", nil, { quest = quest.template.id })
 				table.remove(list, i)
 				table.insert(list, i, newQuest(player, list))
 			end

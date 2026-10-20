@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Analytics = require(script.Parent.Analytics)
 local BrainrotModel = require(ReplicatedStorage.Shared.BrainrotModel)
 local Config = require(ReplicatedStorage.Shared.Config)
 local EventState = require(ReplicatedStorage.Shared.EventState)
@@ -78,6 +79,7 @@ local function spawnOne(folder: Folder, beltStart: CFrame, beltEnd: CFrame)
 		end
 
 		sold = true
+		Analytics.spent(player, def.price, Data.getCash(player), def.id)
 		tween:Cancel()
 		built.model:Destroy()
 		local placed = Plots.placeEgg(plot, def)

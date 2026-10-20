@@ -5,6 +5,7 @@
 
 local Players = game:GetService("Players")
 
+local Analytics = require(script.Parent.Analytics)
 local Data = require(script.Parent.Data)
 local Map = require(script.Parent.Map)
 local Plots = require(script.Parent.Plots)
@@ -73,6 +74,7 @@ local function onEvent(player: Player, eventName: string)
 	Data.setTutorialStep(player, step + 1)
 	if step + 1 >= DONE then
 		Remotes.notify(player, "🎉 You're a pro hatcher now!", "rare")
+		Analytics.onboarding(player, 6, "Tutorial done")
 	end
 	show(player)
 end

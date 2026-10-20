@@ -9,6 +9,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Analytics = require(script.Parent.Analytics)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
@@ -132,6 +133,7 @@ local function rebirth(player: Player, plot: Plots.PlotState)
 	Data.setSpeedLevel(player, 0)
 	Speed.apply(player)
 	Data.addRebirth(player)
+	Analytics.event(player, "Rebirth", count + 1)
 	local newCount = count + 1
 	local starter = Eggs.get("starter")
 	if starter and Plots.freePad(plot) then

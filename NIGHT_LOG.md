@@ -275,3 +275,11 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
 - **Built:** session locking in `server/Data.luau`. Loading now uses `UpdateAsync` to stamp the save with this server's JobId; every save (`UpdateAsync`) only writes while that stamp is still ours; leaving the game and server shutdown release it. If a player hops servers before the old one finishes saving, the new server waits (up to ~10s) and then takes over; a server that lost the lock stops saving that player, so an **old copy can never overwrite newer progress**. Locks older than 5 minutes (a crashed server) are taken right away. Old saves without a lock load normally.
 - **Tested** (DataStores don't run in unpublished Studio) with two copies of the save module acting as Server A and Server B over a fake in-memory DataStore: A loads + saves $1,000 → B waits 4s, then takes over → B saves $5,000 → A's later saves are refused (store still $5,000, B's lock) → B leaves and releases → the next server loads instantly. Stale-lock and fresh-lock rules checked. The only log line is the expected "stopped saving them" warning from Server A in the test.
 - This closes the "session locking before launch" item from the Good morning list.
+
+## Round 32: Analytics (14:15)
+- **Built:** `server/Analytics.luau` (Roblox AnalyticsService). Once published, the Creator Dashboard → Analytics will show:
+  - **Onboarding funnel** for brand-new players (each step once): 1 Joined → 2 First hatch → 3 First egg bought → 4 First collect → 5 First steal → 6 Tutorial done. This shows exactly where new kids quit.
+  - **Custom events:** Rebirth (level), BrawlFinished (won 1/0), Merge (from/to rarity), DailyClaim (day), QuestDone (which quest), MegaEggHelped (hatches).
+  - **Economy:** cash spent on each egg type (a "sink").
+- Every call is wrapped so analytics can never break gameplay. In Studio the last 12 events also go to the workspace attribute `AnalyticsLog`.
+- **Tested:** a fresh join logged "onboarding 1 Joined | onboarding 2 First hatch", claiming the daily logged "DailyClaim=1", and buying a Dirt Egg logged "spent 75 on dirt | onboarding 3 First egg bought". No AnalyticsService errors. Server clean.

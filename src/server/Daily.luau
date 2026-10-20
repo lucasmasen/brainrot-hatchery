@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Analytics = require(script.Parent.Analytics)
 local Data = require(script.Parent.Data)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)
@@ -98,6 +99,7 @@ local function claim(player: Player)
 	end
 	local reward = REWARDS[day]
 	Data.setDaily(player, day, today())
+	Analytics.event(player, "DailyClaim", day)
 
 	local text: string
 	local eggDef = if reward.egg then Eggs.get(reward.egg) else nil

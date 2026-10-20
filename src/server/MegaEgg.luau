@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Analytics = require(script.Parent.Analytics)
 local BrainrotModel = require(ReplicatedStorage.Shared.BrainrotModel)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
@@ -140,6 +141,7 @@ local function crack()
 				cash *= 3
 			end
 			Data.addCash(player, cash)
+			Analytics.event(player, "MegaEggHelped", count)
 			local prize = Eggs.get(rollPrize())
 			local plot = Plots.get(player)
 			local placed = prize and plot and Plots.freePad(plot) and Plots.placeEgg(plot, prize)

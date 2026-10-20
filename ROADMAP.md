@@ -119,7 +119,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **29. Merge Machine.** Put 3 of the same brainrot in, get 1 random brainrot of the next rarity up, with a big reveal. A cash sink for spare Commons. Protected items can't be merged.
 - [x] **30. Mega Egg.** A server-wide event: a giant egg in the middle fills up as everyone hatches eggs. When it cracks, everyone who helped gets a prize.
 - [x] **31. Save safety.** DataStore session locking + `UpdateAsync`, so a fast server hop can never load an old save or overwrite a newer one.
-- [ ] **32. Analytics.** AnalyticsService funnel events (first egg, first hatch, first steal, first rebirth, first brawl) so Lucas can see where new players quit.
+- [x] **32. Analytics.** AnalyticsService funnel events (first egg, first hatch, first steal, first rebirth, first brawl) so Lucas can see where new players quit.
 - [ ] **33. Badges.** Badge code for milestones (first Exotic, rebirth 5, Index set complete, first brawl win). Badge ids stay 0 until Lucas creates them after publishing.
 - [ ] **34. Music.** Upbeat background music and a hype track during events, using built-in sounds only, with a mute toggle in ⚙ settings (saved).
 - [ ] **35. Base expansion.** Buy a second floor with more pads as a long-term goal alongside rebirth.

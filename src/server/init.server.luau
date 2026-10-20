@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Analytics = require(script.Analytics)
 local Bots = require(script.Bots)
 local Brawl = require(script.Brawl)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -53,6 +54,7 @@ Index.init()
 Leaderboard.init(workspace:FindFirstChild("Map") or workspace)
 Brawl.init(workspace:FindFirstChild("Map") or workspace)
 Daily.init()
+Analytics.init()
 MegaEgg.init(workspace:FindFirstChild("Map") or workspace)
 Merge.init(workspace:FindFirstChild("Map") or workspace)
 Passes.init()
@@ -84,6 +86,7 @@ local function onPlayerAdded(player: Player)
 		-- Earning within seconds: brand-new players get a free egg that hatches almost right away.
 		local starter = Eggs.get("starter")
 		if starter and Plots.freePad(plot) and Data.takeStarterEgg(player) then
+			Analytics.newPlayer(player) -- first ever join: start the onboarding funnel
 			Plots.placeEgg(plot, starter)
 			Remotes.notify(player, "🎁 Free Starter Egg! It hatches in 5 seconds...", "rare")
 		end
