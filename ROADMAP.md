@@ -44,7 +44,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 
 ## Phase 2: stimulation and feel
 
-- [ ] **4. Vibrant arena makeover.**
+- [x] **4. Vibrant arena makeover.** (ef92c50)
   - Lighting: `ColorCorrection` (saturation about +0.25), `Bloom`, `Atmosphere` and a bright sky (set from code, not assets).
   - Candy-colored ground in a pattern, a neon belt with scrolling arrows (client-side texture offset), neon trims on bases, floating decorations (spinning stars, giant eggs) around the edges, and rarity-colored lights.
   - Take before/after screenshots and keep it smooth on phones.

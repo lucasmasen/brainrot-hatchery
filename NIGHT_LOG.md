@@ -25,3 +25,9 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - Carried eggs **pause their timer** and resume on the thief's pad. Verified: it stayed at 0:01 while carried, then hatched a Sockolino after I got home.
 - **Steal feed** (top right, Fortnite-style): "lucasmasen stole 🥚 Dirt Egg from Bot Gigi", with the item in its rarity or egg color. It also shows catches ("X caught Y!"). Entries slide in and fade after 5s, max 5 on screen. Egg colors are lifted toward white so dark eggs stay readable.
 - **Tested in Studio:** the bot bases had 1–2 eggs each; I stole a Dirt Egg from Bot Gigi, carried it home, the feed line appeared, and it hatched on my pad. Filtered error check: clean on server and client.
+
+## 00:23 — 4. Vibrant arena makeover (ef92c50)
+- **Lighting:** saturation +0.25, bloom, and a pastel pink/blue atmosphere, all set from code (`Arena.luau`); the template's effects are replaced.
+- **World:** a mint/lavender candy checkerboard instead of grass, a soft sky-blue horizon plane, neon trims on top of every base wall, and a deep-purple belt with hot-pink neon chevrons that scroll at belt speed.
+- **Decorations:** 8 giant glowing spotted eggs (rarity-colored lights) and 10 neon diamonds float around the arena, spinning and bobbing on the client only.
+- **Tested in Studio:** before/after screenshots from the same angle (a huge difference), plus a player-height view. 639 parts in the workspace, fine for phones. Filtered error check: clean on server and client.
