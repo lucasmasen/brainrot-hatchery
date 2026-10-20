@@ -14,6 +14,16 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
 - Never break old saves. New save fields need defaults in `Data.sanitize`.
 - Never use `git reset --hard` on commits; only `git restore` uncommitted work.
 
+## Budget (Lucas is on Claude Max; the 5-hour session limit is the thing to protect)
+- Keep rounds lean:
+  - Read files in slices.
+  - Use `grep` to find things instead of re-reading whole files.
+  - Take 1–2 screenshots per round, not more.
+  - Keep `execute_luau` results short and specific.
+  - Never dump the full Studio console (see step 6).
+- One roadmap item per round. If an item is huge, ship a solid slice and split off the rest.
+- If a request fails because of a usage limit, don't retry in a tight loop. Schedule the next wakeup for the maximum (3600s) and carry on when it fires; the hourly watchdog also restarts the loop.
+
 ## Each round
 1. **Get your bearings:** read `CLAUDE.md`, `DESIGN.md`, `ROADMAP.md`, the last ~30 lines of `NIGHT_LOG.md`, and `git log --oneline -5`.
 2. **Health check:**
@@ -33,7 +43,18 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
    ```
 6. **Playtest it in Studio over MCP:**
    - Confirm Rojo synced the new code (use `script_grep` for something you just wrote).
-   - Start play and read `get_console_output`. There must be no errors from `Server.*` or `Client.*` scripts. Roblox CorePackages warnings and the DataStore "must publish" warning are expected.
+   - Start play and check for errors with the **filtered** snippet below, run in both the `Server` and `Client` datamodels. Don't use `get_console_output`: it's mostly Roblox CorePackages spam and wastes budget. The result must be `clean`.
+     ```lua
+     local out = {}
+     for _, e in game:GetService("LogService"):GetLogHistory() do
+       local m = e.message
+       local bad = e.messageType == Enum.MessageType.MessageError or e.messageType == Enum.MessageType.MessageWarning
+       if bad and not m:find("CorePackages") and not m:find("rbxassetid") and not m:find("FoundationProvider") and not m:find("must publish") and not m:find("without saving") and not m:find("legacy networking") then
+         table.insert(out, m:sub(1, 300))
+       end
+     end
+     return if #out == 0 then "clean" else table.concat(out, "\n")
+     ```
    - Actually use the feature with `execute_luau`, `character_navigation` and `user_keyboard_input`.
    - Take a `screen_capture` of it, and judge it against `DESIGN.md`: is it vibrant, readable and juicy? If not, polish it before committing.
    - Stop play.
