@@ -25,7 +25,9 @@ local function refresh(prompt: ProximityPrompt)
 	else
 		prompt.ActionText = "Steal!"
 		prompt.HoldDuration = Config.STEAL_HOLD_SECONDS
-		prompt.Enabled = not carried and prompt:GetAttribute("Locked") ~= true
+		prompt.Enabled = not carried
+			and prompt:GetAttribute("Locked") ~= true
+			and prompt:GetAttribute("Protected") ~= true
 	end
 end
 

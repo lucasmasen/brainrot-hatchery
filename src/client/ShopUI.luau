@@ -1,0 +1,215 @@
+--!strict
+-- The 🛒 shop window. It only opens when the player taps the button: no popups, no "offer ends" timers,
+-- no pressure (DESIGN.md guardrails). It sells Special Edition Eggs (each guarantees one Exotic) and the
+-- Lucky Boost, for Robux. Products whose id in Config is still 0 show "Coming soon".
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Eggs = require(ReplicatedStorage.Shared.Eggs)
+local Format = require(ReplicatedStorage.Shared.Format)
+
+local localPlayer = Players.LocalPlayer
+
+local ShopUI = {}
+
+local function corner(parent: Instance, radius: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = parent
+end
+
+local function text(parent: Instance, props: { [string]: any }): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextWrapped = true
+	for key, value in props do
+		(label :: any)[key] = value
+	end
+	label.Parent = parent
+	return label
+end
+
+local function card(list: Instance, order: number, color: Color3, title: string, detail: string, key: string): TextLabel
+	local product = Config.PRODUCTS[key]
+	local frame = Instance.new("Frame")
+	frame.LayoutOrder = order
+	frame.Size = UDim2.new(1, -8, 0, 74)
+	frame.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+	corner(frame, 12)
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(0, 8, 1, 0)
+	stripe.BackgroundColor3 = color
+	stripe.BorderSizePixel = 0
+	corner(stripe, 12)
+	stripe.Parent = frame
+	text(frame, {
+		Position = UDim2.fromOffset(18, 6),
+		Size = UDim2.new(1, -150, 0, 28),
+		TextSize = 22,
+		Text = title,
+		TextColor3 = color,
+	})
+	local detailLabel = text(frame, {
+		Position = UDim2.fromOffset(18, 34),
+		Size = UDim2.new(1, -150, 0, 34),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		Text = detail,
+		TextColor3 = Color3.fromRGB(215, 210, 235),
+	})
+
+	local button = Instance.new("TextButton")
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, -10, 0.5, 0)
+	button.Size = UDim2.fromOffset(120, 44)
+	button.Font = Enum.Font.FredokaOne
+	button.TextSize = 22
+	button.TextColor3 = Color3.new(1, 1, 1)
+	corner(button, 10)
+	local ready = product ~= nil and product.productId ~= 0
+	if ready and product then
+		button.Text = `R$ {product.robux}`
+		button.BackgroundColor3 = Color3.fromRGB(75, 200, 90)
+		button.Activated:Connect(function()
+			MarketplaceService:PromptProductPurchase(localPlayer, product.productId)
+		end)
+	else
+		button.Text = "Coming soon"
+		button.TextSize = 16
+		button.BackgroundColor3 = Color3.fromRGB(90, 80, 120)
+		button.AutoButtonColor = false
+	end
+	button.Parent = frame
+	frame.Parent = list
+	return detailLabel
+end
+
+function ShopUI.start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Shop"
+	gui.ResetOnSpawn = false
+
+	local open = Instance.new("TextButton")
+	open.Name = "Open"
+	open.AnchorPoint = Vector2.new(0, 0.5)
+	open.Position = UDim2.new(0, 12, 0.42, 64)
+	open.Size = UDim2.fromOffset(52, 52)
+	open.BackgroundColor3 = Color3.fromRGB(255, 194, 51)
+	open.Font = Enum.Font.FredokaOne
+	open.TextScaled = true
+	open.Text = "🛒"
+	corner(open, 14)
+	open.Parent = gui
+
+	local window = Instance.new("Frame")
+	window.Name = "Window"
+	window.AnchorPoint = Vector2.new(0.5, 0.5)
+	window.Position = UDim2.fromScale(0.5, 0.5)
+	window.Size = UDim2.fromScale(0.9, 0.8)
+	window.BackgroundColor3 = Color3.fromRGB(24, 16, 44)
+	window.Visible = false
+	corner(window, 18)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(560, 640)
+	limit.Parent = window
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Color = Color3.fromRGB(255, 194, 51)
+	stroke.Parent = window
+	window.Parent = gui
+
+	text(window, {
+		Position = UDim2.fromOffset(18, 10),
+		Size = UDim2.new(1, -80, 0, 40),
+		TextSize = 32,
+		Text = "🛒 SHOP",
+		TextColor3 = Color3.fromRGB(255, 194, 51),
+	})
+	text(window, {
+		Position = UDim2.fromOffset(18, 50),
+		Size = UDim2.new(1, -36, 0, 36),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		Text = "Everything here is guaranteed: no random rolls. Items you buy are 🛡️ Protected and can never be stolen.",
+		TextColor3 = Color3.fromRGB(200, 195, 225),
+	})
+	local close = Instance.new("TextButton")
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -12, 0, 12)
+	close.Size = UDim2.fromOffset(40, 40)
+	close.BackgroundColor3 = Color3.fromRGB(255, 61, 139)
+	close.Font = Enum.Font.FredokaOne
+	close.TextScaled = true
+	close.Text = "X"
+	close.TextColor3 = Color3.new(1, 1, 1)
+	corner(close, 10)
+	close.Parent = window
+
+	local list = Instance.new("ScrollingFrame")
+	list.Position = UDim2.fromOffset(12, 92)
+	list.Size = UDim2.new(1, -24, 1, -104)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 6
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = list
+	list.Parent = window
+
+	local luckyDetail = card(
+		list,
+		0,
+		Color3.fromRGB(75, 227, 107),
+		"🍀 Lucky Boost",
+		`For {Config.LUCKY_BOOST_MINUTES} min, eggs hatching in your base roll twice and keep the rarer result.`,
+		"lucky_boost"
+	)
+	local order = 1
+	for _, egg in Eggs.ALL do
+		local def = if egg.guarantee then Catalog.get(egg.guarantee) else nil
+		if def and Config.PRODUCTS[egg.id] then
+			card(
+				list,
+				order,
+				egg.spotColor:Lerp(Color3.new(1, 1, 1), 0.25),
+				`✨ {egg.name}`,
+				`Guaranteed EXOTIC {def.name} · earns {Format.cash(def.income)}/s · 🛡️ Protected`,
+				egg.id
+			)
+			order += 1
+		end
+	end
+
+	open.Activated:Connect(function()
+		window.Visible = not window.Visible
+	end)
+	close.Activated:Connect(function()
+		window.Visible = false
+	end)
+
+	-- Show how much Lucky Boost is left once it's active (no countdowns before buying).
+	local baseDetail = luckyDetail.Text
+	RunService.Heartbeat:Connect(function()
+		if not window.Visible then
+			return
+		end
+		local untilTime = localPlayer:GetAttribute("LuckyUntil")
+		local left = if typeof(untilTime) == "number" then untilTime - os.time() else 0
+		luckyDetail.Text = if left > 0 then `{baseDetail}  ✅ Active: {Format.duration(left)} left` else baseDetail
+	end)
+
+	gui.Parent = localPlayer:WaitForChild("PlayerGui")
+end
+
+return ShopUI

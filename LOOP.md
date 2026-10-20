@@ -61,6 +61,7 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
      - Walk somewhere with `character_navigation` (it pathfinds around glass walls), not `Humanoid:MoveTo` straight lines.
      - `character_navigation` puts back the WalkSpeed it saw when it started, on the client only, so check WalkSpeed from the `Server` datamodel after using it.
      - Attributes you set from a `Client` test are local; read them back on the `Client`.
+     - With many prompts close together, Roblox shows only one per key, so `InputHoldBegin` on a hidden one does nothing. In tests, set that prompt's `Exclusivity` to `AlwaysShow` locally first.
    - Take a `screen_capture` of it, and judge it against `DESIGN.md`: is it vibrant, readable and juicy? If not, polish it before committing.
    - Stop play.
 7. **If it works:**

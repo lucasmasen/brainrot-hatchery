@@ -9,7 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 -- One thing on a pad. `kind` is "egg" or "brainrot" (old saves have no kind and mean brainrot);
 -- `remaining` is an egg's seconds left until it hatches.
-export type SavedItem = { id: string, pad: number, kind: string?, remaining: number? }
+export type SavedItem = { id: string, pad: number, kind: string?, remaining: number?, protected: boolean? }
 export type Snapshot = { vault: number, brainrots: { SavedItem } }
 export type SaveData = {
 	cash: number,
@@ -20,6 +20,9 @@ export type SaveData = {
 	reduceEffects: boolean, -- player setting: no screen shake or flashes, fewer particles
 	speedLevel: number, -- bought speed upgrades (0 to Config.SPEED_MAX_LEVEL)
 	gadgets: { string }, -- ids of bought gadgets (the Bonk Bat is free and not listed)
+	purchases: { string }, -- Robux receipt PurchaseIds already granted (newest last, capped)
+	deliveries: { string }, -- Robux-bought egg ids waiting for a free pad
+	luckyUntil: number, -- unix time the Lucky Boost runs out
 }
 
 type Profile = {
@@ -30,6 +33,9 @@ type Profile = {
 	reduceEffects: boolean,
 	speedLevel: number,
 	gadgets: { string },
+	purchases: { string },
+	deliveries: { string },
+	luckyUntil: number,
 }
 
 local Data = {}
@@ -62,6 +68,9 @@ local function defaultData(): SaveData
 		reduceEffects = false,
 		speedLevel = 0,
 		gadgets = {},
+		purchases = {},
+		deliveries = {},
+		luckyUntil = 0,
 	}
 end
 
@@ -89,6 +98,19 @@ local function sanitize(raw: any): SaveData
 			end
 		end
 	end
+	for _, field in { "purchases", "deliveries" } do
+		local list = raw[field]
+		if typeof(list) == "table" then
+			for _, value in list do
+				if typeof(value) == "string" and #value <= 64 then
+					table.insert((data :: any)[field], value)
+				end
+			end
+		end
+	end
+	if typeof(raw.luckyUntil) == "number" then
+		data.luckyUntil = raw.luckyUntil
+	end
 	if typeof(raw.speedLevel) == "number" then
 		data.speedLevel = math.clamp(math.floor(raw.speedLevel), 0, Config.SPEED_MAX_LEVEL)
 	end
@@ -103,6 +125,7 @@ local function sanitize(raw: any): SaveData
 					pad = entry.pad,
 					kind = if entry.kind == "egg" then "egg" else "brainrot",
 					remaining = if typeof(entry.remaining) == "number" then entry.remaining else nil,
+					protected = if entry.protected == true then true else nil,
 				})
 			end
 		end
@@ -154,7 +177,11 @@ function Data.load(player: Player): SaveData
 		reduceEffects = data.reduceEffects,
 		speedLevel = data.speedLevel,
 		gadgets = data.gadgets,
+		purchases = data.purchases,
+		deliveries = data.deliveries,
+		luckyUntil = data.luckyUntil,
 	}
+	player:SetAttribute("LuckyUntil", data.luckyUntil)
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
 	player:SetAttribute("SpeedLevel", data.speedLevel)
 	return data
@@ -181,12 +208,12 @@ function Data.trySpend(player: Player, amount: number): boolean
 	return true
 end
 
--- Yields.
-function Data.save(player: Player, snapshot: Snapshot)
+-- Yields. Returns true only if the save definitely went through.
+function Data.save(player: Player, snapshot: Snapshot): boolean
 	local profile = profiles[player]
 	local dataStore = store
 	if not profile or not profile.canSave or not dataStore then
-		return
+		return false
 	end
 
 	local payload: SaveData = {
@@ -198,6 +225,9 @@ function Data.save(player: Player, snapshot: Snapshot)
 		reduceEffects = profile.reduceEffects,
 		speedLevel = profile.speedLevel,
 		gadgets = profile.gadgets,
+		purchases = profile.purchases,
+		deliveries = profile.deliveries,
+		luckyUntil = profile.luckyUntil,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
@@ -205,11 +235,12 @@ function Data.save(player: Player, snapshot: Snapshot)
 			dataStore:SetAsync(key, payload, { player.UserId })
 		end)
 		if ok then
-			return
+			return true
 		end
 		warn(`[Data] Save failed for {player.Name} (attempt {attempt}):`, err)
 		task.wait(attempt)
 	end
+	return false
 end
 
 -- True exactly once per player, ever: whether to hand out the free Starter Egg.
@@ -264,6 +295,55 @@ function Data.addGadget(player: Player, id: string)
 	local profile = profiles[player]
 	if profile and not table.find(profile.gadgets, id) then
 		table.insert(profile.gadgets, id)
+	end
+end
+
+-- Robux receipts --------------------------------------------------------------------------------------
+
+function Data.isLoaded(player: Player): boolean
+	return profiles[player] ~= nil
+end
+
+function Data.hasPurchase(player: Player, purchaseId: string): boolean
+	local profile = profiles[player]
+	return profile ~= nil and table.find(profile.purchases, purchaseId) ~= nil
+end
+
+function Data.addPurchase(player: Player, purchaseId: string)
+	local profile = profiles[player]
+	if profile and not table.find(profile.purchases, purchaseId) then
+		table.insert(profile.purchases, purchaseId)
+		while #profile.purchases > 200 do
+			table.remove(profile.purchases, 1)
+		end
+	end
+end
+
+function Data.queueDelivery(player: Player, eggId: string)
+	local profile = profiles[player]
+	if profile then
+		table.insert(profile.deliveries, eggId)
+	end
+end
+
+function Data.takeDelivery(player: Player): string?
+	local profile = profiles[player]
+	if profile and #profile.deliveries > 0 then
+		return table.remove(profile.deliveries, 1)
+	end
+	return nil
+end
+
+function Data.luckyUntil(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.luckyUntil else 0
+end
+
+function Data.addLucky(player: Player, seconds: number)
+	local profile = profiles[player]
+	if profile then
+		profile.luckyUntil = math.max(profile.luckyUntil, os.time()) + seconds
+		player:SetAttribute("LuckyUntil", profile.luckyUntil)
 	end
 end
 

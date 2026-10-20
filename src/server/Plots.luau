@@ -30,6 +30,7 @@ export type Placed = {
 	egg: Eggs.EggDef?, -- set for eggs
 	remaining: number, -- seconds until an egg hatches (0 for brainrots)
 	hatching: boolean, -- true during the short reveal, when it can't be stolen or sold
+	protected: boolean, -- bought with Robux: can never be stolen
 	timerLabel: TextLabel?,
 	built: BrainrotModel.Built,
 	prompt: ProximityPrompt,
@@ -292,6 +293,19 @@ local function newPrompt(objectText: string, sellValue: number, parent: BasePart
 end
 
 local function register(placed: Placed)
+	if placed.protected then
+		-- 🛡️ on the name tag, and the client hides the steal prompt.
+		placed.prompt:SetAttribute("Protected", true)
+		local info = placed.built.root:FindFirstChild("Info")
+		local content = info and info:FindFirstChild("Content")
+		if content then
+			for _, child in content:GetChildren() do
+				if child:IsA("TextLabel") and child.LayoutOrder == 1 then
+					child.Text = "🛡️ " .. child.Text
+				end
+			end
+		end
+	end
 	placed.plot.slots[placed.pad] = placed
 	syncPrompt(placed)
 	placed.prompt.Triggered:Connect(function(player)
@@ -308,7 +322,7 @@ local function updateTimer(placed: Placed)
 end
 
 -- Puts a new brainrot on a pad (the first free one if no pad is given). Returns nil if it doesn't fit.
-function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number?): Placed?
+function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number?, protected: boolean?): Placed?
 	local pad = resolvePad(plot, padIndex)
 	if pad == nil then
 		return nil
@@ -332,13 +346,20 @@ function Plots.place(plot: PlotState, def: Catalog.BrainrotDef, padIndex: number
 		pad = pad,
 		carrier = nil,
 		hatching = false,
+		protected = protected == true,
 	}
 	register(placed)
 	return placed
 end
 
 -- Puts an egg on a pad to incubate. `remaining` restores a saved or stolen egg's timer.
-function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, remaining: number?): Placed?
+function Plots.placeEgg(
+	plot: PlotState,
+	egg: Eggs.EggDef,
+	padIndex: number?,
+	remaining: number?,
+	protected: boolean?
+): Placed?
 	local pad = resolvePad(plot, padIndex)
 	if pad == nil then
 		return nil
@@ -367,6 +388,7 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 		pad = pad,
 		carrier = nil,
 		hatching = false,
+		protected = protected == true,
 	}
 	updateTimer(placed)
 	register(placed)
@@ -374,6 +396,15 @@ function Plots.placeEgg(plot: PlotState, egg: Eggs.EggDef, padIndex: number?, re
 end
 
 -- Replaces an egg with the brainrot it hatches into, on the same pad.
+local function rarityRank(name: string): number
+	for i, info in Catalog.RARITIES do
+		if info.name == name then
+			return i
+		end
+	end
+	return 0
+end
+
 -- "a RARE" but "an EPIC" / "an EXOTIC".
 local function article(word: string): string
 	return if string.find(word, "^[AEIOUaeiou]") then "an" else "a"
@@ -401,8 +432,16 @@ function hatch(placed: Placed)
 	end
 	local plot, pad = placed.plot, placed.pad
 	local def = Eggs.rollHatch(egg, rng)
+	-- Lucky Boost (Robux, guaranteed boost): the owner's eggs roll twice and keep the rarer result.
+	local luckyOwner = plot.owner
+	if luckyOwner and Data.luckyUntil(luckyOwner) > os.time() and not egg.guarantee then
+		local second = Eggs.rollHatch(egg, rng)
+		if rarityRank(second.rarity) > rarityRank(def.rarity) then
+			def = second
+		end
+	end
 	Plots.remove(placed)
-	local hatched = Plots.place(plot, def, pad)
+	local hatched = Plots.place(plot, def, pad, placed.protected)
 
 	local owner = plot.owner
 	local rarity = Catalog.rarity(def.rarity)
@@ -463,9 +502,9 @@ function Plots.transfer(placed: Placed, target: PlotState): Placed?
 	end
 	Plots.remove(placed)
 	if placed.egg then
-		return Plots.placeEgg(target, placed.egg, nil, placed.remaining)
+		return Plots.placeEgg(target, placed.egg, nil, placed.remaining, placed.protected)
 	elseif placed.def then
-		return Plots.place(target, placed.def)
+		return Plots.place(target, placed.def, nil, placed.protected)
 	end
 	return nil
 end
@@ -503,12 +542,12 @@ function Plots.claim(player: Player, saved: Data.SaveData): PlotState?
 				if entry.kind == "egg" then
 					local egg = Eggs.get(entry.id)
 					if egg then
-						Plots.placeEgg(plot, egg, entry.pad, entry.remaining)
+						Plots.placeEgg(plot, egg, entry.pad, entry.remaining, entry.protected)
 					end
 				else
 					local def = Catalog.get(entry.id)
 					if def then
-						Plots.place(plot, def, entry.pad)
+						Plots.place(plot, def, entry.pad, entry.protected)
 					end
 				end
 			end
@@ -527,12 +566,21 @@ function Plots.snapshot(player: Player): Data.Snapshot
 	if plot then
 		for pad, placed in plot.slots do
 			if placed.egg then
-				table.insert(
-					brainrots,
-					{ id = placed.egg.id, pad = pad, kind = "egg", remaining = math.ceil(placed.remaining) }
-				)
+				table.insert(brainrots, {
+					id = placed.egg.id,
+					pad = pad,
+					kind = "egg",
+					remaining = math.ceil(placed.remaining),
+					protected = if placed.protected then true else nil,
+				})
 			elseif placed.def then
-				table.insert(brainrots, { id = placed.def.id, pad = pad, kind = "brainrot", remaining = nil })
+				table.insert(brainrots, {
+					id = placed.def.id,
+					pad = pad,
+					kind = "brainrot",
+					remaining = nil,
+					protected = if placed.protected then true else nil,
+				})
 			end
 		end
 	end

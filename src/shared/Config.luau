@@ -72,6 +72,20 @@ local Config = {
 	DROP_EGGS = 3, -- eggs in an Egg Drop crate
 	DROP_TIMEOUT = 30, -- the crate vanishes if nobody grabs it -- the egg wobbles and cracks this long before the brainrot pops out
 
+	-- Robux shop (see MONETIZATION.md). Robux only ever buys GUARANTEED things. productId 0 means "not
+	-- set up yet": the shop shows "Coming soon". Lucas creates the products on the Creator Dashboard after
+	-- publishing and pastes the ids here. robux is the price to set there (shown in the shop).
+	PRODUCTS = {
+		special_prismatico = { productId = 0, robux = 99 },
+		special_nebulino = { productId = 0, robux = 149 },
+		special_cristallo = { productId = 0, robux = 199 },
+		special_fenice = { productId = 0, robux = 249 },
+		special_polpetto = { productId = 0, robux = 349 },
+		special_arcobaleno = { productId = 0, robux = 499 },
+		lucky_boost = { productId = 0, robux = 49 },
+	} :: { [string]: { productId: number, robux: number } },
+	LUCKY_BOOST_MINUTES = 15, -- eggs hatching in your base roll twice and keep the better result
+
 	SELL_REFUND = 0.5, -- selling gives back half the price
 	MAX_PROMPT_DISTANCE = 14, -- server-side reach check for every prompt
 	AUTOSAVE_INTERVAL = 90,

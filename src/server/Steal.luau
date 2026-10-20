@@ -116,6 +116,10 @@ local function onStealRequested(thief: Player, placed: Plots.Placed)
 	if (victim == nil and placed.plot.bot == nil) or placed.carrier ~= nil then
 		return
 	end
+	if placed.protected then
+		Remotes.notify(thief, "🛡️ That one's protected. It can't be stolen!", "bad")
+		return
+	end
 	if carrying[thief] then
 		Remotes.notify(thief, "You can only carry one at a time!", "bad")
 		return

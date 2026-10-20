@@ -37,6 +37,7 @@ Set these workspace attributes from a Studio `Server` test:
 - `ForceSpecialEgg` = true: the next belt egg is a Special Edition Egg.
 - `DebugHatchSeconds` = n: new eggs hatch in n seconds.
 - Tag any rig `Bonkable` to test gadgets on it.
+- Player attribute `TestGrant` = a `Config.PRODUCTS` key: grants that Robux product without Robux.
 
 ## Commands (tools from rokit.toml; `~/.rokit/bin` is on PATH via ~/.zshenv)
 ```bash

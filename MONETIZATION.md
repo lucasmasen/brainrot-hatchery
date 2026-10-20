@@ -1,0 +1,47 @@
+# Monetization: turning on the Robux shop
+
+The shop is fully built, but every product is set to `productId = 0`, so it shows **"Coming soon"** and nobody can buy anything yet. Roblox only lets you create products for a **published** game, so this part is yours to do.
+
+## What's for sale (and why it's set up this way)
+
+| Product key (in `Config.PRODUCTS`) | What you get | Suggested price |
+|---|---|---|
+| `special_prismatico` | Prismatico Special Egg → **guaranteed** Prismatico Dragonello (Exotic, $40K/s) | R$ 99 |
+| `special_nebulino` | Nebulino Special Egg → **guaranteed** Nebulino Stellare ($55K/s) | R$ 149 |
+| `special_cristallo` | Cristallo Special Egg → **guaranteed** Cristallo Unicornio ($70K/s) | R$ 199 |
+| `special_fenice` | Fenice Special Egg → **guaranteed** Fenice Fiammante ($90K/s) | R$ 249 |
+| `special_polpetto` | Polpetto Special Egg → **guaranteed** Polpetto Galattico ($110K/s) | R$ 349 |
+| `special_arcobaleno` | Arcobaleno Special Egg → **guaranteed** Arcobaleno Draghetto ($150K/s) | R$ 499 |
+| `lucky_boost` | 15 minutes where eggs hatching in your base roll twice and keep the rarer result | R$ 49 |
+
+**Rules this follows (on purpose):**
+- **Robux only buys guaranteed things.** Random eggs are cash-only. This keeps the game clear of "paid random items" (loot boxes), which Roblox regulates closely and which are especially sensitive in kids' games.
+- **🛡️ Protected:** anything bought with Robux can never be stolen. Kids should never lose what they paid for.
+- **No pressure:** the shop only opens when a player taps 🛒. There are no popups, no "limited time" timers and no fake discounts.
+- Free players can still get every exotic: Special Edition Eggs show up rarely on the conveyor for in-game cash, and Galaxy Eggs have a 0.5% Exotic chance.
+
+## Setting up the products (about 10 minutes)
+
+1. **Publish the game:** in Studio, **File → Publish to Roblox**.
+2. Go to the **Creator Dashboard** (create.roblox.com) → your experience → **Monetization → Developer Products**.
+3. For each row in the table above, click **Create a Developer Product**:
+   - **Name:** for example "Prismatico Special Egg"
+   - **Description:** for example "Guaranteed Exotic Prismatico Dragonello. Protected: can't be stolen."
+   - **Price:** the suggested price (or your own)
+   - An image is optional (a screenshot of the egg works).
+4. Copy each product's **ID**.
+5. Paste each ID into `src/shared/Config.luau` → `PRODUCTS` (replace the `0`), and update `robux` if you changed the price so the shop shows it correctly.
+6. Save. Rojo syncs it. **Publish again.**
+7. **Test it in Studio:** Roblox shows a test purchase prompt that doesn't charge real Robux. Buy one and check that the egg lands in your base with a 🛡️ and that the shop button works.
+
+## How purchases are handled (for whoever maintains this)
+- `src/server/Shop.luau` → `ProcessReceipt`.
+- Every `PurchaseId` is saved with the player, so a repeat receipt never grants twice.
+- It only tells Roblox "granted" after the player's save succeeds. If saving fails, Roblox retries later.
+- If the base is full, the egg waits in a delivery queue (saved) and arrives as soon as a pad frees up, including next time they join.
+- Studio-only test hook: set the player attribute `TestGrant` to a product key (e.g. `special_prismatico`) from a server test to grant it without Robux.
+
+## Ideas for later (not built)
+- A "Starter Pack" (cash plus a speed level) for new players, as a one-time guaranteed bundle.
+- Game passes, for example a permanent ×2 cash or an extra base row.
+- Private servers.
