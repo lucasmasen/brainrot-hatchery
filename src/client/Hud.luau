@@ -77,7 +77,7 @@ function Hud.start()
 	local incomeLabel =
 		label(gui, "Income", UDim2.fromOffset(220, 26), UDim2.new(0.5, 0, 0, 62), Color3.fromRGB(90, 255, 120))
 	local carryLabel =
-		label(gui, "Carrying", UDim2.fromOffset(520, 40), UDim2.new(0.5, 0, 0, 96), Color3.fromRGB(255, 120, 220))
+		label(gui, "Carrying", UDim2.fromOffset(520, 40), UDim2.new(0.5, 0, 0, 116), Color3.fromRGB(255, 120, 220))
 	carryLabel.Visible = false
 
 	local notices = Instance.new("Frame")
@@ -105,6 +105,15 @@ function Hud.start()
 	end
 	cashValue.Changed:Connect(updateCash)
 	updateCash()
+
+	local speedLabel =
+		label(gui, "SpeedLevel", UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 0, 88), Color3.fromRGB(255, 194, 51))
+	local function updateSpeed()
+		local level = localPlayer:GetAttribute("SpeedLevel")
+		speedLabel.Text = "⚡ Speed " .. tostring(if typeof(level) == "number" then level else 0)
+	end
+	localPlayer:GetAttributeChangedSignal("SpeedLevel"):Connect(updateSpeed)
+	updateSpeed()
 
 	local function updateIncome()
 		local income = localPlayer:GetAttribute("Income")

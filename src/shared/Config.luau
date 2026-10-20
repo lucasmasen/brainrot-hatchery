@@ -24,6 +24,9 @@ local Config = {
 	DASH_DURATION = 0.18,
 	DASH_COOLDOWN = 3,
 	DOUBLE_JUMP_POWER = 52,
+	SPEED_MAX_LEVEL = 12, -- each speed upgrade adds +1 walk speed
+	SPEED_BASE_PRICE = 150,
+	SPEED_PRICE_GROWTH = 2.2, -- level N costs BASE * GROWTH^(N-1)
 	CARRY_TIMEOUT = 60, -- a steal fails if you don't get home in time
 	CATCH_DISTANCE = 6, -- the owner gets it back by touching the thief
 

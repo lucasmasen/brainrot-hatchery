@@ -2,6 +2,7 @@
 -- Builds the whole world from code when the server starts: ground, spawn, the conveyor belt and 8 bases.
 -- Nothing needs to be placed by hand in Studio. Each base's local -Z axis faces the conveyor.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Arena = require(script.Parent.Arena)
@@ -16,6 +17,8 @@ export type PlotGeometry = {
 	collectLabel: TextLabel,
 	lockButton: BasePart,
 	lockLabel: TextLabel,
+	speedStation: BasePart, -- the owner holds E here to buy speed upgrades
+	speedLabel: TextLabel,
 	laser: BasePart,
 	signLabel: TextLabel,
 	spawnCFrame: CFrame,
@@ -193,6 +196,30 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	)
 	local lockLabel = billboard(lockButton, 4, "🔒 Lock base")
 
+	-- Speed upgrade station: a neon pedestal with a spinning lightning gem.
+	local station = block(
+		model,
+		"SpeedStation",
+		Vector3.new(1.2, 4, 4),
+		cf * CFrame.new(-20, 0.6, -5) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(255, 194, 51),
+		Enum.Material.Neon
+	)
+	station.Shape = Enum.PartType.Cylinder
+	local gem = block(
+		model,
+		"SpeedGem",
+		Vector3.new(1.8, 1.8, 1.8),
+		cf * CFrame.new(-20, 3.4, -5) * CFrame.Angles(math.rad(45), 0, math.rad(45)),
+		Color3.fromRGB(255, 230, 60),
+		Enum.Material.Neon
+	)
+	gem.CanCollide = false
+	gem:SetAttribute("Speed", 2)
+	gem:SetAttribute("Bob", 0.5)
+	CollectionService:AddTag(gem, Arena.SPINNER_TAG)
+	local speedLabel = billboard(station, 5.5, "⚡ Speed")
+
 	local sign = block(model, "Sign", Vector3.new(24, 5, 1), cf * CFrame.new(0, WALL_HEIGHT + 3, HALF - 0.5), color)
 	local surface = Instance.new("SurfaceGui")
 	surface.Face = Enum.NormalId.Front -- local -Z, toward the conveyor
@@ -213,6 +240,8 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		collectLabel = collectLabel,
 		lockButton = lockButton,
 		lockLabel = lockLabel,
+		speedStation = station,
+		speedLabel = speedLabel,
 		laser = laser,
 		signLabel = signLabel,
 		spawnCFrame = cf * CFrame.new(0, 4, -8),

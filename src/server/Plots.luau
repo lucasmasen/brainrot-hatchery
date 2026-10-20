@@ -200,6 +200,10 @@ function Plots.freePlots(): { PlotState }
 	return result
 end
 
+function Plots.all(): { PlotState }
+	return plots
+end
+
 function Plots.botPlots(): { PlotState }
 	local result = {}
 	for _, plot in plots do

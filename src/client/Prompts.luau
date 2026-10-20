@@ -39,7 +39,25 @@ local function watch(instance: Instance)
 	end)
 end
 
+local OWNER_PROMPT_TAG = "OwnerOnlyPrompt" -- must match Speed.OWNER_PROMPT_TAG
+
+local function watchOwnerOnly(instance: Instance)
+	if not instance:IsA("ProximityPrompt") then
+		return
+	end
+	local function refreshOwner()
+		instance.Enabled = instance:GetAttribute("OwnerUserId") == localPlayer.UserId
+	end
+	refreshOwner()
+	instance:GetAttributeChangedSignal("OwnerUserId"):Connect(refreshOwner)
+end
+
 function Prompts.start()
+	CollectionService:GetInstanceAddedSignal(OWNER_PROMPT_TAG):Connect(watchOwnerOnly)
+	for _, instance in CollectionService:GetTagged(OWNER_PROMPT_TAG) do
+		watchOwnerOnly(instance)
+	end
+
 	CollectionService:GetInstanceAddedSignal(PROMPT_TAG):Connect(watch)
 	for _, instance in CollectionService:GetTagged(PROMPT_TAG) do
 		watch(instance)

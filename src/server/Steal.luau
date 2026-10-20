@@ -4,11 +4,11 @@
 -- you leave, or you run out of time.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local StarterPlayer = game:GetService("StarterPlayer")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Plots = require(script.Parent.Plots)
 local Remotes = require(script.Parent.Remotes)
+local Speed = require(script.Parent.Speed)
 local Signals = require(script.Parent.Signals)
 
 type Carry = {
@@ -26,7 +26,7 @@ local function finish(thief: Player, carry: Carry)
 	carrying[thief] = nil
 	carry.weld:Destroy()
 	if carry.humanoid.Parent then
-		carry.humanoid.WalkSpeed = StarterPlayer.CharacterWalkSpeed
+		carry.humanoid.WalkSpeed = Speed.walkSpeed(thief)
 	end
 	thief:SetAttribute("Carrying", nil)
 end
@@ -145,7 +145,7 @@ local function onStealRequested(thief: Player, placed: Plots.Placed)
 	weld.Parent = root
 	root.Anchored = false
 
-	humanoid.WalkSpeed = Config.CARRY_WALKSPEED
+	humanoid.WalkSpeed = Speed.carrySpeed(thief)
 	thief:SetAttribute("Carrying", placed.name)
 
 	local carry: Carry = { placed = placed, weld = weld, humanoid = humanoid, startedAt = os.clock() }

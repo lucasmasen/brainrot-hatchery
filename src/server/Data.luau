@@ -18,6 +18,7 @@ export type SaveData = {
 	starterGiven: boolean,
 	tutorialStep: number, -- 1-3 = current tip, 4 = finished
 	reduceEffects: boolean, -- player setting: no screen shake or flashes, fewer particles
+	speedLevel: number, -- bought speed upgrades (0 to Config.SPEED_MAX_LEVEL)
 }
 
 type Profile = {
@@ -26,6 +27,7 @@ type Profile = {
 	starterGiven: boolean,
 	tutorialStep: number,
 	reduceEffects: boolean,
+	speedLevel: number,
 }
 
 local Data = {}
@@ -56,6 +58,7 @@ local function defaultData(): SaveData
 		starterGiven = false,
 		tutorialStep = 1,
 		reduceEffects = false,
+		speedLevel = 0,
 	}
 end
 
@@ -75,6 +78,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if raw.reduceEffects == true then
 		data.reduceEffects = true
+	end
+	if typeof(raw.speedLevel) == "number" then
+		data.speedLevel = math.clamp(math.floor(raw.speedLevel), 0, Config.SPEED_MAX_LEVEL)
 	end
 	if typeof(raw.tutorialStep) == "number" then
 		data.tutorialStep = math.clamp(math.floor(raw.tutorialStep), 1, 4)
@@ -136,8 +142,10 @@ function Data.load(player: Player): SaveData
 		starterGiven = data.starterGiven,
 		tutorialStep = data.tutorialStep,
 		reduceEffects = data.reduceEffects,
+		speedLevel = data.speedLevel,
 	}
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
+	player:SetAttribute("SpeedLevel", data.speedLevel)
 	return data
 end
 
@@ -177,6 +185,7 @@ function Data.save(player: Player, snapshot: Snapshot)
 		starterGiven = profile.starterGiven,
 		tutorialStep = profile.tutorialStep,
 		reduceEffects = profile.reduceEffects,
+		speedLevel = profile.speedLevel,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
@@ -218,6 +227,19 @@ function Data.setReduceEffects(player: Player, on: boolean)
 	if profile then
 		profile.reduceEffects = on
 		player:SetAttribute("ReduceEffects", on)
+	end
+end
+
+function Data.speedLevel(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.speedLevel else 0
+end
+
+function Data.setSpeedLevel(player: Player, level: number)
+	local profile = profiles[player]
+	if profile then
+		profile.speedLevel = level
+		player:SetAttribute("SpeedLevel", level)
 	end
 end
 

@@ -59,6 +59,8 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
    - **Testing tips (save time and budget):**
      - Trigger prompts from the `Client` datamodel in one call, e.g. `char:PivotTo(...)`, then `prompt:InputHoldBegin()`, wait `HoldDuration + 0.15`, then `prompt:InputHoldEnd()`. Keyboard input arrives too late for moving belt eggs.
      - Walk somewhere with `character_navigation` (it pathfinds around glass walls), not `Humanoid:MoveTo` straight lines.
+     - `character_navigation` puts back the WalkSpeed it saw when it started, on the client only, so check WalkSpeed from the `Server` datamodel after using it.
+     - Attributes you set from a `Client` test are local; read them back on the `Client`.
    - Take a `screen_capture` of it, and judge it against `DESIGN.md`: is it vibrant, readable and juicy? If not, polish it before committing.
    - Stop play.
 7. **If it works:**
