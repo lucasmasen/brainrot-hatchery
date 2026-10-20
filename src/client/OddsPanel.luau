@@ -155,6 +155,8 @@ function OddsPanel.start()
 	local footer = Instance.new("TextLabel")
 	footer.LayoutOrder = 2
 	footer.Size = UDim2.new(1, 0, 0, 18)
+	footer.AutomaticSize = Enum.AutomaticSize.Y
+	footer.TextWrapped = true
 	footer.BackgroundTransparency = 1
 	footer.Font = Enum.Font.GothamMedium
 	footer.TextSize = 13
@@ -197,6 +199,9 @@ function OddsPanel.start()
 		footer.Text = `Hatches in {Format.duration(egg.incubate)} · nothing is guaranteed except ✨`
 		if guaranteed then
 			footer.Text = `Hatches in {Format.duration(egg.incubate)}`
+		end
+		if egg.blurb then
+			footer.Text = egg.blurb .. "\n" .. footer.Text
 		end
 	end
 

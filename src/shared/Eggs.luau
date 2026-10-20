@@ -21,7 +21,12 @@ export type EggDef = {
 	odds: { Odds },
 	guarantee: string?, -- Special Edition Eggs always hatch this brainrot id
 	special: boolean?,
+	favorites: { string }?, -- themed eggs: once the rarity is rolled, these brainrots are picked more often
+	blurb: string?, -- a short line for the odds panel
 }
+
+-- How often a themed egg picks one of its favorites (when one exists in the rolled rarity).
+local FAVORITE_CHANCE = 0.6
 
 local EGGS: { EggDef } = {
 	{
@@ -91,6 +96,26 @@ local EGGS: { EggDef } = {
 		},
 	},
 	{
+		id = "candy",
+		name = "Candy Egg",
+		price = 8000,
+		incubate = 25,
+		weight = 7,
+		scale = 1.2,
+		shellColor = Color3.fromRGB(255, 190, 225),
+		spotColor = Color3.fromRGB(120, 230, 255),
+		glow = false,
+		announce = false,
+		-- All or nothing: mostly Commons, but a big Epic chance and nothing in between.
+		odds = {
+			{ rarity = "Common", chance = 75 },
+			{ rarity = "Epic", chance = 22 },
+			{ rarity = "Legendary", chance = 3 },
+		},
+		favorites = { "leccalino", "caramellone", "ciambellone" },
+		blurb = "🍬 All or nothing! Candy brainrots more likely",
+	},
+	{
 		id = "crystal",
 		name = "Crystal Egg",
 		price = 25000,
@@ -107,6 +132,26 @@ local EGGS: { EggDef } = {
 			{ rarity = "Legendary", chance = 6.5 },
 			{ rarity = "Mythic", chance = 0.5 },
 		},
+	},
+	{
+		id = "storm",
+		name = "Storm Egg",
+		price = 60000,
+		incubate = 45, -- hatches fast for its tier
+		weight = 4,
+		scale = 1.35,
+		shellColor = Color3.fromRGB(55, 65, 110),
+		spotColor = Color3.fromRGB(255, 235, 60),
+		glow = true,
+		announce = false,
+		odds = {
+			{ rarity = "Rare", chance = 40 },
+			{ rarity = "Epic", chance = 40 },
+			{ rarity = "Legendary", chance = 18 },
+			{ rarity = "Mythic", chance = 2 },
+		},
+		favorites = { "nuvoletta", "fulminello", "tempestone" },
+		blurb = "⚡ Hatches fast! Storm brainrots more likely",
 	},
 	{
 		id = "lava",
@@ -228,6 +273,20 @@ function Eggs.rollHatch(egg: EggDef, rng: Random): Catalog.BrainrotDef
 		if pick <= 0 then
 			rarity = entry.rarity
 			break
+		end
+	end
+
+	-- Themed eggs lean toward their own brainrots (the rarity odds shown to players don't change).
+	if egg.favorites and rng:NextNumber() < FAVORITE_CHANCE then
+		local themed = {}
+		for _, id in egg.favorites do
+			local def = Catalog.get(id)
+			if def and def.rarity == rarity then
+				table.insert(themed, def)
+			end
+		end
+		if #themed > 0 then
+			return themed[rng:NextInteger(1, #themed)]
 		end
 	end
 

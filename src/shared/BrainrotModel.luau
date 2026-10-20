@@ -46,6 +46,24 @@ local SHAPES: { [Catalog.BodyShape]: ShapeInfo } = {
 		eyeZ = -1.27,
 		mouthZ = -1.33,
 	},
+	Tall = {
+		partType = Enum.PartType.Block,
+		size = Vector3.new(2.1, 3.8, 2),
+		rotation = CFrame.identity,
+		width = 2.1,
+		height = 3.8,
+		eyeZ = -1,
+		mouthZ = -1.05,
+	},
+	Wide = {
+		partType = Enum.PartType.Block,
+		size = Vector3.new(3.8, 2, 2.2),
+		rotation = CFrame.identity,
+		width = 3.8,
+		height = 2,
+		eyeZ = -1.1,
+		mouthZ = -1.15,
+	},
 	Cylinder = {
 		partType = Enum.PartType.Cylinder,
 		size = Vector3.new(3, 2.4, 2.4), -- cylinders run along X, so it's rotated upright below
@@ -245,6 +263,44 @@ function BrainrotModel.build(def: Catalog.BrainrotDef, mutation: string?): Built
 			table.insert(accentParts, crystal)
 		end
 		topY = bodyTop + 1.6 * s
+	elseif def.top == "Lollipop" then
+		-- A candy stick with a big round swirl facing forward.
+		local stick = newPart(
+			model,
+			"LollipopStick",
+			Vector3.new(1.4, 0.18, 0.18) * s,
+			CFrame.new(0, bodyTop + 0.7 * s, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			WHITE
+		)
+		stick.Shape = Enum.PartType.Cylinder
+		local candy = newPart(
+			model,
+			"Lollipop",
+			Vector3.new(0.3, 1.6, 1.6) * s,
+			CFrame.new(0, bodyTop + 1.6 * s, 0) * CFrame.Angles(0, math.rad(90), 0),
+			def.accentColor
+		)
+		candy.Shape = Enum.PartType.Cylinder
+		table.insert(accentParts, candy)
+		table.insert(
+			accentParts,
+			ball(model, "LollipopSwirl", 0.7 * s, Vector3.new(0, bodyTop + 1.6 * s, -0.12 * s), WHITE)
+		)
+		topY = bodyTop + 2.4 * s
+	elseif def.top == "Bolt" then
+		-- A zig-zag lightning bolt.
+		local segments = { { 0, 0.45, 25 }, { 0.3, 1.1, -35 }, { 0, 1.75, 25 } }
+		for _, segment in segments do
+			local bolt = newPart(
+				model,
+				"Bolt",
+				Vector3.new(0.35, 0.85, 0.35) * s,
+				CFrame.new(segment[1] * s, bodyTop + segment[2] * s, 0) * CFrame.Angles(0, 0, math.rad(segment[3])),
+				def.accentColor
+			)
+			table.insert(accentParts, bolt)
+		end
+		topY = bodyTop + 2.2 * s
 	elseif def.top == "Orbit" then
 		-- Little moons circling the body.
 		for i = 0, 5 do

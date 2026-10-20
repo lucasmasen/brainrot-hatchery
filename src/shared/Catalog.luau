@@ -3,8 +3,18 @@
 -- Models are built from parts in code (see shared/BrainrotModel), so no meshes or assets are needed.
 
 export type RarityName = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic" | "Exotic"
-export type BodyShape = "Block" | "Ball" | "Cylinder"
-export type TopShape = "Ball" | "Hat" | "Antenna" | "None" | "Halo" | "Wings" | "Crystals" | "Orbit"
+export type BodyShape = "Block" | "Ball" | "Cylinder" | "Tall" | "Wide"
+export type TopShape =
+	"Ball"
+	| "Hat"
+	| "Antenna"
+	| "None"
+	| "Halo"
+	| "Wings"
+	| "Crystals"
+	| "Orbit"
+	| "Lollipop"
+	| "Bolt"
 
 export type BrainrotDef = {
 	id: string,
@@ -96,6 +106,28 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(255, 225, 60),
 		accentColor = Color3.fromRGB(110, 75, 30),
 	},
+	{
+		id = "matitino",
+		name = "Matitino Scribacchino",
+		rarity = "Common",
+		price = 50,
+		income = 2,
+		body = "Tall",
+		top = "Antenna",
+		bodyColor = Color3.fromRGB(255, 205, 60),
+		accentColor = Color3.fromRGB(255, 120, 170),
+	},
+	{
+		id = "leccalino",
+		name = "Lecca Leccalino",
+		rarity = "Common",
+		price = 100,
+		income = 5,
+		body = "Ball",
+		top = "Lollipop",
+		bodyColor = Color3.fromRGB(255, 150, 210),
+		accentColor = Color3.fromRGB(120, 230, 255),
+	},
 	-- Uncommon
 	{
 		id = "frigolino",
@@ -130,6 +162,28 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(190, 120, 60),
 		accentColor = Color3.fromRGB(220, 40, 40),
 	},
+	{
+		id = "cuscinone",
+		name = "Cuscinone Dormiglione",
+		rarity = "Uncommon",
+		price = 350,
+		income = 11,
+		body = "Wide",
+		top = "None",
+		bodyColor = Color3.fromRGB(235, 240, 255),
+		accentColor = Color3.fromRGB(120, 160, 255),
+	},
+	{
+		id = "divanetto",
+		name = "Divanetto Pigrone",
+		rarity = "Uncommon",
+		price = 500,
+		income = 15,
+		body = "Wide",
+		top = "Hat",
+		bodyColor = Color3.fromRGB(220, 60, 70),
+		accentColor = Color3.fromRGB(255, 220, 120),
+	},
 	-- Rare
 	{
 		id = "dinosauro",
@@ -152,6 +206,28 @@ local BRAINROTS: { BrainrotDef } = {
 		top = "Ball",
 		bodyColor = Color3.fromRGB(255, 170, 200),
 		accentColor = Color3.fromRGB(230, 50, 30),
+	},
+	{
+		id = "frullatore",
+		name = "Frullatore Frullante",
+		rarity = "Rare",
+		price = 3000,
+		income = 75,
+		body = "Tall",
+		top = "Ball",
+		bodyColor = Color3.fromRGB(180, 230, 255),
+		accentColor = Color3.fromRGB(255, 90, 60),
+	},
+	{
+		id = "nuvoletta",
+		name = "Nuvoletta Tuonante",
+		rarity = "Rare",
+		price = 5000,
+		income = 110,
+		body = "Wide",
+		top = "Bolt",
+		bodyColor = Color3.fromRGB(150, 160, 185),
+		accentColor = Color3.fromRGB(255, 230, 40),
 	},
 	-- Epic
 	{
@@ -176,6 +252,28 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(110, 70, 40),
 		accentColor = Color3.fromRGB(20, 20, 20),
 	},
+	{
+		id = "caramellone",
+		name = "Caramellone Twistone",
+		rarity = "Epic",
+		price = 20000,
+		income = 380,
+		body = "Ball",
+		top = "Lollipop",
+		bodyColor = Color3.fromRGB(255, 80, 120),
+		accentColor = Color3.fromRGB(255, 255, 255),
+	},
+	{
+		id = "fulminello",
+		name = "Fulminello Saettino",
+		rarity = "Epic",
+		price = 30000,
+		income = 520,
+		body = "Tall",
+		top = "Bolt",
+		bodyColor = Color3.fromRGB(40, 50, 110),
+		accentColor = Color3.fromRGB(255, 235, 60),
+	},
 	-- Legendary
 	{
 		id = "piccionzilla",
@@ -199,6 +297,28 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(255, 160, 40),
 		accentColor = Color3.fromRGB(80, 200, 80),
 	},
+	{
+		id = "ciambellone",
+		name = "Ciambellone Volante",
+		rarity = "Legendary",
+		price = 130000,
+		income = 1900,
+		body = "Wide",
+		top = "Halo",
+		bodyColor = Color3.fromRGB(240, 160, 90),
+		accentColor = Color3.fromRGB(255, 110, 200),
+	},
+	{
+		id = "grattacielo",
+		name = "Grattacielo Ballerino",
+		rarity = "Legendary",
+		price = 200000,
+		income = 3000,
+		body = "Tall",
+		top = "Antenna",
+		bodyColor = Color3.fromRGB(120, 200, 255),
+		accentColor = Color3.fromRGB(255, 200, 40),
+	},
 	-- Mythic
 	{
 		id = "imperatore",
@@ -221,6 +341,28 @@ local BRAINROTS: { BrainrotDef } = {
 		top = "Antenna",
 		bodyColor = Color3.fromRGB(250, 220, 120),
 		accentColor = Color3.fromRGB(255, 40, 220),
+	},
+	{
+		id = "tempestone",
+		name = "Tempestone Supremo",
+		rarity = "Mythic",
+		price = 1600000,
+		income = 16000,
+		body = "Wide",
+		top = "Bolt",
+		bodyColor = Color3.fromRGB(70, 60, 120),
+		accentColor = Color3.fromRGB(120, 240, 255),
+	},
+	{
+		id = "zuccherino",
+		name = "Zuccherino Galattico",
+		rarity = "Mythic",
+		price = 3500000,
+		income = 30000,
+		body = "Tall",
+		top = "Lollipop",
+		bodyColor = Color3.fromRGB(250, 245, 255),
+		accentColor = Color3.fromRGB(255, 70, 230),
 	},
 	-- Exotic (only from Special Edition Eggs, or a 0.5% Galaxy Egg jackpot)
 	{
