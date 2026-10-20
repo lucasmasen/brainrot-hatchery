@@ -49,3 +49,11 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - An item mid-reveal can't be stolen or sold (checked on the server, and the prompt is hidden). If the owner leaves mid-reveal, the hatch is skipped safely. Reduce Effects removes the puff and trims shards and confetti.
 - **Tested in Studio:** bought a Dirt Egg; the reveal started, the brainrot popped **1.02s** later (Sockolino), with a 17° max wobble, 7 shards, 1 puff and 1 beam; every model ended back at exactly scale 1. Fired a test "big" pop and banner from the server: confetti spawned and the "lucasmasen hatched a MYTHIC!" banner showed. Filtered error check: clean on server and client.
 - Not tested with a real Legendary hatch (they're rare); it uses the same feed and banner code that's verified elsewhere.
+
+## 00:40 — 7. Movement kit (06fd5f2)
+- **Faster everyone:** walk speed 22 (Roblox default is 16); carrying is 12.
+- **Dash:** Q, or an on-screen DASH button on phones. A ~20-stud burst with a pink and gold trail and a puff, on a 3s cooldown, and disabled while carrying (chases stay fair).
+- **Double jump** with a white puff. It peaks at 10.4 studs vs 7.3 for a single jump, deliberately still below the 10-stud base walls so locked laser doors still mean something.
+- **Ability bar** (right edge, above the phone jump button): 💨 Q and ⬆ x2 slots with ring colors and a live cooldown countdown, dimmed when unavailable.
+- **Polish:** cut the atmosphere haze (it washed out colors at player height) and made the spawn pad neon pink.
+- **Tested in Studio:** walk speed 22; a dash moved 20.4 studs; Q → Q (0.3s later) → Q (3.2s later) gave exactly 2 dashes, so the cooldown blocks; single jump 7.3 vs double 10.4; the ability bar doesn't overlap the notices. Filtered error check: clean on server and client. Screenshot: `screenshots/round7-less-haze.jpg`.

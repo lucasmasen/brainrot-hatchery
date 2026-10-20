@@ -59,7 +59,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Under 1.5s total: the egg shakes harder and harder, cracks, gives a soft flash, then the brainrot pops out with a rarity beam shooting up and a banner.
   - Confetti for Epic and up.
   - Legendary and up get a server-wide feed entry plus a banner ("lucasmasen hatched a MYTHIC …!").
-- [ ] **7. Movement kit.**
+- [x] **7. Movement kit.** (06fd5f2)
   - Default WalkSpeed about 22.
   - **Dash** (Q / phone button): a short burst with a trail and a 3s cooldown ring.
   - **Double jump** with a little puff.
