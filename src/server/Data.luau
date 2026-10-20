@@ -31,6 +31,8 @@ export type SaveData = {
 	deliveries: { string }, -- Robux-bought egg ids waiting for a free pad
 	luckyUntil: number, -- unix time the Lucky Boost runs out
 	rebirths: number, -- times rebirthed (each one multiplies income)
+	index: { string }, -- brainrot ids this player has ever owned (the Brainrot Index)
+	indexSets: { string }, -- rarities whose Index set bonus was already paid
 }
 
 type Profile = {
@@ -45,6 +47,8 @@ type Profile = {
 	deliveries: { string },
 	luckyUntil: number,
 	rebirths: IntValue,
+	index: { string },
+	indexSets: { string },
 }
 
 local Data = {}
@@ -81,6 +85,8 @@ local function defaultData(): SaveData
 		deliveries = {},
 		luckyUntil = 0,
 		rebirths = 0,
+		index = {},
+		indexSets = {},
 	}
 end
 
@@ -105,6 +111,17 @@ local function sanitize(raw: any): SaveData
 		for _, id in raw.gadgets do
 			if typeof(id) == "string" and #id <= 32 and not table.find(data.gadgets, id) then
 				table.insert(data.gadgets, id)
+			end
+		end
+	end
+	for _, field in { "index", "indexSets" } do
+		local list = raw[field]
+		if typeof(list) == "table" then
+			for _, value in list do
+				local target: { string } = (data :: any)[field]
+				if typeof(value) == "string" and #value <= 32 and #target < 500 and not table.find(target, value) then
+					table.insert(target, value)
+				end
 			end
 		end
 	end
@@ -202,6 +219,8 @@ function Data.load(player: Player): SaveData
 		deliveries = data.deliveries,
 		luckyUntil = data.luckyUntil,
 		rebirths = rebirths,
+		index = data.index,
+		indexSets = data.indexSets,
 	}
 	player:SetAttribute("Rebirths", data.rebirths)
 	player:SetAttribute("LuckyUntil", data.luckyUntil)
@@ -251,6 +270,35 @@ function Data.addRebirth(player: Player)
 	end
 end
 
+-- Brainrot Index --------------------------------------------------------------------------------------
+
+function Data.index(player: Player): { string }
+	local profile = profiles[player]
+	return if profile then profile.index else {}
+end
+
+-- Adds a brainrot to the player's Index. True only the first time.
+function Data.discover(player: Player, brainrotId: string): boolean
+	local profile = profiles[player]
+	if not profile or table.find(profile.index, brainrotId) then
+		return false
+	end
+	table.insert(profile.index, brainrotId)
+	return true
+end
+
+function Data.indexSets(player: Player): { string }
+	local profile = profiles[player]
+	return if profile then profile.indexSets else {}
+end
+
+function Data.addIndexSet(player: Player, rarity: string)
+	local profile = profiles[player]
+	if profile and not table.find(profile.indexSets, rarity) then
+		table.insert(profile.indexSets, rarity)
+	end
+end
+
 -- Yields. Returns true only if the save definitely went through.
 function Data.save(player: Player, snapshot: Snapshot): boolean
 	local profile = profiles[player]
@@ -272,6 +320,8 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 		deliveries = profile.deliveries,
 		luckyUntil = profile.luckyUntil,
 		rebirths = profile.rebirths.Value,
+		index = profile.index,
+		indexSets = profile.indexSets,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do

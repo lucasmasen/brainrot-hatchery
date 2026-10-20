@@ -96,6 +96,7 @@ function ShopUI.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Shop"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 10 -- above the odds panel and quest list
 
 	local open = Instance.new("TextButton")
 	open.Name = "Open"

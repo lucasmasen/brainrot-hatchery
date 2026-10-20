@@ -5,7 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local BrainrotModel = require(script.Parent.BrainrotModel)
+local BrainrotModel = require(ReplicatedStorage.Shared.BrainrotModel)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Eggs = require(ReplicatedStorage.Shared.Eggs)
 local Format = require(ReplicatedStorage.Shared.Format)

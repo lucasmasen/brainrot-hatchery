@@ -18,7 +18,7 @@ Forked from `../brainrot-heist` (tag `v1-bot-bases`). Leave that folder alone; i
 - Special Edition Eggs also appear on the conveyor very rarely for a huge cash price, so free players can get exotics too.
 
 ## Layout
-- `src/shared` → `ReplicatedStorage.Shared` (Config, Catalog, Format)
+- `src/shared` → `ReplicatedStorage.Shared` (Config, Catalog, Eggs, Format, IndexInfo, and BrainrotModel, which is shared so the client can draw brainrots in the 📖 Index book)
 - `src/server` → `ServerScriptService.Server` (`init.server.luau` wires the modules: Map → Plots → Steal → Conveyor → Bots)
 - `src/client` → `StarterPlayer.StarterPlayerScripts.Client` (Hud, Prompts)
 

@@ -34,6 +34,10 @@ local Config = {
 	REBIRTH_INCOME_MULTIPLIER = 1.5, -- income is multiplied by this once per rebirth
 	REBIRTH_CONFIRM_SECONDS = 6, -- use the station twice within this time to rebirth (no accidents)
 
+	-- Brainrot Index: finding every brainrot of a rarity pays this many seconds of that whole set's income
+	INDEX_SET_BONUS_SECONDS = 60,
+	INDEX_SET_MIN_BONUS = 500,
+
 	-- Gadgets (non-violent, DESIGN.md pillar 4)
 	BONK_RANGE = 9, -- studs
 	BONK_COOLDOWN = 1.2,

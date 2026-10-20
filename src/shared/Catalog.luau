@@ -1,6 +1,6 @@
 --!strict
 -- Every brainrot in the game. To add a new one, copy an entry, give it a unique id, and pick a rarity.
--- Models are built from parts in code (see server/BrainrotModel), so no meshes or assets are needed.
+-- Models are built from parts in code (see shared/BrainrotModel), so no meshes or assets are needed.
 
 export type RarityName = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic" | "Exotic"
 export type BodyShape = "Block" | "Ball" | "Cylinder"

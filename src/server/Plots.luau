@@ -9,7 +9,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local BrainrotModel = require(script.Parent.BrainrotModel)
+local BrainrotModel = require(ReplicatedStorage.Shared.BrainrotModel)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
