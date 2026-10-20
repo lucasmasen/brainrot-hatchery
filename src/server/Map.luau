@@ -21,6 +21,8 @@ export type PlotGeometry = {
 	speedLabel: TextLabel,
 	gadgetStation: BasePart, -- the owner buys Bubble Blaster / Banana Peel here
 	gadgetLabel: TextLabel,
+	rebirthStation: BasePart, -- the owner rebirths here (back of the base)
+	rebirthLabel: TextLabel,
 	laser: BasePart,
 	signLabel: TextLabel,
 	spawnCFrame: CFrame,
@@ -246,6 +248,34 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 	CollectionService:AddTag(gadgetGem, Arena.SPINNER_TAG)
 	local gadgetLabel = billboard(gadgetStation, 5.5, "🫧 Gadgets")
 
+	-- Rebirth station: a purple pedestal at the back of the base with a big rainbow star gem.
+	local rebirthStation = block(
+		model,
+		"RebirthStation",
+		Vector3.new(1.2, 4.5, 4.5),
+		cf * CFrame.new(0, 0.6, 21.5) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(180, 92, 255),
+		Enum.Material.Neon
+	)
+	rebirthStation.Shape = Enum.PartType.Cylinder
+	local rebirthGem = block(
+		model,
+		"RebirthGem",
+		Vector3.new(2.4, 2.4, 2.4),
+		cf * CFrame.new(0, 4, 21.5) * CFrame.Angles(math.rad(45), 0, math.rad(45)),
+		Color3.fromRGB(255, 120, 230),
+		Enum.Material.Neon
+	)
+	rebirthGem.CanCollide = false
+	rebirthGem:SetAttribute("Speed", 1.5)
+	rebirthGem:SetAttribute("Bob", 0.6)
+	CollectionService:AddTag(rebirthGem, Arena.SPINNER_TAG)
+	CollectionService:AddTag(rebirthGem, "RainbowPart")
+	local rebirthLabel = billboard(rebirthStation, 6, "⭐ Rebirth")
+	local rebirthGui = rebirthLabel.Parent :: BillboardGui
+	rebirthGui.Size = UDim2.fromScale(16, 2.5) -- one long line: price and multiplier
+	rebirthGui.StudsOffsetWorldSpace = Vector3.new(0, 7.5, 0)
+
 	local sign = block(model, "Sign", Vector3.new(24, 5, 1), cf * CFrame.new(0, WALL_HEIGHT + 3, HALF - 0.5), color)
 	local surface = Instance.new("SurfaceGui")
 	surface.Face = Enum.NormalId.Front -- local -Z, toward the conveyor
@@ -270,6 +300,8 @@ local function buildPlot(parent: Instance, index: number): PlotGeometry
 		speedLabel = speedLabel,
 		gadgetStation = gadgetStation,
 		gadgetLabel = gadgetLabel,
+		rebirthStation = rebirthStation,
+		rebirthLabel = rebirthLabel,
 		laser = laser,
 		signLabel = signLabel,
 		spawnCFrame = cf * CFrame.new(0, 4, -8),

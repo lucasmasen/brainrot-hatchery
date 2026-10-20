@@ -28,6 +28,12 @@ local Config = {
 	SPEED_BASE_PRICE = 150,
 	SPEED_PRICE_GROWTH = 2.2, -- level N costs BASE * GROWTH^(N-1)
 
+	-- Rebirth: reset your base for a permanent income boost (long-term progression)
+	REBIRTH_BASE_PRICE = 250_000, -- cash needed for the first rebirth
+	REBIRTH_PRICE_GROWTH = 4, -- each later rebirth needs this many times more
+	REBIRTH_INCOME_MULTIPLIER = 1.5, -- income is multiplied by this once per rebirth
+	REBIRTH_CONFIRM_SECONDS = 6, -- use the station twice within this time to rebirth (no accidents)
+
 	-- Gadgets (non-violent, DESIGN.md pillar 4)
 	BONK_RANGE = 9, -- studs
 	BONK_COOLDOWN = 1.2,

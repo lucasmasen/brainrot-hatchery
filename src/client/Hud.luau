@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
 
 local localPlayer = Players.LocalPlayer
@@ -107,12 +108,18 @@ function Hud.start()
 	updateCash()
 
 	local speedLabel =
-		label(gui, "SpeedLevel", UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 0, 88), Color3.fromRGB(255, 194, 51))
+		label(gui, "SpeedLevel", UDim2.fromOffset(320, 22), UDim2.new(0.5, 0, 0, 88), Color3.fromRGB(255, 194, 51))
 	local function updateSpeed()
 		local level = localPlayer:GetAttribute("SpeedLevel")
-		speedLabel.Text = "⚡ Speed " .. tostring(if typeof(level) == "number" then level else 0)
+		local rebirths = localPlayer:GetAttribute("Rebirths")
+		local text = "⚡ Speed " .. tostring(if typeof(level) == "number" then level else 0)
+		if typeof(rebirths) == "number" and rebirths > 0 then
+			text ..= `   ⭐ {rebirths} ({Format.multiplier(Config.REBIRTH_INCOME_MULTIPLIER ^ rebirths)})`
+		end
+		speedLabel.Text = text
 	end
 	localPlayer:GetAttributeChangedSignal("SpeedLevel"):Connect(updateSpeed)
+	localPlayer:GetAttributeChangedSignal("Rebirths"):Connect(updateSpeed)
 	updateSpeed()
 
 	local function updateIncome()

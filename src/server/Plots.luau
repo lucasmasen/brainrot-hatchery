@@ -108,6 +108,11 @@ function Plots.incomeOf(plot: PlotState): number
 	return total
 end
 
+-- Rebirths multiply everything a player's base earns.
+function Plots.incomeMultiplier(player: Player): number
+	return Config.REBIRTH_INCOME_MULTIPLIER ^ Data.rebirths(player)
+end
+
 -- The color that represents an item in the feed: its rarity color, or the egg's tier color.
 function Plots.colorOf(placed: Placed): Color3
 	local egg = placed.egg
@@ -206,6 +211,17 @@ local function reset(plot: PlotState)
 	plot.geo.signLabel.Text = "Empty Base"
 	plot.geo.laser.Transparency = 1
 	plot.lockShown = false
+	updateLabels(plot)
+end
+
+-- Rebirth: removes everything on the base except 🛡️ Protected (Robux-bought) items, and empties the vault.
+function Plots.clearForRebirth(plot: PlotState)
+	for _, placed in plot.slots do
+		if not placed.protected then
+			Plots.remove(placed)
+		end
+	end
+	plot.vault = 0
 	updateLabels(plot)
 end
 
@@ -702,7 +718,7 @@ function Plots.init(geometry: { Map.PlotGeometry })
 			for _, plot in plots do
 				local owner = plot.owner
 				if owner then
-					local income = Plots.incomeOf(plot)
+					local income = math.floor(Plots.incomeOf(plot) * Plots.incomeMultiplier(owner))
 					plot.vault += if EventState.is("double") then income * 2 else income
 					owner:SetAttribute("Income", income)
 				end

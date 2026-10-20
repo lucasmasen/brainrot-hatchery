@@ -30,6 +30,7 @@ export type SaveData = {
 	purchases: { string }, -- Robux receipt PurchaseIds already granted (newest last, capped)
 	deliveries: { string }, -- Robux-bought egg ids waiting for a free pad
 	luckyUntil: number, -- unix time the Lucky Boost runs out
+	rebirths: number, -- times rebirthed (each one multiplies income)
 }
 
 type Profile = {
@@ -43,6 +44,7 @@ type Profile = {
 	purchases: { string },
 	deliveries: { string },
 	luckyUntil: number,
+	rebirths: IntValue,
 }
 
 local Data = {}
@@ -78,6 +80,7 @@ local function defaultData(): SaveData
 		purchases = {},
 		deliveries = {},
 		luckyUntil = 0,
+		rebirths = 0,
 	}
 end
 
@@ -117,6 +120,9 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.luckyUntil) == "number" then
 		data.luckyUntil = raw.luckyUntil
+	end
+	if typeof(raw.rebirths) == "number" then
+		data.rebirths = math.clamp(math.floor(raw.rebirths), 0, 1000)
 	end
 	if typeof(raw.speedLevel) == "number" then
 		data.speedLevel = math.clamp(math.floor(raw.speedLevel), 0, Config.SPEED_MAX_LEVEL)
@@ -178,6 +184,10 @@ function Data.load(player: Player): SaveData
 	cash.Name = "Cash"
 	cash.Value = data.cash
 	cash.Parent = leaderstats
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+	rebirths.Value = data.rebirths
+	rebirths.Parent = leaderstats
 	leaderstats.Parent = player
 
 	profiles[player] = {
@@ -191,7 +201,9 @@ function Data.load(player: Player): SaveData
 		purchases = data.purchases,
 		deliveries = data.deliveries,
 		luckyUntil = data.luckyUntil,
+		rebirths = rebirths,
 	}
+	player:SetAttribute("Rebirths", data.rebirths)
 	player:SetAttribute("LuckyUntil", data.luckyUntil)
 	player:SetAttribute("ReduceEffects", data.reduceEffects)
 	player:SetAttribute("SpeedLevel", data.speedLevel)
@@ -219,6 +231,26 @@ function Data.trySpend(player: Player, amount: number): boolean
 	return true
 end
 
+function Data.setCash(player: Player, amount: number)
+	local profile = profiles[player]
+	if profile then
+		profile.cash.Value = math.floor(amount)
+	end
+end
+
+function Data.rebirths(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.rebirths.Value else 0
+end
+
+function Data.addRebirth(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile.rebirths.Value += 1
+		player:SetAttribute("Rebirths", profile.rebirths.Value)
+	end
+end
+
 -- Yields. Returns true only if the save definitely went through.
 function Data.save(player: Player, snapshot: Snapshot): boolean
 	local profile = profiles[player]
@@ -239,6 +271,7 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 		purchases = profile.purchases,
 		deliveries = profile.deliveries,
 		luckyUntil = profile.luckyUntil,
+		rebirths = profile.rebirths.Value,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do

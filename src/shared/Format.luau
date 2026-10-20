@@ -22,6 +22,11 @@ function Format.cash(amount: number): string
 	return "$" .. text .. SUFFIXES[index]
 end
 
+-- An income multiplier: 1.5 -> "×1.5", 2.25 -> "×2.3", 3 -> "×3".
+function Format.multiplier(value: number): string
+	return "×" .. (string.gsub(string.format("%.1f", value), "%.0$", ""))
+end
+
 -- Seconds as a clock: 5 -> "0:05", 150 -> "2:30".
 function Format.duration(seconds: number): string
 	local total = math.max(0, math.ceil(seconds))
