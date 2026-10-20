@@ -1,6 +1,41 @@
 # Night log: Brainrot Hatchery
 
-Newest entries at the bottom. The loop adds a "Good morning" summary at the top when it finishes.
+Newest entries at the bottom. The "Good morning" summary below was written when the loop finished.
+
+# ☀️ Good morning, Lucas!
+
+**The whole roadmap is done: all 27 items, finished at 2:40 AM.** Every round was built, checked (format, lint, type-check, build), playtested in Studio and committed. Nothing is published or pushed anywhere; it's all local in `brainrot-hatchery/` (git log has one commit per round).
+
+## What Brainrot Hatchery has now
+- **The core (your idea):** eggs ride the conveyor instead of brainrots, in 8 tiers from Dirt ($75) to Galaxy ($600K), plus 6 Special Edition Eggs. Eggs incubate on your pads, then hatch into a random brainrot from odds you can always see. Steal eggs *and* brainrots from other bases and from bot bases.
+- **32 original brainrots** across 7 rarities, including 6 flashy **Exotics**. Shiny **Golden (×2)** and **Rainbow (×5)** mutations.
+- **Fast and loud:** a free starter egg that hatches in 5 seconds, a short tutorial, a Fortnite-style steal feed, hatch reveals, coin bursts, banners, camera punches and 14 sounds.
+- **Movement and silly gadgets:** dash, double jump, speed upgrades, Bonk Bat, Bubble Blaster and Banana Peel.
+- **Something always happening:** mini-events every 2–3 min (Lucky Belt, Egg Drop, Double Cash, Speed Frenzy), steal streaks, revenge bonus, auto-lock after you get robbed, and 3 rotating quests.
+- **Long-term goals:** Rebirth (×1.5 income each), the 📖 Brainrot Index with set bonuses, a leaderboard with a live 👑 crown for the top earner, and offline earnings with a welcome-back popup.
+- **Robux shop (built, switched off):** sells only *guaranteed* items (Special Edition Eggs and a Lucky Boost). Anything bought is 🛡️ Protected and can never be stolen. Random eggs are cash-only.
+- **Phones:** the UI scales down, with big DASH / x2 / USE buttons.
+- **Speed:** with all 8 bases full, the server holds a steady 60 fps.
+
+## Tonight's rounds (17–25)
+Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm Eggs + 12 new brainrots · Phone polish · Offline progress · Performance pass · Bug hunt. Bugs found and fixed along the way:
+- Index sets didn't show as won right away.
+- The phone USE button never reached the server.
+- Station labels slid sideways into the glass walls.
+- Events could stop forever after an error.
+- A placeholder "Label" text could flash.
+
+## What needs you (I can't do these)
+1. **Publish the game** (File → Publish to Roblox) and turn on **Studio API access** (Game Settings → Security), so saving works. Until then nothing saves, which is expected in Studio.
+2. **Turn on the shop:** follow `MONETIZATION.md` to create the 7 Developer Products and paste their IDs into `Config.luau`. Until then the shop says "Coming soon".
+3. **Test with a friend:** real 2-player stealing, catching, revenge, bonking a real thief, and the crown changing hands. Everything I could test solo works, but these need two people.
+4. **Try it on your phone** after publishing (screen size, thumb reach, speed). I tested a simulated phone layout only.
+5. **Before a real launch:** add save "session locking" (see the Edge cases section in `CLAUDE.md`) so a very fast server hop can't load an old save.
+
+## Testing switches (Studio only; they do nothing in live games)
+`ForceEvent`, `ForceSpecialEgg`, `DebugHatchSeconds`, `ForceMutation`, `StressFill` (workspace attributes) and `TestGrant`, `TestAway`, `ForcePhone` (player attributes). The full list is in `CLAUDE.md`.
+
+---
 
 ## 2026-10-19: setup
 - Copied from Brainrot Heist (tag `v1-bot-bases`): conveyor, bases, income, locking, selling, stealing and bot bases already work and are playtested.
