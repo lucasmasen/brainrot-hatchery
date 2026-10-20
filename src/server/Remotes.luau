@@ -1,5 +1,5 @@
 --!strict
--- Server -> client messages, plus the two client -> server inputs (settings and the phone gadget button).
+-- Server -> client messages, plus the client -> server inputs (settings, the phone gadget button, daily claim).
 -- Everything else goes through ProximityPrompts or touch pads, which the server validates itself.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +31,11 @@ setSettingEvent.Parent = folder
 local useGadgetEvent = Instance.new("RemoteEvent")
 useGadgetEvent.Name = "UseGadget"
 useGadgetEvent.Parent = folder
+
+-- Daily rewards: the CLAIM button. Daily.luau checks it hasn't been claimed today.
+local claimDailyEvent = Instance.new("RemoteEvent")
+claimDailyEvent.Name = "ClaimDaily"
+claimDailyEvent.Parent = folder
 
 folder.Parent = ReplicatedStorage
 
@@ -72,6 +77,7 @@ end
 
 Remotes.setSetting = setSettingEvent
 Remotes.useGadget = useGadgetEvent
+Remotes.claimDaily = claimDailyEvent
 
 -- Escapes text for a RichText label.
 function Remotes.escape(text: string): string

@@ -35,6 +35,8 @@ export type SaveData = {
 	indexSets: { string }, -- rarities whose Index set bonus was already paid
 	lastSeen: number, -- unix time of the last save (for offline progress); 0 = never saved
 	trophies: number, -- Brainrot Brawl wins (1 per bot win, 3 per player win)
+	dailyDay: number, -- the streak day of the last daily reward claimed (1-7)
+	dailyClaimed: number, -- the day number (unix days) the last daily reward was claimed; 0 = never
 }
 
 type Profile = {
@@ -50,6 +52,8 @@ type Profile = {
 	luckyUntil: number,
 	rebirths: IntValue,
 	trophies: IntValue,
+	dailyDay: number,
+	dailyClaimed: number,
 	index: { string },
 	indexSets: { string },
 }
@@ -92,6 +96,8 @@ local function defaultData(): SaveData
 		indexSets = {},
 		lastSeen = 0,
 		trophies = 0,
+		dailyDay = 0,
+		dailyClaimed = 0,
 	}
 end
 
@@ -145,6 +151,12 @@ local function sanitize(raw: any): SaveData
 	end
 	if typeof(raw.lastSeen) == "number" and raw.lastSeen > 0 and raw.lastSeen <= os.time() then
 		data.lastSeen = math.floor(raw.lastSeen)
+	end
+	if typeof(raw.dailyDay) == "number" then
+		data.dailyDay = math.clamp(math.floor(raw.dailyDay), 0, 7)
+	end
+	if typeof(raw.dailyClaimed) == "number" then
+		data.dailyClaimed = math.max(0, math.floor(raw.dailyClaimed))
 	end
 	if typeof(raw.trophies) == "number" then
 		data.trophies = math.clamp(math.floor(raw.trophies), 0, 1e9)
@@ -235,6 +247,8 @@ function Data.load(player: Player): SaveData
 		luckyUntil = data.luckyUntil,
 		rebirths = rebirths,
 		trophies = trophies,
+		dailyDay = data.dailyDay,
+		dailyClaimed = data.dailyClaimed,
 		index = data.index,
 		indexSets = data.indexSets,
 	}
@@ -298,6 +312,23 @@ function Data.addTrophies(player: Player, amount: number)
 	end
 end
 
+-- Daily rewards: returns (last streak day claimed, unix day it was claimed).
+function Data.daily(player: Player): (number, number)
+	local profile = profiles[player]
+	if not profile then
+		return 0, 0
+	end
+	return profile.dailyDay, profile.dailyClaimed
+end
+
+function Data.setDaily(player: Player, day: number, claimedOn: number)
+	local profile = profiles[player]
+	if profile then
+		profile.dailyDay = day
+		profile.dailyClaimed = claimedOn
+	end
+end
+
 -- Brainrot Index --------------------------------------------------------------------------------------
 
 function Data.index(player: Player): { string }
@@ -352,6 +383,8 @@ function Data.save(player: Player, snapshot: Snapshot): boolean
 		indexSets = profile.indexSets,
 		lastSeen = os.time(),
 		trophies = profile.trophies.Value,
+		dailyDay = profile.dailyDay,
+		dailyClaimed = profile.dailyClaimed,
 	}
 	local key = keyFor(player)
 	for attempt = 1, 3 do
