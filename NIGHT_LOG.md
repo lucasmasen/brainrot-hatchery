@@ -19,3 +19,9 @@ Newest entries at the bottom. The loop adds a "Good morning" summary at the top 
 - Added `Signals.luau` (bought / collected / stole / hatched) so later features (quests, streaks, feed) can react without circular requires.
 - **Tested in Studio:** the starter egg hatched an Uncommon Cactuso on its own; all three tutorial steps advanced (bought a Dirt Egg, collected, stole a Bananino from Bot base Plot2 and carried it home); the tip and arrow disappeared at the end. Filtered error check: clean on server and client.
 - Fixed during testing: the first arrow (a BillboardGui inside a ScreenGui) never rendered, so it's now a 3D part arrow.
+
+## 00:30 — 3. Steal eggs + steal feed (bac3167)
+- Bot bases now hold a mix of eggs and brainrots (45% eggs). Eggs in bot bases incubate 6× slower, so there are always some to grab. The bot value floor went from $400 to $700, so new players see Spotted Eggs and Uncommons there too.
+- Carried eggs **pause their timer** and resume on the thief's pad. Verified: it stayed at 0:01 while carried, then hatched a Sockolino after I got home.
+- **Steal feed** (top right, Fortnite-style): "lucasmasen stole 🥚 Dirt Egg from Bot Gigi", with the item in its rarity or egg color. It also shows catches ("X caught Y!"). Entries slide in and fade after 5s, max 5 on screen. Egg colors are lifted toward white so dark eggs stay readable.
+- **Tested in Studio:** the bot bases had 1–2 eggs each; I stole a Dirt Egg from Bot Gigi, carried it home, the feed line appeared, and it hatched on my pad. Filtered error check: clean on server and client.

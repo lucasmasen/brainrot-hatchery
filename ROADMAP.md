@@ -36,7 +36,7 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
   - Show a big bouncing arrow and three short tips: buy an egg → collect cash → steal from a bot base. The tips disappear once done (saved).
   - Make the arena smaller: bases close to the belt and to each other, so a steal sprint takes about 5–8 seconds at base speed. Check with real distances in a playtest.
   - **Done when** a fresh player is earning within 30 seconds.
-- [ ] **3. Steal eggs too, plus the steal feed.**
+- [x] **3. Steal eggs too, plus the steal feed.** (bac3167)
   - Eggs on pads can be stolen like brainrots. The timer pauses while an egg is carried and resumes on the thief's pad.
   - Bot bases hold a mix of eggs and brainrots.
   - Add a Fortnite-style feed at the top right ("lucasmasen stole 🥚 Golden Egg from Bot Gigi"), using rarity colors and fading out after 5s.
