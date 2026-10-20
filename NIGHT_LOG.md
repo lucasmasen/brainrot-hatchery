@@ -2,6 +2,31 @@
 
 Newest entries at the bottom. The "Good morning" summary below was written when the loop finished.
 
+# 🆕 Round 2 (Oct 20 afternoon, with Lucas): all 11 new items done
+
+- **⚔️ Brainrot Brawl** (your idea, without wagering): your best 3 fight as holograms vs a player or a bot team. Wins pay cash + 🏆 trophies; losses still pay 20%; nobody loses brainrots.
+- **🎁 Daily rewards:** a 7-day streak ending in a Galaxy Egg.
+- **🎟️ Game passes:** ×2 Cash, VIP, Bigger Base (2 bonus pads). They say "Coming soon" until you create them.
+- **🔀 Merge Machine:** 3 of the same → 1 random brainrot of the next rarity.
+- **🌈 Mega Egg:** the whole server fills it by hatching; everyone who helped gets a prize.
+- **💾 Save safety:** session locking, so a fast server hop can't roll back progress.
+- **📊 Analytics:** a new-player funnel + feature events for the Creator Dashboard.
+- **🏅 Badges:** 7 milestone badges (ids pending).
+- **🎵 Music:** Roblox APM tracks, a hype track during events, and a mute toggle in ⚙.
+- **🏗️ Second floor:** a $2M glass deck with 6 more pads and a ladder, kept through rebirths.
+- **👥 Group bonus:** +10% cash for group members (id pending).
+
+**Updated "needs you" list:**
+1. Publish and enable Studio API access.
+2. Create the 7 dev products, 3 game passes and 7 badges, and set your group id. Every step is in `MONETIZATION.md`.
+3. **Listen to the music** (I can't hear audio) and swap tracks in `Config.MUSIC` if you want.
+4. 2-player test: stealing, catching, revenge, the crown changing hands, and player-vs-player Brawl.
+5. A real phone test.
+
+(Session locking from the list below is now done.)
+
+---
+
 # ☀️ Good morning, Lucas!
 
 **The whole roadmap is done: all 27 items, finished at 2:40 AM.** Every round was built, checked (format, lint, type-check, build), playtested in Studio and committed. Nothing is published or pushed anywhere; it's all local in `brainrot-hatchery/` (git log has one commit per round).
