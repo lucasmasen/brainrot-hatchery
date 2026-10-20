@@ -27,6 +27,19 @@ Within a rarity, the brainrot is picked at random. Better eggs should pay back s
   - Sell on an egg gives back half its price.
   - **Done when** a solo playtest buys a Dirt Egg, watches it hatch, and the brainrot starts earning.
 - [ ] **Steal eggs too.** Eggs on pads can be stolen like brainrots. The timer pauses while an egg is carried and keeps going on the thief's pad. Bot bases hold a mix of eggs and brainrots. Test it by stealing an egg from a bot base.
+- [ ] **Exotic brainrots + Special Edition Eggs.**
+  - Add a new top rarity, **Exotic** (above Mythic), with at least 6 new original exotic-looking brainrots. Make them look special: neon accents, particle trails, unusual shapes (crystals, wings, halos, orbiting bits), all built from parts and effects with no assets. Income should be well above Mythic.
+  - Each exotic gets a **Special Edition Egg** (a fancy egg model in its colors) that **guarantees** that exotic on hatch, with a 5-minute incubation.
+  - Special Edition Eggs appear on the conveyor very rarely (about 1 in 400 spawns) for a huge cash price, with a server-wide alert when one appears.
+  - Normal Galaxy Eggs get a tiny Exotic chance (0.5%).
+  - Done when a solo playtest gets a Special Edition Egg onto a pad and it hatches into the right exotic.
+- [ ] **Robux shop (monetization).**
+  - A Shop button in the HUD opens a shop selling each Special Edition Egg for Robux (suggested prices in `Config`, e.g. 99–499 R$), plus maybe a "Lucky Boost" (2× better belt odds for you for 15 minutes; it's guaranteed, not random).
+  - Use `MarketplaceService` developer products and a `ProcessReceipt` handler: idempotent (PurchaseIds saved), grants into your base (or a "delivery queue" if the base is full), and only reports granted after it's safe.
+  - Robux items are marked **🛡️ Protected** (not stealable), saved with the item.
+  - Product IDs are `0` placeholders in `Config`. While a product is `0`, the shop shows "Coming soon" for it.
+  - Write `MONETIZATION.md` explaining how Lucas creates the products on the Creator Dashboard after publishing and pastes the IDs into `Config`.
+  - Test it by calling the grant path directly in Studio.
 - [ ] **Hatch reveal.** A client-side show when an egg hatches near you: the egg wobbles faster and faster, cracks, flashes white, and the brainrot pops out with a rarity-colored banner. Add confetti for Epic and up. Legendary and Mythic hatches get a server-wide alert ("lucasmasen hatched a MYTHIC …!").
 - [ ] **Odds panel.** When you stand near an egg on the conveyor (or one in your base), a neat panel shows the full odds table with rarity colors, plus every brainrot that can come out of it. This is the "know what you're buying" screen.
 - [ ] **Shiny mutations.** At hatch, a 1 in 40 chance of **Golden** (×2 income, gold material and sparkles) and a 1 in 400 chance of **Rainbow** (×5, color-cycling on the client). Show it on the name tag. Save the mutation. Stolen brainrots keep their mutation.

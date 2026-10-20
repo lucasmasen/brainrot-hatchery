@@ -4,7 +4,10 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
 
 ## Hard rules (never break these)
 - Never publish to Roblox, never `git push`, and never add a git remote.
-- No Robux, developer products, game passes or anything paid.
+- Robux only through the planned shop: developer products for **guaranteed** items. Never sell random eggs or any random reward for Robux.
+  - Product IDs live in `Config` and stay `0` (meaning "not set up yet") until Lucas creates them on the Creator Dashboard. Never create products, never change prices on Roblox's site, never publish.
+  - Purchase handling must be idempotent (remember each PurchaseId in the save) and only return `PurchaseGranted` after the item is safely granted.
+  - Test grants in Studio by calling the grant code directly; real Robux prompts can't be tested here.
 - Don't insert Toolbox or marketplace assets, and don't use asset generation (`insert_asset`, `generate_mesh`, etc.). Everything is built from code. Built-in `rbxasset://` sounds and textures are OK.
 - Kids' game: everything stays friendly, with original names only. No real meme characters, no Skibidi, nothing scary or mean.
 - Only edit files inside `brainrot-hatchery/`. Never touch `../brainrot-heist/` (the saved first game). Don't touch Studio settings or anything outside the place.
@@ -16,6 +19,7 @@ Lucas is asleep. Work on your own: no questions, and one roadmap item per round.
 2. **Health check:**
    - Make sure `rojo serve` is running: `curl -s localhost:34872/api/rojo`. If it isn't, start it in the background from this folder with `~/.rokit/bin` on PATH.
    - Run `list_roblox_studios`. If Studio is in play mode, stop it.
+   - Make sure Studio has **this** game's code: `ReplicatedStorage.Shared.Config.Source` must contain `BrainrotHatchery_v1`. If it doesn't, Rojo isn't synced: build and check the code anyway, but log "not playtested: Studio not synced" and don't claim anything was tested in Studio.
    - If Studio isn't reachable, still build and check the code, and log "not playtested: Studio unavailable".
 3. **Pick** the first unchecked roadmap item. If it's too big for one round, build a solid slice, then split the rest into a new item right below it.
 4. **Build it.** Follow `CLAUDE.md`:

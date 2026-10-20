@@ -9,7 +9,11 @@ Forked from `../brainrot-heist` (tag `v1-bot-bases`). Leave that folder alone; i
 - Buying an egg puts it on one of your pads, where it **incubates** for a while (longer for better eggs), then **hatches into a random brainrot** rolled from its drop table. Eggs earn nothing; brainrots earn cash every second.
 - **There's no guaranteed return.** A pricey egg can hatch a dud, and a cheap egg can hatch a jackpot. Make tiers feel distinct: better eggs shift the odds, they don't promise anything.
 - Players can steal **both eggs and hatched brainrots** from other bases (and from bot bases).
-- Eggs are bought **only with in-game cash, never Robux**, and every egg's **odds are shown to players**. That keeps the randomness fair and kid-friendly and in line with Roblox's rules on random items.
+- The core is Steal a Brainrot exactly (conveyor, bases, income, stealing, locking); only "buy a brainrot" becomes "buy an egg".
+- **Exotic special editions:** a top rarity, **Exotic**, of fancy-looking brainrots (particles, neon, unusual shapes) that earn far more. Each one has a **Special Edition Egg** that **guarantees** that exact brainrot.
+- **Monetization (Lucas's plan; this is where the game makes money):** Robux buys **guaranteed** items only, mainly Special Edition Eggs from a shop. **Random eggs are never sold for Robux.** No paid loot boxes, so random eggs stay cash-only and their odds are always shown. That keeps the game kid-fair and clear of Roblox's paid-random-item rules.
+- Robux-bought items are **🛡️ Protected**: they can't be stolen (paying kids must never lose what they bought). Special editions hatched from cash eggs *can* be stolen.
+- Special Edition Eggs also appear on the conveyor very rarely for a huge cash price, so free players can get exotics too.
 
 ## Layout
 - `src/shared` → `ReplicatedStorage.Shared` (Config, Catalog, Format)
