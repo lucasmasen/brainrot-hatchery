@@ -11,6 +11,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Badges = require(script.Parent.Badges)
 local Analytics = require(script.Parent.Analytics)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Plots = require(script.Parent.Plots)
@@ -125,6 +126,7 @@ local function merge(player: Player, id: unknown)
 	Remotes.fx(player, { kind = "punch", strength = 6 })
 	Remotes.fx(player, { kind = "sound", text = "pop", size = 1.2 })
 	Analytics.event(player, "Merge", nil, { from = def.rarity, to = result.rarity })
+	Badges.award(player, "first_merge")
 	Remotes.feed(
 		`🔀 {Remotes.escape(player.DisplayName)} merged 3 {Remotes.escape(def.name)} into {Remotes.colored(
 			result.name,

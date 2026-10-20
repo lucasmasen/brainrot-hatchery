@@ -128,6 +128,17 @@ local Config = {
 	-- publishing and pastes the ids here. robux is the price to set there (shown in the shop).
 	-- Game passes: permanent, guaranteed perks. passId stays 0 ("Coming soon") until Lucas creates them on the
 	-- Creator Dashboard (see MONETIZATION.md).
+	-- Badges: badgeId stays 0 until Lucas creates them on the Creator Dashboard after publishing.
+	BADGES = {
+		first_steal = { badgeId = 0, name = "Sneaky!", description = "Steal something from another base." },
+		first_exotic = { badgeId = 0, name = "Exotic!", description = "Hatch an Exotic brainrot." },
+		first_brawl_win = { badgeId = 0, name = "Brawl Champ", description = "Win a Brainrot Brawl." },
+		first_merge = { badgeId = 0, name = "Mad Scientist", description = "Use the Merge Machine." },
+		index_set = { badgeId = 0, name = "Collector", description = "Complete a rarity in the Brainrot Index." },
+		mega_egg = { badgeId = 0, name = "Mega Helper", description = "Help crack a Mega Egg." },
+		rebirth_5 = { badgeId = 0, name = "Reborn x5", description = "Rebirth 5 times." },
+	} :: { [string]: { badgeId: number, name: string, description: string } },
+
 	GAME_PASSES = {
 		double_cash = { passId = 0, robux = 299, name = "×2 Cash", detail = "Double all your income, forever." },
 		vip = {

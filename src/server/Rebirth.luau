@@ -9,6 +9,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Badges = require(script.Parent.Badges)
 local Analytics = require(script.Parent.Analytics)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Data = require(script.Parent.Data)
@@ -134,6 +135,9 @@ local function rebirth(player: Player, plot: Plots.PlotState)
 	Speed.apply(player)
 	Data.addRebirth(player)
 	Analytics.event(player, "Rebirth", count + 1)
+	if count + 1 >= 5 then
+		Badges.award(player, "rebirth_5")
+	end
 	local newCount = count + 1
 	local starter = Eggs.get("starter")
 	if starter and Plots.freePad(plot) then

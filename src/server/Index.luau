@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Badges = require(script.Parent.Badges)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Data = require(script.Parent.Data)
 local Format = require(ReplicatedStorage.Shared.Format)
@@ -34,6 +35,7 @@ local function checkSet(player: Player, rarity: string)
 	end
 	local bonus = IndexInfo.setBonus(rarity)
 	Data.addIndexSet(player, rarity)
+	Badges.award(player, "index_set")
 	Data.addCash(player, bonus)
 	local color = Catalog.rarity(rarity :: Catalog.RarityName).color
 	Remotes.fx(

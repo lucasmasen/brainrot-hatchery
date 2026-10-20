@@ -49,6 +49,22 @@ The shop is fully built, but every product is set to `productId = 0`, so it show
 
 These are guaranteed, permanent perks (never random), shown in the 🛒 shop above the eggs. The bonus pads sit at the front of every base, dark with a small 🔒 until unlocked. There are no popups or timers pushing anyone to buy.
 
+## Badges (free to players, set up after publishing)
+
+Badges show on players' profiles and give them goals. Roblox may charge a small Robux fee to create badges beyond a free daily allowance.
+
+| Key (in `Config.BADGES`) | Name | Earned by |
+|---|---|---|
+| `first_steal` | Sneaky! | stealing something |
+| `first_exotic` | Exotic! | hatching an Exotic |
+| `first_brawl_win` | Brawl Champ | winning a Brainrot Brawl |
+| `first_merge` | Mad Scientist | using the Merge Machine |
+| `index_set` | Collector | completing a rarity in the 📖 Index |
+| `mega_egg` | Mega Helper | helping crack a Mega Egg |
+| `rebirth_5` | Reborn x5 | rebirthing 5 times |
+
+Creator Dashboard → your experience → **Engagement → Badges** → create each one (name, description, an image), then paste its id into `Config.BADGES`. Until then the game skips awarding.
+
 ## How purchases are handled (for whoever maintains this)
 - `src/server/Shop.luau` → `ProcessReceipt`.
 - Every `PurchaseId` is saved with the player, so a repeat receipt never grants twice.

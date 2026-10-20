@@ -283,3 +283,7 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
   - **Economy:** cash spent on each egg type (a "sink").
 - Every call is wrapped so analytics can never break gameplay. In Studio the last 12 events also go to the workspace attribute `AnalyticsLog`.
 - **Tested:** a fresh join logged "onboarding 1 Joined | onboarding 2 First hatch", claiming the daily logged "DailyClaim=1", and buying a Dirt Egg logged "spent 75 on dirt | onboarding 3 First egg bought". No AnalyticsService errors. Server clean.
+
+## Round 33: Badges (14:16)
+- **Built:** `server/Badges.luau` + `Config.BADGES`: Sneaky! (first steal), Exotic! (hatch an Exotic), Brawl Champ (win a brawl), Mad Scientist (first merge), Collector (complete an Index rarity), Mega Helper (help crack a Mega Egg), Reborn x5. Uses `BadgeService:AwardBadge`. Badge ids stay 0 (skipped) until Lucas creates them; setup steps added to MONETIZATION.md. In Studio, awards go to the workspace attribute `BadgeLog`.
+- **Tested:** hatching a Special Egg → first_exotic; cracking the Mega Egg → mega_egg; stealing from a bot and running home → first_steal. Server clean.
