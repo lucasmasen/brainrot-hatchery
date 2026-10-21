@@ -131,4 +131,4 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **39. Friends boost + invite.** +10% cash per friend in the same server (max +30%), shown in the HUD, plus an "Invite friends" button (SocialService).
 - [x] **40. Buddy.** Your highest-income brainrot follows you around as a small floating buddy (cosmetic only, toggle in ⚙).
 - [x] **41. All-time leaderboards.** OrderedDataStore boards across all servers: top 10 by trophies and top 10 by rebirths, on two new in-world boards. Needs publishing to show real data; logic tested in Studio.
-- [ ] **42. Base themes.** Buy color themes for your base with cash (Candy, Galaxy, Lava, Ice, Gold). Saved, kept through rebirths.
+- [x] **42. Base themes.** Buy color themes for your base with cash (Candy, Galaxy, Lava, Ice, Gold). Saved, kept through rebirths.

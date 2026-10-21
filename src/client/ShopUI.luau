@@ -156,6 +156,61 @@ local function passCard(list: Instance, order: number, key: string)
 	frame.Parent = list
 end
 
+-- A base theme card (paid with in-game cash, not Robux): price, then "Use", then "✅ Using".
+local function themeCard(list: Instance, order: number, id: string, name: string, price: number, swatch: Color3)
+	local themeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Theme") :: RemoteEvent
+	local frame = Instance.new("Frame")
+	frame.LayoutOrder = order
+	frame.Size = UDim2.new(1, -8, 0, 56)
+	frame.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+	corner(frame, 12)
+	local chip = Instance.new("Frame")
+	chip.Position = UDim2.fromOffset(12, 10)
+	chip.Size = UDim2.fromOffset(36, 36)
+	chip.BackgroundColor3 = swatch
+	corner(chip, 8)
+	chip.Parent = frame
+	text(frame, {
+		Position = UDim2.fromOffset(58, 10),
+		Size = UDim2.new(1, -200, 0, 36),
+		TextSize = 22,
+		Text = name,
+	})
+	local button = Instance.new("TextButton")
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, -10, 0.5, 0)
+	button.Size = UDim2.fromOffset(120, 40)
+	button.Font = Enum.Font.FredokaOne
+	button.TextSize = 20
+	button.TextColor3 = Color3.new(1, 1, 1)
+	corner(button, 10)
+	button.Parent = frame
+	local function owned(): boolean
+		local ownedList = localPlayer:GetAttribute("ThemesOwned")
+		return id == "" or (typeof(ownedList) == "string" and table.find(string.split(ownedList, ","), id) ~= nil)
+	end
+	local function refresh()
+		local using = (localPlayer:GetAttribute("Theme") or "") == id
+		if using then
+			button.Text = "✅ Using"
+			button.BackgroundColor3 = Color3.fromRGB(60, 140, 80)
+		elseif owned() then
+			button.Text = "Use"
+			button.BackgroundColor3 = Color3.fromRGB(63, 169, 255)
+		else
+			button.Text = Format.cash(price)
+			button.BackgroundColor3 = Color3.fromRGB(200, 150, 30)
+		end
+	end
+	button.Activated:Connect(function()
+		themeRemote:FireServer(if owned() then "use" else "buy", id)
+	end)
+	localPlayer:GetAttributeChangedSignal("Theme"):Connect(refresh)
+	localPlayer:GetAttributeChangedSignal("ThemesOwned"):Connect(refresh)
+	refresh()
+	frame.Parent = list
+end
+
 function ShopUI.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Shop"
@@ -260,6 +315,19 @@ function ShopUI.start()
 			)
 			order += 1
 		end
+	end
+
+	-- 🎨 Base themes (paid with cash).
+	text(list, {
+		LayoutOrder = 99,
+		Size = UDim2.new(1, -8, 0, 30),
+		TextSize = 22,
+		Text = "🎨 Base Themes · paid with cash, not Robux",
+		TextColor3 = Color3.fromRGB(255, 194, 51),
+	})
+	themeCard(list, 100, "", "🏠 Original colors", 0, Color3.fromRGB(150, 150, 170))
+	for i, theme in Config.THEMES do
+		themeCard(list, 100 + i, theme.id, theme.name, theme.price, theme.wall)
 	end
 
 	open.Activated:Connect(function()

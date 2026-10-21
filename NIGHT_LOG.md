@@ -2,6 +2,17 @@
 
 Newest entries at the bottom. The "Good morning" summary below was written when the loop finished.
 
+# 🆕 Round 3 (Oct 21, with Lucas): 6 more features done
+
+- **🎃 Halloween event:** every year Oct 15–Nov 3. A Pumpkin Egg, 4 cute-spooky brainrots (only from that egg), jack-o'-lanterns, bats, and a Halloween page in the 📖 Index. It's live now, by date.
+- **🎟️ Codes:** a redeem box in ⚙. Starter codes are HATCH, BRAINROT and SPOOKY; how to add more is in MONETIZATION.md.
+- **🤝 Friends boost:** +10% per friend in the server (max +30%), plus an 📨 Invite friends button.
+- **🐾 Buddy:** your best brainrot follows you around (toggle in ⚙).
+- **🌍 All-time leaderboards:** top 10 trophies and rebirths across all servers (they work once published).
+- **🎨 Base themes:** Candy, Ice, Lava, Galaxy and Gold, bought with cash in the 🛒 shop.
+
+---
+
 # 🆕 Round 2 (Oct 20 afternoon, with Lucas): all 11 new items done
 
 - **⚔️ Brainrot Brawl** (your idea, without wagering): your best 3 fight as holograms vs a player or a bot team. Wins pay cash + 🏆 trophies; losses still pay 20%; nobody loses brainrots.
@@ -354,3 +365,8 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
 - **Built:** `server/GlobalBoards.luau`. Two big gold-framed boards at the north and south ends of the arena (off-center, clear of the giant decor eggs): **"🏆 ALL-TIME TROPHIES"** and **"⭐ ALL-TIME REBIRTHS"**, top 10 across **every server** (OrderedDataStores `AllTime_Trophies` / `AllTime_Rebirths`) with 🥇🥈🥉 and player names. Scores are written every 2 minutes and when a player leaves (only when they changed and are above 0); the boards refresh every 2 minutes.
 - In unpublished Studio the boards say "Publish the game to see all-time stats!". Studio hook `TestGlobalBoards` swaps in an in-memory store with sample players.
 - **Tested:** before = the publish message; rebirthed once; with the test store the rebirths board showed SampleSally ⭐42 / SampleSam ⭐17 / SampleZoe ⭐5 / **me ⭐1** in 4th, and the trophies board left me off (0 trophies). Server clean. Screenshot: `screenshots/round41-alltime-board.jpg`.
+
+## Round 42: Base themes (10:42)
+- **Built:** `server/Themes.luau` + a "🎨 Base Themes · paid with cash, not Robux" section at the bottom of the 🛒 shop. Five themes repaint your base's walls, neon trims, floor and sign for everyone to see: **Candy** $100K, **Ice** $500K (ice walls), **Lava** $2M, **Galaxy** $10M, **Gold** $50M (gold foil). Buy once, then switch freely (including "🏠 Original colors"). Saved (`themes`, `theme`), kept through rebirths. A base goes back to its own colors when its owner leaves. A new `Theme` remote is checked on the server (known theme, enough cash, owned before "use", rate-limited).
+- **Tested:** bought Candy (walls turned pink, ~$100K spent), switched to Original and back to Candy for free, Gold was refused (not enough cash), bought Galaxy (−$10M, deep purple + cyan trims); owned = candy, galaxy. Client + server clean. Screenshot: `screenshots/round42-galaxy-theme.jpg`.
+- **That's all of round 3 (37–42) done.**

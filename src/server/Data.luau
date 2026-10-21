@@ -43,6 +43,8 @@ export type SaveData = {
 	trophies: number, -- Brainrot Brawl wins (1 per bot win, 3 per player win)
 	floor: boolean, -- built the second floor (kept through rebirths)
 	codes: { string }, -- codes this player already redeemed
+	themes: { string }, -- base themes bought
+	theme: string, -- base theme in use ("" = the base's own color)
 	dailyDay: number, -- the streak day of the last daily reward claimed (1-7)
 	dailyClaimed: number, -- the day number (unix days) the last daily reward was claimed; 0 = never
 }
@@ -64,6 +66,8 @@ type Profile = {
 	trophies: IntValue,
 	floor: boolean,
 	codes: { string },
+	themes: { string },
+	theme: string,
 	dailyDay: number,
 	dailyClaimed: number,
 	index: { string },
@@ -122,6 +126,8 @@ local function defaultData(): SaveData
 		trophies = 0,
 		floor = false,
 		codes = {},
+		themes = {},
+		theme = "",
 		dailyDay = 0,
 		dailyClaimed = 0,
 	}
@@ -157,7 +163,10 @@ local function sanitize(raw: any): SaveData
 			end
 		end
 	end
-	for _, field in { "index", "indexSets", "codes" } do
+	if typeof(raw.theme) == "string" and #raw.theme <= 24 then
+		data.theme = raw.theme
+	end
+	for _, field in { "index", "indexSets", "codes", "themes" } do
 		local list = raw[field]
 		if typeof(list) == "table" then
 			for _, value in list do
@@ -335,6 +344,8 @@ function Data.load(player: Player): SaveData
 		trophies = trophies,
 		floor = data.floor,
 		codes = data.codes,
+		themes = data.themes,
+		theme = data.theme,
 		dailyDay = data.dailyDay,
 		dailyClaimed = data.dailyClaimed,
 		index = data.index,
@@ -346,6 +357,8 @@ function Data.load(player: Player): SaveData
 	player:SetAttribute("MusicOff", data.musicOff)
 	player:SetAttribute("BuddyOff", data.buddyOff)
 	player:SetAttribute("Floor", data.floor)
+	player:SetAttribute("Theme", data.theme)
+	player:SetAttribute("ThemesOwned", table.concat(data.themes, ","))
 	player:SetAttribute("SpeedLevel", data.speedLevel)
 	return data
 end
@@ -388,6 +401,28 @@ function Data.addRebirth(player: Player)
 	if profile then
 		profile.rebirths.Value += 1
 		player:SetAttribute("Rebirths", profile.rebirths.Value)
+	end
+end
+
+-- Base themes.
+function Data.ownsTheme(player: Player, id: string): boolean
+	local profile = profiles[player]
+	return profile ~= nil and table.find(profile.themes, id) ~= nil
+end
+
+function Data.addTheme(player: Player, id: string)
+	local profile = profiles[player]
+	if profile and not table.find(profile.themes, id) then
+		table.insert(profile.themes, id)
+		player:SetAttribute("ThemesOwned", table.concat(profile.themes, ","))
+	end
+end
+
+function Data.setTheme(player: Player, id: string)
+	local profile = profiles[player]
+	if profile then
+		profile.theme = id
+		player:SetAttribute("Theme", id)
 	end
 end
 
@@ -497,6 +532,8 @@ function Data.save(player: Player, snapshot: Snapshot, release: boolean?): boole
 		trophies = profile.trophies.Value,
 		floor = profile.floor,
 		codes = profile.codes,
+		themes = profile.themes,
+		theme = profile.theme,
 		dailyDay = profile.dailyDay,
 		dailyClaimed = profile.dailyClaimed,
 	}

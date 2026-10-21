@@ -128,14 +128,11 @@ local function buildBoard(parent: Instance, position: Vector3, facing: Vector3, 
 		frame.Parent = list
 		table.insert(rows, {
 			rank = label(frame, { Size = UDim2.fromScale(0.12, 1), Text = MEDALS[i] or `{i}.` }),
-			name = label(
-				frame,
-				{
-					Position = UDim2.fromScale(0.13, 0.08),
-					Size = UDim2.fromScale(0.6, 0.84),
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}
-			),
+			name = label(frame, {
+				Position = UDim2.fromScale(0.13, 0.08),
+				Size = UDim2.fromScale(0.6, 0.84),
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
 			value = label(frame, {
 				Position = UDim2.fromScale(0.72, 0.08),
 				Size = UDim2.fromScale(0.26, 0.84),

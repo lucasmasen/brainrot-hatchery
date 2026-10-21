@@ -79,6 +79,63 @@ local Config = {
 		volume = 0.22,
 	},
 
+	-- Base themes: bought once with cash, then switch freely. Kept through rebirths. Colors repaint the base's
+	-- walls/trim/floor/sign; `material` (optional) is used for the walls.
+	THEMES = {
+		{
+			id = "candy",
+			name = "Candy",
+			price = 100_000,
+			wall = Color3.fromRGB(255, 150, 210),
+			trim = Color3.fromRGB(255, 255, 255),
+			floor = Color3.fromRGB(255, 225, 240),
+		},
+		{
+			id = "ice",
+			name = "Ice",
+			price = 500_000,
+			wall = Color3.fromRGB(170, 230, 255),
+			trim = Color3.fromRGB(230, 250, 255),
+			floor = Color3.fromRGB(210, 240, 255),
+			material = "Ice",
+		},
+		{
+			id = "lava",
+			name = "Lava",
+			price = 2_000_000,
+			wall = Color3.fromRGB(120, 30, 20),
+			trim = Color3.fromRGB(255, 110, 20),
+			floor = Color3.fromRGB(60, 25, 20),
+		},
+		{
+			id = "galaxy",
+			name = "Galaxy",
+			price = 10_000_000,
+			wall = Color3.fromRGB(50, 25, 110),
+			trim = Color3.fromRGB(90, 240, 255),
+			floor = Color3.fromRGB(30, 20, 60),
+		},
+		{
+			id = "gold",
+			name = "Gold",
+			price = 50_000_000,
+			wall = Color3.fromRGB(255, 200, 60),
+			trim = Color3.fromRGB(255, 245, 200),
+			floor = Color3.fromRGB(255, 230, 150),
+			material = "Foil",
+		},
+	} :: {
+		{
+			id: string,
+			name: string,
+			price: number,
+			wall: Color3,
+			trim: Color3,
+			floor: Color3,
+			material: string?,
+		}
+	},
+
 	-- Codes: players type these in ⚙ settings (not case-sensitive), once each. Rewards can be cash (seconds
 	-- of income, at least minCash), an egg, and/or Lucky Boost minutes. `expires` = last day (UTC), optional.
 	CODES = {
