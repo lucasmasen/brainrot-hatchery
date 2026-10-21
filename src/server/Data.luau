@@ -41,6 +41,7 @@ export type SaveData = {
 	lastSeen: number, -- unix time of the last save (for offline progress); 0 = never saved
 	trophies: number, -- Brainrot Brawl wins (1 per bot win, 3 per player win)
 	floor: boolean, -- built the second floor (kept through rebirths)
+	codes: { string }, -- codes this player already redeemed
 	dailyDay: number, -- the streak day of the last daily reward claimed (1-7)
 	dailyClaimed: number, -- the day number (unix days) the last daily reward was claimed; 0 = never
 }
@@ -60,6 +61,7 @@ type Profile = {
 	rebirths: IntValue,
 	trophies: IntValue,
 	floor: boolean,
+	codes: { string },
 	dailyDay: number,
 	dailyClaimed: number,
 	index: { string },
@@ -116,6 +118,7 @@ local function defaultData(): SaveData
 		lastSeen = 0,
 		trophies = 0,
 		floor = false,
+		codes = {},
 		dailyDay = 0,
 		dailyClaimed = 0,
 	}
@@ -148,7 +151,7 @@ local function sanitize(raw: any): SaveData
 			end
 		end
 	end
-	for _, field in { "index", "indexSets" } do
+	for _, field in { "index", "indexSets", "codes" } do
 		local list = raw[field]
 		if typeof(list) == "table" then
 			for _, value in list do
@@ -324,6 +327,7 @@ function Data.load(player: Player): SaveData
 		rebirths = rebirths,
 		trophies = trophies,
 		floor = data.floor,
+		codes = data.codes,
 		dailyDay = data.dailyDay,
 		dailyClaimed = data.dailyClaimed,
 		index = data.index,
@@ -377,6 +381,16 @@ function Data.addRebirth(player: Player)
 		profile.rebirths.Value += 1
 		player:SetAttribute("Rebirths", profile.rebirths.Value)
 	end
+end
+
+-- Codes: true the first time a player redeems this code.
+function Data.useCode(player: Player, code: string): boolean
+	local profile = profiles[player]
+	if not profile or table.find(profile.codes, code) then
+		return false
+	end
+	table.insert(profile.codes, code)
+	return true
 end
 
 function Data.buildFloor(player: Player)
@@ -473,6 +487,7 @@ function Data.save(player: Player, snapshot: Snapshot, release: boolean?): boole
 		lastSeen = os.time(),
 		trophies = profile.trophies.Value,
 		floor = profile.floor,
+		codes = profile.codes,
 		dailyDay = profile.dailyDay,
 		dailyClaimed = profile.dailyClaimed,
 	}

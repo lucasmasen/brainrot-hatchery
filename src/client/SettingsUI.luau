@@ -42,7 +42,7 @@ function SettingsUI.start()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	panel.Position = UDim2.new(0, 74, 0.42, 0)
-	panel.Size = UDim2.fromOffset(260, 134)
+	panel.Size = UDim2.fromOffset(260, 210)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	panel.Visible = false
@@ -94,11 +94,62 @@ function SettingsUI.start()
 		setSetting:FireServer("MusicOff", localPlayer:GetAttribute("MusicOff") ~= true)
 	end)
 
+	-- 🎟️ Codes: type a code, tap REDEEM; the server answers in the CodeResult attribute.
+	local redeemRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RedeemCode") :: RemoteEvent
+	local box = Instance.new("TextBox")
+	box.Name = "CodeBox"
+	box.Position = UDim2.fromOffset(10, 132)
+	box.Size = UDim2.new(1, -112, 0, 40)
+	box.BackgroundColor3 = Color3.fromRGB(45, 34, 80)
+	box.Font = Enum.Font.FredokaOne
+	box.TextScaled = true
+	box.TextColor3 = Color3.new(1, 1, 1)
+	box.PlaceholderText = "🎟️ Enter code"
+	box.PlaceholderColor3 = Color3.fromRGB(170, 160, 200)
+	box.Text = ""
+	box.ClearTextOnFocus = false
+	corner(box, 10)
+	box.Parent = panel
+	local redeem = Instance.new("TextButton")
+	redeem.Name = "Redeem"
+	redeem.AnchorPoint = Vector2.new(1, 0)
+	redeem.Position = UDim2.new(1, -10, 0, 132)
+	redeem.Size = UDim2.fromOffset(92, 40)
+	redeem.BackgroundColor3 = Color3.fromRGB(255, 194, 51)
+	redeem.Font = Enum.Font.FredokaOne
+	redeem.TextScaled = true
+	redeem.TextColor3 = Color3.fromRGB(40, 25, 60)
+	redeem.Text = "REDEEM"
+	corner(redeem, 10)
+	redeem.Parent = panel
+	local result = Instance.new("TextLabel")
+	result.Name = "CodeResult"
+	result.Position = UDim2.fromOffset(10, 176)
+	result.Size = UDim2.new(1, -20, 0, 26)
+	result.BackgroundTransparency = 1
+	result.Font = Enum.Font.GothamBold
+	result.TextScaled = true
+	result.TextColor3 = Color3.fromRGB(220, 215, 240)
+	result.Text = ""
+	result.Parent = panel
+	redeem.Activated:Connect(function()
+		if box.Text ~= "" then
+			redeemRemote:FireServer(box.Text)
+		end
+	end)
+	localPlayer:GetAttributeChangedSignal("CodeResult"):Connect(function()
+		local text = localPlayer:GetAttribute("CodeResult")
+		result.Text = if typeof(text) == "string" then text else ""
+		if typeof(text) == "string" and string.sub(text, 1, 3) == "✅" then
+			box.Text = ""
+		end
+	end)
+
 	-- Group bonus line (only once the group exists in Config).
 	if Config.GROUP_ID ~= 0 then
 		local group = Instance.new("TextLabel")
 		group.Name = "Group"
-		group.Position = UDim2.fromOffset(10, 132)
+		group.Position = UDim2.fromOffset(10, 206)
 		group.Size = UDim2.new(1, -20, 0, 34)
 		group.BackgroundTransparency = 1
 		group.Font = Enum.Font.FredokaOne
@@ -107,7 +158,7 @@ function SettingsUI.start()
 		group.Parent = panel
 		local spacer = Instance.new("Frame")
 		spacer.Name = "Bottom"
-		spacer.Position = UDim2.fromOffset(0, 166)
+		spacer.Position = UDim2.fromOffset(0, 240)
 		spacer.Size = UDim2.fromOffset(1, 8)
 		spacer.BackgroundTransparency = 1
 		spacer.Parent = panel

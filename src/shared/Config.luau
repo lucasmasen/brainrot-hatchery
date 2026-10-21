@@ -79,6 +79,16 @@ local Config = {
 		volume = 0.22,
 	},
 
+	-- Codes: players type these in ⚙ settings (not case-sensitive), once each. Rewards can be cash (seconds
+	-- of income, at least minCash), an egg, and/or Lucky Boost minutes. `expires` = last day (UTC), optional.
+	CODES = {
+		HATCH = { egg = "golden" },
+		BRAINROT = { cashSeconds = 120, minCash = 1000 },
+		SPOOKY = { egg = "pumpkin", expires = "2026-11-03" },
+	} :: {
+		[string]: { cashSeconds: number?, minCash: number?, egg: string?, luckyMinutes: number?, expires: string? },
+	},
+
 	-- Seasons: month/day windows (UTC, every year). The server sets workspace "Season" while one is on.
 	SEASONS = {
 		halloween = { fromMonth = 10, fromDay = 15, toMonth = 11, toDay = 3 },

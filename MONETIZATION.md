@@ -69,6 +69,19 @@ Creator Dashboard → your experience → **Engagement → Badges** → create e
 
 Members of your Roblox group earn **+10% cash**. Make a group on roblox.com (Communities → Create), copy its id from the URL, and paste it into `Config.GROUP_ID`. Once it's set, the ⚙ panel shows "👥 Join our Roblox group for +10% cash!" (or a ✅ for members). Until then nothing about groups shows up.
 
+## Codes (free marketing)
+
+Post codes on YouTube, TikTok or your group; players type them in ⚙ settings → 🎟️ for a free reward, once each. They live in `Config.CODES`:
+```lua
+CODES = {
+	HATCH = { egg = "golden" },                               -- a free egg
+	BRAINROT = { cashSeconds = 120, minCash = 1000 },        -- 2 minutes of their income (at least $1K)
+	SPOOKY = { egg = "pumpkin", expires = "2026-11-03" },    -- expires at the end of that day (UTC)
+	-- e.g. LUCKY = { luckyMinutes = 10 } for a free Lucky Boost
+},
+```
+Add a new line for each new code (uppercase name), save, and publish. Codes are free rewards, never sold.
+
 ## How purchases are handled (for whoever maintains this)
 - `src/server/Shop.luau` → `ProcessReceipt`.
 - Every `PurchaseId` is saved with the player, so a repeat receipt never grants twice.
