@@ -43,7 +43,7 @@ function SettingsUI.start()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	panel.Position = UDim2.new(0, 74, 0.42, 0)
-	panel.Size = UDim2.fromOffset(260, 256)
+	panel.Size = UDim2.fromOffset(260, 302)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	panel.Visible = false
@@ -162,11 +162,28 @@ function SettingsUI.start()
 		end)
 	end)
 
+	-- 🐾 Buddy on/off (saved): hides your buddy for everyone.
+	local buddy = music:Clone()
+	buddy.Name = "Buddy"
+	buddy.Position = UDim2.fromOffset(10, 252)
+	buddy.Size = UDim2.new(1, -20, 0, 40)
+	buddy.Parent = panel
+	local function refreshBuddy()
+		local off = localPlayer:GetAttribute("BuddyOff") == true
+		buddy.Text = if off then "🐾 Buddy: OFF" else "🐾 Buddy: ON"
+		buddy.BackgroundColor3 = if off then Color3.fromRGB(90, 80, 120) else Color3.fromRGB(75, 227, 107)
+	end
+	localPlayer:GetAttributeChangedSignal("BuddyOff"):Connect(refreshBuddy)
+	refreshBuddy()
+	buddy.Activated:Connect(function()
+		setSetting:FireServer("BuddyOff", localPlayer:GetAttribute("BuddyOff") ~= true)
+	end)
+
 	-- Group bonus line (only once the group exists in Config).
 	if Config.GROUP_ID ~= 0 then
 		local group = Instance.new("TextLabel")
 		group.Name = "Group"
-		group.Position = UDim2.fromOffset(10, 252)
+		group.Position = UDim2.fromOffset(10, 298)
 		group.Size = UDim2.new(1, -20, 0, 34)
 		group.BackgroundTransparency = 1
 		group.Font = Enum.Font.FredokaOne
@@ -175,7 +192,7 @@ function SettingsUI.start()
 		group.Parent = panel
 		local spacer = Instance.new("Frame")
 		spacer.Name = "Bottom"
-		spacer.Position = UDim2.fromOffset(0, 286)
+		spacer.Position = UDim2.fromOffset(0, 332)
 		spacer.Size = UDim2.fromOffset(1, 8)
 		spacer.BackgroundTransparency = 1
 		spacer.Parent = panel
