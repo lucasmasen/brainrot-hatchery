@@ -79,6 +79,11 @@ local Config = {
 		volume = 0.22,
 	},
 
+	-- Seasons: month/day windows (UTC, every year). The server sets workspace "Season" while one is on.
+	SEASONS = {
+		halloween = { fromMonth = 10, fromDay = 15, toMonth = 11, toDay = 3 },
+	} :: { [string]: { fromMonth: number, fromDay: number, toMonth: number, toDay: number } },
+
 	-- Offline progress: away earnings are a share of income, capped, and only after a real break
 	OFFLINE_RATE = 0.5,
 	OFFLINE_MAX_SECONDS = 8 * 3600,

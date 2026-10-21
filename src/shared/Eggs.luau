@@ -23,6 +23,8 @@ export type EggDef = {
 	special: boolean?,
 	favorites: { string }?, -- themed eggs: once the rarity is rolled, these brainrots are picked more often
 	blurb: string?, -- a short line for the odds panel
+	favoriteChance: number?, -- how often favorites are picked (default FAVORITE_CHANCE)
+	season: string?, -- seasonal eggs only ride the belt while that season is on (workspace "Season" attribute)
 }
 
 -- How often a themed egg picks one of its favorites (when one exists in the rolled rarity).
@@ -154,6 +156,28 @@ local EGGS: { EggDef } = {
 		blurb = "⚡ Hatches fast! Storm brainrots more likely",
 	},
 	{
+		id = "pumpkin",
+		name = "Pumpkin Egg",
+		price = 15000,
+		incubate = 35,
+		weight = 9,
+		scale = 1.3,
+		shellColor = Color3.fromRGB(255, 140, 30),
+		spotColor = Color3.fromRGB(110, 50, 170),
+		glow = true,
+		announce = false,
+		odds = {
+			{ rarity = "Rare", chance = 45 },
+			{ rarity = "Epic", chance = 40 },
+			{ rarity = "Legendary", chance = 13 },
+			{ rarity = "Mythic", chance = 2 },
+		},
+		favorites = { "zuccone", "fantasmino", "pipistrello", "streghetta" },
+		favoriteChance = 0.85,
+		blurb = "🎃 Halloween only! Spooky-cute brainrots inside",
+		season = "halloween",
+	},
+	{
 		id = "lava",
 		name = "Lava Egg",
 		price = 120000,
@@ -239,14 +263,21 @@ function Eggs.get(id: string): EggDef?
 end
 
 -- Picks a random egg for the conveyor by weight.
+-- Seasonal eggs only count while their season is on.
+local function onBelt(egg: EggDef): boolean
+	return egg.weight > 0 and (egg.season == nil or workspace:GetAttribute("Season") == egg.season)
+end
+
 function Eggs.roll(rng: Random): EggDef
 	local total = 0
 	for _, egg in EGGS do
-		total += egg.weight
+		if onBelt(egg) then
+			total += egg.weight
+		end
 	end
 	local pick = rng:NextNumber() * total
 	for _, egg in EGGS do
-		if egg.weight > 0 then
+		if onBelt(egg) then
 			pick -= egg.weight
 			if pick <= 0 then
 				return egg
@@ -277,7 +308,7 @@ function Eggs.rollHatch(egg: EggDef, rng: Random): Catalog.BrainrotDef
 	end
 
 	-- Themed eggs lean toward their own brainrots (the rarity odds shown to players don't change).
-	if egg.favorites and rng:NextNumber() < FAVORITE_CHANCE then
+	if egg.favorites and rng:NextNumber() < (egg.favoriteChance or FAVORITE_CHANCE) then
 		local themed = {}
 		for _, id in egg.favorites do
 			local def = Catalog.get(id)

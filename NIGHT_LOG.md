@@ -329,3 +329,11 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
 - **Built:** `server/Group.luau`. Members of Lucas's Roblox group earn **+10% cash** (stacks with rebirths and passes). `Config.GROUP_ID` stays 0 until he makes the group (steps added to MONETIZATION.md); then the ⚙ panel shows "👥 Join our Roblox group for +10% cash!" or "👥 Group bonus: +10% cash ✅". Uses `IsInGroupAsync` (the newer API) on join. Studio hook: `TestGroup`.
 - **Tested:** with an Arcobaleno earning $150,018/s, `TestGroup` → $165,019/s (exactly ×1.10). Server clean.
 - **That's every item on the round-2 roadmap (26–36) done.**
+
+## Round 37: Halloween event (10:32)
+- **Built:** seasons + `server/Halloween.luau`. Every year from **Oct 15 to Nov 3 (UTC)** the server sets the workspace attribute `Season` = "halloween" (checked every minute; Studio hook `ForceSeason`):
+  - **🎃 Pumpkin Egg** on the belt ($15K, 35s, glows; Rare 45 / Epic 40 / Legendary 13 / Mythic 2), ~8% of belt eggs.
+  - **4 cute-spooky brainrots**, 85% of Pumpkin Egg hatches: Zuccone Ridacchione (giggling pumpkin, Rare), Fantasmino Coccolone (cuddly ghost, Epic), Pipistrello Pasticcione (clumsy bat, Legendary), Caramella Streghetta (candy witch, Mythic). They **only** come from the Pumpkin Egg (normal eggs, bots and merges never roll them), and players keep them after the event.
+  - **Decorations:** a glowing jack-o'-lantern on every base sign, 4 big ones around the arena, 8 floating bats over the belt, a warm orange tint, and a welcome notice on join.
+  - **📖 Index:** a separate "🎃 Halloween (limited)" page. Seasonal brainrots are **not** part of the rarity sets, so kids who join after Halloween can still complete everything.
+- **Tested:** the date check turned it on today (Oct 21); 12 lanterns + 8 bats; Pumpkin Eggs were 8.0% of 5,000 belt rolls; **0** Halloween brainrots from 12,000 normal-egg hatches; 85.3% Halloween brainrots from the Pumpkin Egg; forcing "none" removed the eggs and decorations, and forcing it back restored them. **Fixed:** the sign lanterns were missing (bases live in `workspace.Plots`, not `Map`). Client + server clean. Screenshot: `screenshots/round37-halloween.jpg`.

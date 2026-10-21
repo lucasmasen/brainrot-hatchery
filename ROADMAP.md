@@ -124,3 +124,11 @@ Within a rarity the brainrot is picked at random. Better eggs pay back slower *o
 - [x] **34. Music.** Upbeat background music and a hype track during events, using built-in sounds only, with a mute toggle in ⚙ settings (saved).
 - [x] **35. Base expansion.** Buy a second floor with more pads as a long-term goal alongside rebirth.
 - [x] **36. Group bonus.** +10% cash for members of Lucas's Roblox group (group id stays 0 until he makes one).
+
+## Round 3 (added 2026-10-21 with Lucas)
+- [x] **37. Halloween event.** Date-driven (Oct 15–Nov 3 every year, Studio hook to force it): a cute-spooky Pumpkin Egg on the belt, 4 Halloween brainrots (still in the normal rarities, so the Index and Merge work), orange/purple decorations with glowing jack-o'-lanterns, and a "🎃 HALLOWEEN" pill. Kid-friendly: silly, not scary.
+- [ ] **38. Codes.** A 🎟️ box in ⚙ settings to redeem codes (cash, eggs, Lucky Boost minutes). Codes live in Config with optional expiry dates; each player can redeem each code once (saved). Server checks everything, rate-limited.
+- [ ] **39. Friends boost + invite.** +10% cash per friend in the same server (max +30%), shown in the HUD, plus an "Invite friends" button (SocialService).
+- [ ] **40. Buddy.** Your highest-income brainrot follows you around as a small floating buddy (cosmetic only, toggle in ⚙).
+- [ ] **41. All-time leaderboards.** OrderedDataStore boards across all servers: top 10 by trophies and top 10 by rebirths, on two new in-world boards. Needs publishing to show real data; logic tested in Studio.
+- [ ] **42. Base themes.** Buy color themes for your base with cash (Candy, Galaxy, Lava, Ice, Gold). Saved, kept through rebirths.

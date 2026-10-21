@@ -26,6 +26,7 @@ export type BrainrotDef = {
 	top: TopShape,
 	bodyColor: Color3,
 	accentColor: Color3,
+	season: string?, -- seasonal brainrots ("halloween") only come from that season's egg, and sit outside the Index sets
 }
 
 export type RarityInfo = {
@@ -431,6 +432,55 @@ local BRAINROTS: { BrainrotDef } = {
 		bodyColor = Color3.fromRGB(255, 90, 160),
 		accentColor = Color3.fromRGB(90, 255, 200),
 	},
+	-- Halloween (cute, not scary): only from the Pumpkin Egg while the event runs. They keep their brainrots after.
+	{
+		id = "zuccone",
+		name = "Zuccone Ridacchione",
+		rarity = "Rare",
+		price = 4500,
+		income = 100,
+		body = "Ball",
+		top = "Antenna",
+		bodyColor = Color3.fromRGB(255, 140, 30),
+		accentColor = Color3.fromRGB(70, 170, 60),
+		season = "halloween",
+	},
+	{
+		id = "fantasmino",
+		name = "Fantasmino Coccolone",
+		rarity = "Epic",
+		price = 28000,
+		income = 500,
+		body = "Tall",
+		top = "Halo",
+		bodyColor = Color3.fromRGB(245, 245, 255),
+		accentColor = Color3.fromRGB(150, 210, 255),
+		season = "halloween",
+	},
+	{
+		id = "pipistrello",
+		name = "Pipistrello Pasticcione",
+		rarity = "Legendary",
+		price = 180000,
+		income = 2800,
+		body = "Ball",
+		top = "Wings",
+		bodyColor = Color3.fromRGB(60, 40, 90),
+		accentColor = Color3.fromRGB(190, 110, 255),
+		season = "halloween",
+	},
+	{
+		id = "streghetta",
+		name = "Caramella Streghetta",
+		rarity = "Mythic",
+		price = 2800000,
+		income = 26000,
+		body = "Cylinder",
+		top = "Hat",
+		bodyColor = Color3.fromRGB(160, 80, 220),
+		accentColor = Color3.fromRGB(120, 230, 90),
+		season = "halloween",
+	},
 }
 
 local Catalog = {}
@@ -448,6 +498,12 @@ local defsByRarity: { [string]: { BrainrotDef } } = {}
 for _, def in BRAINROTS do
 	assert(defsById[def.id] == nil, "Duplicate brainrot id: " .. def.id)
 	defsById[def.id] = def
+end
+-- Random rolls (normal eggs, bots, merges) only pick evergreen brainrots; seasonal ones come from their egg.
+for _, def in BRAINROTS do
+	if def.season then
+		continue
+	end
 	local list = defsByRarity[def.rarity]
 	if not list then
 		list = {}

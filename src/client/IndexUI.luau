@@ -215,21 +215,21 @@ function IndexUI.start()
 	listLayout.Parent = list
 	list.Parent = window
 
-	-- One header and one grid of cards per rarity (cards are filled in the first time the book opens).
+	-- One header and one grid of cards per rarity, plus a Halloween section (cards are filled in the first
+	-- time the book opens).
 	local headers: { [string]: TextLabel } = {}
 	local grids: { [string]: Frame } = {}
-	for i, rarity in Catalog.RARITIES do
-		local header = text(list, {
-			Name = rarity.name .. "Header",
-			LayoutOrder = i * 2 - 1,
+	local function section(key: string, order: number, color: Color3)
+		headers[key] = text(list, {
+			Name = key .. "Header",
+			LayoutOrder = order * 2 - 1,
 			Size = UDim2.new(1, -8, 0, 26),
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = rarity.color,
+			TextColor3 = color,
 		})
-		headers[rarity.name] = header
 		local grid = Instance.new("Frame")
-		grid.Name = rarity.name
-		grid.LayoutOrder = i * 2
+		grid.Name = key
+		grid.LayoutOrder = order * 2
 		grid.Size = UDim2.new(1, -8, 0, 0)
 		grid.AutomaticSize = Enum.AutomaticSize.Y
 		grid.BackgroundTransparency = 1
@@ -239,31 +239,40 @@ function IndexUI.start()
 		gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		gridLayout.Parent = grid
 		grid.Parent = list
-		grids[rarity.name] = grid
+		grids[key] = grid
 	end
+	for i, rarity in Catalog.RARITIES do
+		section(rarity.name, i, rarity.color)
+	end
+	section("Halloween", #Catalog.RARITIES + 1, Color3.fromRGB(255, 140, 30))
 
 	local cards: { [string]: Card } = {}
+	-- Draws one section's cards; returns how many of them the player has found.
+	local function fill(key: string, members: { Catalog.BrainrotDef }, found: { [string]: boolean }): number
+		local count = 0
+		for order, def in members do
+			local isFound = found[def.id] == true
+			count += if isFound then 1 else 0
+			if window.Visible then
+				local card = cards[def.id] or makeCard(grids[key], def, order)
+				cards[def.id] = card
+				if card.found ~= isFound then
+					card.found = isFound
+					showModel(card.viewport, def, isFound)
+					card.name.Text = if isFound then def.name else "???"
+					card.income.Text = if isFound then Format.cash(def.income) .. "/s" else ""
+				end
+			end
+		end
+		return count
+	end
 	local function refresh()
 		local found = idSet("Index")
 		local sets = idSet("IndexSets")
 		local total, have = 0, 0
 		for _, rarity in Catalog.RARITIES do
 			local members = IndexInfo.setOf(rarity.name)
-			local count = 0
-			for order, def in members do
-				local isFound = found[def.id] == true
-				count += if isFound then 1 else 0
-				if window.Visible then
-					local card = cards[def.id] or makeCard(grids[rarity.name], def, order)
-					cards[def.id] = card
-					if card.found ~= isFound then
-						card.found = isFound
-						showModel(card.viewport, def, isFound)
-						card.name.Text = if isFound then def.name else "???"
-						card.income.Text = if isFound then Format.cash(def.income) .. "/s" else ""
-					end
-				end
-			end
+			local count = fill(rarity.name, members, found)
 			total += #members
 			have += count
 			local reward = if sets[rarity.name]
@@ -272,6 +281,14 @@ function IndexUI.start()
 			headers[rarity.name].Text = `{rarity.name}  {count}/{#members}  ·  {reward}`
 		end
 		title.Text = `📖 BRAINROT INDEX  {have}/{total}`
+
+		-- Halloween: shown while the event runs, or once you own one (no set bonus: they're limited).
+		local spooky = IndexInfo.seasonal("halloween")
+		local spookyFound = fill("Halloween", spooky, found)
+		local visible = workspace:GetAttribute("Season") == "halloween" or spookyFound > 0
+		headers.Halloween.Visible = visible
+		grids.Halloween.Visible = visible
+		headers.Halloween.Text = `🎃 Halloween (limited)  {spookyFound}/{#spooky}`
 	end
 
 	local lastCount = #(string.split(tostring(localPlayer:GetAttribute("Index") or ""), ","))

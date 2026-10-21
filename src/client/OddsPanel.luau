@@ -16,10 +16,11 @@ local localPlayer = Players.LocalPlayer
 
 local OddsPanel = {}
 
-local function namesOf(rarity: Catalog.RarityName): string
+local function namesOf(rarity: Catalog.RarityName, egg: Eggs.EggDef): string
 	local names = {}
 	for _, def in Catalog.ALL do
-		if def.rarity == rarity then
+		local fits = not def.season or (egg.favorites ~= nil and table.find(egg.favorites, def.id) ~= nil)
+		if def.rarity == rarity and fits then
 			table.insert(names, def.name)
 		end
 	end
@@ -197,7 +198,14 @@ function OddsPanel.start()
 		else
 			for i, entry in egg.odds do
 				local info = Catalog.rarity(entry.rarity)
-				row(rows, i, info.color, entry.rarity, `{string.format("%g", entry.chance)}%`, namesOf(entry.rarity))
+				row(
+					rows,
+					i,
+					info.color,
+					entry.rarity,
+					`{string.format("%g", entry.chance)}%`,
+					namesOf(entry.rarity, egg)
+				)
 			end
 		end
 		footer.Text = `Hatches in {Format.duration(egg.incubate)} · nothing is guaranteed except ✨`

@@ -9,11 +9,23 @@ local Eggs = require(script.Parent.Eggs)
 
 local IndexInfo = {}
 
--- Every brainrot of one rarity, in catalog order.
+-- Every evergreen brainrot of one rarity, in catalog order (seasonal ones aren't part of the sets, so kids
+-- who join after an event can still finish them).
 function IndexInfo.setOf(rarity: string): { Catalog.BrainrotDef }
 	local list = {}
 	for _, def in Catalog.ALL do
-		if def.rarity == rarity then
+		if def.rarity == rarity and not def.season then
+			table.insert(list, def)
+		end
+	end
+	return list
+end
+
+-- Every brainrot from one season (e.g. "halloween"), in catalog order.
+function IndexInfo.seasonal(season: string): { Catalog.BrainrotDef }
+	local list = {}
+	for _, def in Catalog.ALL do
+		if def.season == season then
 			table.insert(list, def)
 		end
 	end
@@ -35,7 +47,9 @@ function IndexInfo.dropsFrom(def: Catalog.BrainrotDef): { string }
 	local names = {}
 	for _, egg in Eggs.ALL do
 		local drops = egg.guarantee == def.id
-		if not egg.guarantee then
+		if def.season then
+			drops = egg.favorites ~= nil and table.find(egg.favorites, def.id) ~= nil
+		elseif not egg.guarantee then
 			for _, odds in egg.odds do
 				if odds.rarity == def.rarity and odds.chance > 0 then
 					drops = true
