@@ -146,6 +146,10 @@ function Plots.incomeMultiplier(player: Player): number
 	if player:GetAttribute("GroupBonus") == true then
 		multiplier *= Config.GROUP_INCOME_BONUS
 	end
+	local friends = player:GetAttribute("FriendsHere")
+	if typeof(friends) == "number" and friends > 0 then
+		multiplier *= 1 + Config.FRIEND_BONUS * math.min(friends, Config.FRIEND_BONUS_MAX)
+	end
 	return multiplier
 end
 

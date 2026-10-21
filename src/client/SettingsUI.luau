@@ -5,6 +5,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SocialService = game:GetService("SocialService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -42,7 +43,7 @@ function SettingsUI.start()
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	panel.Position = UDim2.new(0, 74, 0.42, 0)
-	panel.Size = UDim2.fromOffset(260, 210)
+	panel.Size = UDim2.fromOffset(260, 256)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = Color3.fromRGB(28, 20, 50)
 	panel.Visible = false
@@ -145,11 +146,27 @@ function SettingsUI.start()
 		end
 	end)
 
+	-- 📨 Invite friends (Roblox's own invite screen). Friends in your server give +10% cash each.
+	local invite = music:Clone()
+	invite.Name = "Invite"
+	invite.Position = UDim2.fromOffset(10, 206)
+	invite.Size = UDim2.new(1, -20, 0, 40)
+	invite.BackgroundColor3 = Color3.fromRGB(63, 169, 255)
+	invite.Text = "📨 Invite friends (+10% cash each!)"
+	invite.Parent = panel
+	invite.Activated:Connect(function()
+		pcall(function()
+			if SocialService:CanSendGameInviteAsync(localPlayer) then
+				SocialService:PromptGameInvite(localPlayer)
+			end
+		end)
+	end)
+
 	-- Group bonus line (only once the group exists in Config).
 	if Config.GROUP_ID ~= 0 then
 		local group = Instance.new("TextLabel")
 		group.Name = "Group"
-		group.Position = UDim2.fromOffset(10, 206)
+		group.Position = UDim2.fromOffset(10, 252)
 		group.Size = UDim2.new(1, -20, 0, 34)
 		group.BackgroundTransparency = 1
 		group.Font = Enum.Font.FredokaOne
@@ -158,7 +175,7 @@ function SettingsUI.start()
 		group.Parent = panel
 		local spacer = Instance.new("Frame")
 		spacer.Name = "Bottom"
-		spacer.Position = UDim2.fromOffset(0, 240)
+		spacer.Position = UDim2.fromOffset(0, 286)
 		spacer.Size = UDim2.fromOffset(1, 8)
 		spacer.BackgroundTransparency = 1
 		spacer.Parent = panel

@@ -118,10 +118,15 @@ function Hud.start()
 		if typeof(rebirths) == "number" and rebirths > 0 then
 			text ..= `   ⭐ {rebirths} ({Format.multiplier(Config.REBIRTH_INCOME_MULTIPLIER ^ rebirths)})`
 		end
+		local friends = localPlayer:GetAttribute("FriendsHere")
+		if typeof(friends) == "number" and friends > 0 then
+			text ..= `   👥 +{math.round(math.min(friends, Config.FRIEND_BONUS_MAX) * Config.FRIEND_BONUS * 100)}%`
+		end
 		speedLabel.Text = text
 	end
 	localPlayer:GetAttributeChangedSignal("SpeedLevel"):Connect(updateSpeed)
 	localPlayer:GetAttributeChangedSignal("Rebirths"):Connect(updateSpeed)
+	localPlayer:GetAttributeChangedSignal("FriendsHere"):Connect(updateSpeed)
 	updateSpeed()
 
 	local function updateIncome()

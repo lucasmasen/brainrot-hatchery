@@ -177,6 +177,8 @@ local Config = {
 	VIP_INCOME_BONUS = 1.1,
 	GROUP_ID = 0, -- Lucas's Roblox group id (0 = not made yet): members get GROUP_INCOME_BONUS
 	GROUP_INCOME_BONUS = 1.1,
+	FRIEND_BONUS = 0.1, -- +10% cash per friend in the same server...
+	FRIEND_BONUS_MAX = 3, -- ...up to 3 friends (+30%)
 	DOUBLE_CASH_MULTIPLIER = 2,
 
 	PRODUCTS = {
