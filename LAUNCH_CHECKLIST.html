@@ -1,0 +1,390 @@
+<title>Brainrot Hatchery Launch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a sticky progress bar; five phases of numbered steps (the order matters). */
+:root {
+  --bg: #fbf7ff;
+  --surface: #ffffff;
+  --ink: #241640;
+  --muted: #6b5d86;
+  --line: #e6dcf5;
+  --accent: #e2337f;
+  --accent-soft: #fde3ef;
+  --cyan: #0e8fb3;
+  --done: #1f9d55;
+  --code-bg: #f3edfb;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #170f29; --surface: #21173a; --ink: #f1eaff; --muted: #b3a6cf; --line: #3a2d5c;
+    --accent: #ff5fa2; --accent-soft: #3d1b35; --cyan: #4fd0f0; --done: #4ad187; --code-bg: #2a1f47;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #170f29; --surface: #21173a; --ink: #f1eaff; --muted: #b3a6cf; --line: #3a2d5c;
+  --accent: #ff5fa2; --accent-soft: #3d1b35; --cyan: #4fd0f0; --done: #4ad187; --code-bg: #2a1f47;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+header { padding-block: 40px 4px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--display); font-weight: 600; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 6vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0; }
+.progress {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line);
+}
+.progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.progress-label { font-family: var(--display); font-weight: 600; font-size: 18px; }
+.progress-count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width .3s ease; }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+.reset { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0; }
+.reset:focus-visible, .copy:focus-visible, .step input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+section.phase { display: grid; gap: 12px; }
+.phase-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.phase-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; }
+.phase-head .time { color: var(--muted); font-size: 14px; }
+.phase-note { margin: 0; color: var(--muted); max-width: 65ch; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step var(--start, 0); }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; counter-increment: step; }
+.step.done { border-color: var(--done); }
+.step.done .step-title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
+.check { grid-row: 1 / span 2; display: flex; align-items: flex-start; padding-top: 2px; }
+.check input { width: 22px; height: 22px; accent-color: var(--done); cursor: pointer; margin: 0; }
+.step-title { font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.3; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; cursor: pointer; }
+.step-title::before { content: counter(step); font-variant-numeric: tabular-nums; color: var(--accent); min-width: 1.4em; }
+.step-body { min-width: 0; color: var(--ink); display: grid; gap: 8px; }
+.step-body p { margin: 0; }
+.step-body ul { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.path { font-weight: 700; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 6px; border-radius: 6px; }
+.tag { font-family: var(--body); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.tag.free { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.snippet { position: relative; min-width: 0; }
+.snippet pre { margin: 0; background: var(--code-bg); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 12px var(--body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-weight: 600; color: var(--muted); font-size: 13px; letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.callout { border-left: 4px solid var(--cyan); background: var(--surface); padding: 10px 14px; border-radius: 0 10px 10px 0; color: var(--ink); }
+.dates { display: grid; gap: 8px; }
+.date { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.date strong { font-family: var(--display); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+footer { color: var(--muted); font-size: 14px; }
+@media (max-width: 480px) {
+  .step { padding: 12px; gap: 4px 10px; }
+  .date { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Brainrot Hatchery · from Studio to live</div>
+    <h1>Launch checklist</h1>
+    <p class="lede">Every step, in order, to get the game published, earning Robux and tested. Tick each box as you go (it's remembered on this device). About 1½–2 hours in total. Anything that says <code>Config.luau</code> means <code>brainrot-hatchery/src/shared/Config.luau</code>.</p>
+  </header>
+
+  <div class="progress" aria-live="polite">
+    <div class="progress-row">
+      <span class="progress-label" id="progress-label">Let's launch</span>
+      <span class="progress-count"><span id="done-count">0</span> of <span id="total-count">0</span> steps · <button class="reset" id="reset" type="button">Clear ticks</button></span>
+    </div>
+    <div class="bar"><span id="bar-fill"></span></div>
+  </div>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Get ready</h2><span class="time">~20 min</span></div>
+    <ol class="steps" style="--start: 0">
+      <li class="step" data-id="sync">
+        <label class="check"><input type="checkbox" id="c-sync"></label>
+        <label class="step-title" for="c-sync">Open Studio with the latest code</label>
+        <div class="step-body">
+          <p>In Terminal, run <code>rojo serve</code> inside the <code>brainrot-hatchery</code> folder. In Studio, open the Rojo plugin and click <span class="path">Connect</span>. Press <span class="path">Play</span> once to check the game runs (you should see the Halloween jack-o'-lanterns).</p>
+        </div>
+      </li>
+      <li class="step" data-id="music">
+        <label class="check"><input type="checkbox" id="c-music"></label>
+        <label class="step-title" for="c-music">Listen to the music</label>
+        <div class="step-body">
+          <p>Claude couldn't hear it. Play for a minute, then start a mini-event to hear the hype track. Don't like a song? Swap its id in <code>Config.MUSIC</code> for another free track from the Creator Store (search Audio, by <span class="path">APMOfficial</span>).</p>
+        </div>
+      </li>
+      <li class="step" data-id="twoplayer">
+        <label class="check"><input type="checkbox" id="c-twoplayer"></label>
+        <label class="step-title" for="c-twoplayer">Run a 2-player test in Studio</label>
+        <div class="step-body">
+          <p><span class="path">Test tab → Clients and Servers → 2 Players → Start</span>. Two windows open; play one in each.</p>
+          <ul>
+            <li>Steal from the other player's base, and get caught (touch the thief).</li>
+            <li>Steal back for the REVENGE bonus.</li>
+            <li>Bonk a thief with the bat so they drop it.</li>
+            <li>Pass the 👑 crown by earning more.</li>
+            <li>Brawl each other: one on 🔴, one on 🔵.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Publish</h2><span class="time">~20 min</span></div>
+    <ol class="steps" style="--start: 3">
+      <li class="step" data-id="publish">
+        <label class="check"><input type="checkbox" id="c-publish"></label>
+        <label class="step-title" for="c-publish">Publish to Roblox</label>
+        <div class="step-body">
+          <p>In Studio: <span class="path">File → Publish to Roblox</span> → create a new experience. Name it <strong>Brainrot Hatchery</strong>, pick a genre, and add a short description, for example: “Buy eggs off the conveyor, hatch brainrots, and steal the best ones from other bases!”</p>
+        </div>
+      </li>
+      <li class="step" data-id="api">
+        <label class="check"><input type="checkbox" id="c-api"></label>
+        <label class="step-title" for="c-api">Turn on saving (API access)</label>
+        <div class="step-body">
+          <p>In Studio: <span class="path">Game Settings → Security → Enable Studio Access to API Services</span> → Save. Without this nothing saves: no progress, no Robux purchases, no all-time boards.</p>
+        </div>
+      </li>
+      <li class="step" data-id="art">
+        <label class="check"><input type="checkbox" id="c-art"></label>
+        <label class="step-title" for="c-art">Add an icon and thumbnails</label>
+        <div class="step-body">
+          <p>On the <span class="path">Creator Dashboard</span> (create.roblox.com) → your experience → <span class="path">Places</span> / <span class="path">Thumbnails</span>. The <code>screenshots/</code> folder already has good ones: <code>round20-board-crown</code>, <code>round26-brawl</code>, <code>round35-second-floor</code>, <code>round37-halloween</code>.</p>
+        </div>
+      </li>
+      <li class="step" data-id="maturity">
+        <label class="check"><input type="checkbox" id="c-maturity"></label>
+        <label class="step-title" for="c-maturity">Fill in the maturity questionnaire</label>
+        <div class="step-body">
+          <p>Creator Dashboard → your experience → <span class="path">Audience → Maturity &amp; Compliance</span>. Roblox requires it before a game can go public. Answer honestly: silly cartoon “bonks”, no blood, no real violence, in-game purchases for guaranteed items only, and no random paid items (paid loot boxes).</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Turn on Robux</h2><span class="time">~30 min</span></div>
+    <p class="phase-note">Everything sold is guaranteed (never random) and 🛡️ Protected, so kids never lose what they paid for. The full reasons are in <code>MONETIZATION.md</code>.</p>
+    <ol class="steps" style="--start: 7">
+      <li class="step" data-id="products">
+        <label class="check"><input type="checkbox" id="c-products"></label>
+        <label class="step-title" for="c-products">Create the 7 developer products <span class="tag">Robux</span></label>
+        <div class="step-body">
+          <p>Creator Dashboard → your experience → <span class="path">Monetization → Developer Products → Create</span>. Make one for each row, then copy each product's <strong>ID</strong>.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Key in Config</th><th>Name to use</th><th>Price</th></tr></thead>
+            <tbody>
+              <tr><td><code>special_prismatico</code></td><td>Prismatico Special Egg</td><td class="num">R$ 99</td></tr>
+              <tr><td><code>special_nebulino</code></td><td>Nebulino Special Egg</td><td class="num">R$ 149</td></tr>
+              <tr><td><code>special_cristallo</code></td><td>Cristallo Special Egg</td><td class="num">R$ 199</td></tr>
+              <tr><td><code>special_fenice</code></td><td>Fenice Special Egg</td><td class="num">R$ 249</td></tr>
+              <tr><td><code>special_polpetto</code></td><td>Polpetto Special Egg</td><td class="num">R$ 349</td></tr>
+              <tr><td><code>special_arcobaleno</code></td><td>Arcobaleno Special Egg</td><td class="num">R$ 499</td></tr>
+              <tr><td><code>lucky_boost</code></td><td>Lucky Boost (15 min)</td><td class="num">R$ 49</td></tr>
+            </tbody>
+          </table></div>
+          <p>Paste each ID into <code>Config.PRODUCTS</code> in place of the <code>0</code>. If you change a price, change <code>robux</code> too so the shop shows it right:</p>
+          <div class="snippet"><button class="copy" type="button">Copy</button><pre>special_prismatico = { productId = 1234567890, robux = 99 },</pre></div>
+        </div>
+      </li>
+      <li class="step" data-id="passes">
+        <label class="check"><input type="checkbox" id="c-passes"></label>
+        <label class="step-title" for="c-passes">Create the 3 game passes <span class="tag">Robux</span></label>
+        <div class="step-body">
+          <p><span class="path">Monetization → Passes → Create a Pass</span>, then paste each pass ID into <code>Config.GAME_PASSES</code> (<code>passId</code>).</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Key in Config</th><th>What it does</th><th>Price</th></tr></thead>
+            <tbody>
+              <tr><td><code>double_cash</code></td><td>×2 all income, forever</td><td class="num">R$ 299</td></tr>
+              <tr><td><code>vip</code></td><td>💎 VIP tag, +10% income, 1 bonus pad</td><td class="num">R$ 149</td></tr>
+              <tr><td><code>big_base</code></td><td>Both bonus pads</td><td class="num">R$ 199</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </li>
+      <li class="step" data-id="testbuy">
+        <label class="check"><input type="checkbox" id="c-testbuy"></label>
+        <label class="step-title" for="c-testbuy">Test a purchase in Studio</label>
+        <div class="step-body">
+          <p>Save <code>Config.luau</code> (Rojo syncs it), press Play, open 🛒 and buy a Special Egg. In Studio Roblox shows a <strong>test</strong> purchase that costs no real Robux. Check that the egg lands in your base with a 🛡️, and that buying a pass turns its button into “✅ Owned”.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Free extras</h2><span class="time">~20 min</span></div>
+    <ol class="steps" style="--start: 10">
+      <li class="step" data-id="badges">
+        <label class="check"><input type="checkbox" id="c-badges"></label>
+        <label class="step-title" for="c-badges">Create the 7 badges <span class="tag free">free to players</span></label>
+        <div class="step-body">
+          <p>Creator Dashboard → your experience → <span class="path">Engagement → Badges → Create</span>. Each needs a name, description and image. Roblox may charge a little Robux once you're past a small free allowance. Paste each id into <code>Config.BADGES</code> (<code>badgeId</code>).</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Key</th><th>Badge</th><th>Earned by</th></tr></thead>
+            <tbody>
+              <tr><td><code>first_steal</code></td><td>Sneaky!</td><td>stealing something</td></tr>
+              <tr><td><code>first_exotic</code></td><td>Exotic!</td><td>hatching an Exotic</td></tr>
+              <tr><td><code>first_brawl_win</code></td><td>Brawl Champ</td><td>winning a Brainrot Brawl</td></tr>
+              <tr><td><code>first_merge</code></td><td>Mad Scientist</td><td>using the Merge Machine</td></tr>
+              <tr><td><code>index_set</code></td><td>Collector</td><td>completing a rarity in the 📖 Index</td></tr>
+              <tr><td><code>mega_egg</code></td><td>Mega Helper</td><td>helping crack a Mega Egg</td></tr>
+              <tr><td><code>rebirth_5</code></td><td>Reborn x5</td><td>rebirthing 5 times</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </li>
+      <li class="step" data-id="group">
+        <label class="check"><input type="checkbox" id="c-group"></label>
+        <label class="step-title" for="c-group">Make your Roblox group <span class="tag free">+10% cash for members</span></label>
+        <div class="step-body">
+          <p>On roblox.com: <span class="path">Communities → Create</span> (Roblox may charge a small Robux fee). Copy the number from the group's web address and paste it into <code>Config.GROUP_ID</code>. The ⚙ panel then shows “👥 Join our Roblox group for +10% cash!”.</p>
+          <div class="snippet"><button class="copy" type="button">Copy</button><pre>GROUP_ID = 12345678, -- your group's id</pre></div>
+        </div>
+      </li>
+      <li class="step" data-id="codes">
+        <label class="check"><input type="checkbox" id="c-codes"></label>
+        <label class="step-title" for="c-codes">Pick your launch codes</label>
+        <div class="step-body">
+          <p>Codes live in <code>Config.CODES</code>. <code>HATCH</code>, <code>BRAINROT</code> and <code>SPOOKY</code> already work. Add one just for launch day and post it on TikTok or YouTube:</p>
+          <div class="snippet"><button class="copy" type="button">Copy</button><pre>LAUNCH = { egg = "crystal", luckyMinutes = 10, expires = "2026-11-30" },</pre></div>
+          <p>Rewards can be <code>cashSeconds</code>/<code>minCash</code>, an <code>egg</code> id and/or <code>luckyMinutes</code>. <code>expires</code> is the last day it works (UTC).</p>
+        </div>
+      </li>
+      <li class="step" data-id="republish">
+        <label class="check"><input type="checkbox" id="c-republish"></label>
+        <label class="step-title" for="c-republish">Publish again with all the ids</label>
+        <div class="step-body">
+          <p>With Rojo connected and every id saved, <span class="path">File → Publish to Roblox</span> again. Every Config change needs a re-publish before players see it.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Go live and check</h2><span class="time">~30 min, then the next day</span></div>
+    <ol class="steps" style="--start: 14">
+      <li class="step" data-id="saves">
+        <label class="check"><input type="checkbox" id="c-saves"></label>
+        <label class="step-title" for="c-saves">Check saving in the real game</label>
+        <div class="step-body">
+          <p>Play the published game from the Roblox website or app (still private is fine). Hatch a few things, claim the daily reward, then leave. Wait a couple of minutes and rejoin. Your cash and brainrots should still be there, and the 👋 Welcome Back popup should show what you earned.</p>
+        </div>
+      </li>
+      <li class="step" data-id="phone">
+        <label class="check"><input type="checkbox" id="c-phone"></label>
+        <label class="step-title" for="c-phone">Play it on your phone</label>
+        <div class="step-body">
+          <p>Open it in the Roblox app. Check that you can read the text, reach the DASH / x2 / USE buttons with your thumb, buy an egg by tapping, and that it runs smoothly.</p>
+        </div>
+      </li>
+      <li class="step" data-id="public">
+        <label class="check"><input type="checkbox" id="c-public"></label>
+        <label class="step-title" for="c-public">Make it public</label>
+        <div class="step-body">
+          <p>Creator Dashboard → your experience → set it to <strong>Public</strong> (in Studio: <span class="path">Game Settings → Permissions → Playability → Public</span>).</p>
+        </div>
+      </li>
+      <li class="step" data-id="friend">
+        <label class="check"><input type="checkbox" id="c-friend"></label>
+        <label class="step-title" for="c-friend">Play with a real friend</label>
+        <div class="step-body">
+          <p>Invite them with ⚙ → <span class="path">📨 Invite friends</span>. When you're both in the same server, check that the HUD shows “👥 +10%”. Then repeat the 2-player checks from step 3 for real.</p>
+        </div>
+      </li>
+      <li class="step" data-id="analytics">
+        <label class="check"><input type="checkbox" id="c-analytics"></label>
+        <label class="step-title" for="c-analytics">Next day: read your analytics</label>
+        <div class="step-body">
+          <p>Creator Dashboard → <span class="path">Analytics</span>. The onboarding funnel shows where new players stop: Joined → First hatch → First egg bought → First collect → First steal → Tutorial done. A big drop at one step tells you what to fix first. Bring the numbers back to Claude.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="phase">
+    <div class="phase-head"><h2>Dates to remember</h2></div>
+    <div class="dates">
+      <div class="date"><strong>Nov 3</strong><span>Halloween ends by itself: the Pumpkin Egg and decorations disappear (players keep their spooky brainrots). The <code>SPOOKY</code> code stops working the same day.</span></div>
+      <div class="date"><strong>Oct 15, 2027</strong><span>Halloween comes back on its own. Update the <code>SPOOKY</code> code's <code>expires</code> date to <code>2027-11-03</code> if you want it to work again.</span></div>
+    </div>
+    <p class="callout">If you change a price on the Creator Dashboard, change the matching <code>robux</code> number in <code>Config.luau</code> too, then re-publish. Otherwise the shop shows the old price.</p>
+  </section>
+
+  <footer>Made with Claude Code for Lucas · Full details: <code>MONETIZATION.md</code>, <code>CLAUDE.md</code> and <code>NIGHT_LOG.md</code> in the <code>brainrot-hatchery</code> folder.</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = "bh-launch-checklist";
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var boxes = steps.map(function (s) { return s.querySelector("input[type=checkbox]"); });
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+
+  function update() {
+    var done = 0;
+    steps.forEach(function (step, i) {
+      var on = boxes[i].checked;
+      step.classList.toggle("done", on);
+      if (on) done++;
+    });
+    document.getElementById("done-count").textContent = done;
+    document.getElementById("total-count").textContent = steps.length;
+    document.getElementById("bar-fill").style.width = (done / steps.length * 100) + "%";
+    document.getElementById("progress-label").textContent =
+      done === steps.length ? "🎉 Brainrot Hatchery is live!" : done === 0 ? "Let's launch" : "Keep going";
+  }
+
+  steps.forEach(function (step, i) {
+    var id = step.getAttribute("data-id");
+    boxes[i].checked = saved[id] === true;
+    boxes[i].addEventListener("change", function () {
+      saved[id] = boxes[i].checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    saved = {};
+    boxes.forEach(function (b) { b.checked = false; });
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    update();
+  });
+
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = button.parentElement.querySelector("pre").textContent;
+      function done(label) { button.textContent = label; setTimeout(function () { button.textContent = "Copy"; }, 1400); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { select(); });
+      } else { select(); }
+      function select() {
+        var range = document.createRange();
+        range.selectNodeContents(button.parentElement.querySelector("pre"));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done("Press ⌘C");
+      }
+    });
+  });
+
+  update();
+})();
+</script>
