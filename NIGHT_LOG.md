@@ -349,3 +349,8 @@ Quests · Rebirth · Brainrot Index · Leaderboard and crown · Candy and Storm 
 ## Round 40: Buddy (10:38)
 - **Built:** `server/Buddy.luau` picks each player's highest-earning brainrot (mutations count) every 3s and shares it as attributes; `client/Buddy.luau` draws **every player's 🐾 buddy** locally: a mini version (2.6 studs tall) floating beside and a little behind them, bobbing, smoothly following. Cosmetic only, no network cost, not drawn beyond 140 studs. A new **🐾 Buddy: ON/OFF** toggle in ⚙ (saved, `buddyOff`) hides yours for everyone.
 - **Tested:** the buddy appeared as my starter brainrot; after teleporting 30 studs it was 4 studs beside me a second later; hatching a Fenice Fiammante switched the buddy to it. Client + server clean. Screenshot: `screenshots/round40-buddy.jpg`.
+
+## Round 41: All-time leaderboards (10:40)
+- **Built:** `server/GlobalBoards.luau`. Two big gold-framed boards at the north and south ends of the arena (off-center, clear of the giant decor eggs): **"🏆 ALL-TIME TROPHIES"** and **"⭐ ALL-TIME REBIRTHS"**, top 10 across **every server** (OrderedDataStores `AllTime_Trophies` / `AllTime_Rebirths`) with 🥇🥈🥉 and player names. Scores are written every 2 minutes and when a player leaves (only when they changed and are above 0); the boards refresh every 2 minutes.
+- In unpublished Studio the boards say "Publish the game to see all-time stats!". Studio hook `TestGlobalBoards` swaps in an in-memory store with sample players.
+- **Tested:** before = the publish message; rebirthed once; with the test store the rebirths board showed SampleSally ⭐42 / SampleSam ⭐17 / SampleZoe ⭐5 / **me ⭐1** in 4th, and the trophies board left me off (0 trophies). Server clean. Screenshot: `screenshots/round41-alltime-board.jpg`.

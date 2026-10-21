@@ -40,6 +40,7 @@ Set these workspace attributes from a Studio `Server` test:
 - `ForceMutation` = "golden" | "rainbow": the next hatch gets that mutation.
 - `TestMegaEgg` = n: adds n hatches to the Mega Egg (credited to everyone in the server).
 - `ForceSeason` = "halloween" | "none": overrides the date for seasonal events.
+- `TestGlobalBoards` = true: the all-time boards switch to an in-memory store with sample players (DataStores don't work unpublished).
 - Player attribute `TestGrant` = a `Config.PRODUCTS` key: grants that Robux product without Robux.
 - Player attribute `TestAway` = seconds (from a `Server` test): runs offline progress on the current base as if the player had been away that long (welcome-back popup, eggs, half income).
 - Workspace attribute `StressFill` = true: fills every free pad on every base with glowing Epic+ brainrots; read the workspace attribute `ServerPerf` (frame time, base tick, part/light/emitter counts) a few seconds later.
